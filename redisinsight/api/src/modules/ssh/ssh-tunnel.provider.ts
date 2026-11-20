@@ -4,6 +4,9 @@ import { UnableToCreateTunnelException } from 'src/modules/ssh/exceptions';
 import { Endpoint } from 'src/common/models';
 import { SshOptions } from 'src/modules/ssh/models/ssh-options';
 import { createTunnel } from 'tunnel-ssh';
+import config from 'src/utils/config';
+
+const SSH_CONFIG = config.get('ssh');
 
 @Injectable()
 export class SshTunnelProvider {
@@ -17,6 +20,8 @@ export class SshTunnelProvider {
           host: '127.0.0.1',
         },
         {
+          keepaliveInterval: SSH_CONFIG.keepaliveInterval,
+          keepaliveCountMax: SSH_CONFIG.keepaliveCountMax,
           ...sshOptions,
         },
         {

@@ -23,6 +23,12 @@ const resolveBuildCommitSha = (): string | undefined => {
   }
 };
 
+// Unlike `parseInt(x) || default`, keeps an explicit 0.
+const parseIntOrDefault = (value: string | undefined, fallback: number) => {
+  const parsed = parseInt(value ?? '', 10);
+  return Number.isNaN(parsed) ? fallback : parsed;
+};
+
 const buildInfoFileName = 'build.json';
 const dataZipFileName = 'data.zip';
 
@@ -345,6 +351,17 @@ export default {
   connections: {
     timeout:
       parseInt(process.env.RI_CONNECTIONS_TIMEOUT_DEFAULT, 10) || 30 * 1_000, // 30 sec
+  },
+  ssh: {
+    // 0 disables keepalive
+    keepaliveInterval: parseIntOrDefault(
+      process.env.RI_SSH_KEEPALIVE_INTERVAL,
+      10 * 1_000,
+    ), // 10 sec
+    keepaliveCountMax: parseIntOrDefault(
+      process.env.RI_SSH_KEEPALIVE_COUNT_MAX,
+      3,
+    ),
   },
   redisStack: {
     id:
