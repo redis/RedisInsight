@@ -64,6 +64,17 @@ ENV RI_APP_FOLDER_ABSOLUTE_PATH='/data'
 # TODO: remove this line once we update to base image that doesn't have this vulnerability
 RUN apk update && apk upgrade --no-cache libcrypto3 libssl3
 
+# the app runs with node only; drop the package managers bundled in the base image
+RUN rm -rf \
+        /usr/local/lib/node_modules/npm \
+        /usr/local/lib/node_modules/corepack \
+        /opt/yarn-v* \
+        /usr/local/bin/npm \
+        /usr/local/bin/npx \
+        /usr/local/bin/corepack \
+        /usr/local/bin/yarn \
+        /usr/local/bin/yarnpkg
+
 # set workdir
 WORKDIR /usr/src/app
 
