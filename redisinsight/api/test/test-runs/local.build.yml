@@ -31,7 +31,7 @@ services:
 
   # dummy service to prevent docker validation errors
   app:
-    image: node:24.22.2-alpine
+    image: node:24.22.3-alpine
 
 networks:
   default:
