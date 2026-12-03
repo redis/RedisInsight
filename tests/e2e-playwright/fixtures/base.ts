@@ -143,11 +143,15 @@ const installSocketFeatureFlagOverrides = async (page: Page, overrides: FeatureF
  * and hangs the worker teardown. Ignore the cancellation instead.
  */
 const ignoreUnloadPrompts = async (electronApp: ElectronApplication, mainWindow: Page): Promise<void> => {
-  await electronApp.evaluate(({ app, webContents }) => {
-    const ignoreUnloadPrevention = (contents: Electron.WebContents) =>
-      contents.on('will-prevent-unload', (event) => event.preventDefault());
+  // The e2e package has no Electron types, so the parts of the main process API used here are typed locally
+  type Cancelable = { preventDefault(): void };
+  type UnloadSource = { on(event: 'will-prevent-unload', listener: (event: Cancelable) => void): unknown };
 
-    app.on('web-contents-created', (_event, contents) => ignoreUnloadPrevention(contents));
+  await electronApp.evaluate(({ app, webContents }) => {
+    const ignoreUnloadPrevention = (contents: UnloadSource) =>
+      contents.on('will-prevent-unload', (event: Cancelable) => event.preventDefault());
+
+    app.on('web-contents-created', (_event: unknown, contents: UnloadSource) => ignoreUnloadPrevention(contents));
     webContents.getAllWebContents().forEach(ignoreUnloadPrevention);
   });
 
