@@ -184,16 +184,39 @@ const baseTest = base.extend<Fixtures, WorkerFixtures>({
     const setupFeatureFlagOverrides = async (targetPage: typeof page) => {
       if (Object.keys(featureFlags).length === 0) return;
 
-      await targetPage.route('**/api/features', async (route) => {
-        const response = await route.fetch();
-        const json = await response.json();
-
+      const applyOverrides = (json: { features?: Record<string, object> }) => {
         json.features = json.features || {};
         for (const [name, flag] of Object.entries(featureFlags)) {
           json.features[name] = { ...json.features[name], name, flag };
         }
+        return json;
+      };
 
-        await route.fulfill({ json });
+      await targetPage.route('**/api/features', async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ json: applyOverrides(await response.json()) });
+      });
+
+      // The server also pushes its own flags over the socket (e.g. after a settings change),
+      // which would replace the overridden ones in the app
+      await targetPage.routeWebSocket(/socket\.io/, (ws) => {
+        const server = ws.connectToServer();
+        ws.onMessage((message) => server.send(message));
+        server.onMessage((message) => {
+          if (typeof message !== 'string') return ws.send(message);
+
+          // Socket.io event frame: `42["features",{...}]`, optionally with a namespace before the array
+          const arrayStart = message.indexOf('[');
+          if (!message.startsWith('42') || arrayStart < 0) return ws.send(message);
+
+          try {
+            const [event, data] = JSON.parse(message.slice(arrayStart));
+            if (event !== 'features') return ws.send(message);
+            ws.send(`${message.slice(0, arrayStart)}${JSON.stringify([event, applyOverrides(data)])}`);
+          } catch {
+            ws.send(message);
+          }
+        });
       });
     };
 
