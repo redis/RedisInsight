@@ -138,6 +138,24 @@ const installSocketFeatureFlagOverrides = async (page: Page, overrides: FeatureF
   });
 };
 
+/**
+ * A page with unsaved changes cancels `beforeunload`, which silently blocks Electron's reload and quit
+ * and hangs the worker teardown. Ignore the cancellation instead.
+ */
+const ignoreUnloadPrompts = async (electronApp: ElectronApplication, mainWindow: Page): Promise<void> => {
+  await electronApp.evaluate(({ app, webContents }) => {
+    const ignoreUnloadPrevention = (contents: Electron.WebContents) =>
+      contents.on('will-prevent-unload', (event) => event.preventDefault());
+
+    app.on('web-contents-created', (_event, contents) => ignoreUnloadPrevention(contents));
+    webContents.getAllWebContents().forEach(ignoreUnloadPrevention);
+  });
+
+  mainWindow.on('dialog', async (dialog) => {
+    await dialog.dismiss().catch(() => {});
+  });
+};
+
 const baseTest = base.extend<Fixtures, WorkerFixtures>({
   // Custom options - can be set per-project in playwright.config.ts
   // Worker-scoped so they're available to worker-scoped fixtures
@@ -185,6 +203,8 @@ const baseTest = base.extend<Fixtures, WorkerFixtures>({
             timeout: 5000,
           });
         }
+
+        await ignoreUnloadPrompts(electronApp, mainWindow);
 
         // Wait for the page to fully load
         await mainWindow.waitForLoadState('load');
