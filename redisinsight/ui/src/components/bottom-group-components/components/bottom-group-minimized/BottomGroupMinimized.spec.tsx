@@ -41,7 +41,8 @@ describe('BottomGroupMinimized', () => {
     const expectedActions = [toggleCliHelper()]
     expect(store.getActions()).toEqual(expectedActions)
   })
-  it('should show "Profiler" and "user-survey-link" when feature flag is on', async () => {
+
+  it('should show "Profiler" when feature flag is on', async () => {
     const initialStoreState = set(
       cloneDeep(initialStateDefault),
       `app.features.featureFlags.features.${FeatureFlags.envDependent}`,
@@ -52,10 +53,9 @@ describe('BottomGroupMinimized', () => {
       store: mockStore(initialStoreState),
     })
     expect(screen.queryByTestId('expand-monitor')).toBeInTheDocument()
-    expect(screen.queryByTestId('user-survey-link')).toBeInTheDocument()
   })
 
-  it('should hide "Profiler" and "user-survey-link" when feature flag is off', async () => {
+  it('should hide "Profiler" when feature flag is off', async () => {
     const initialStoreState = set(
       cloneDeep(initialStateDefault),
       `app.features.featureFlags.features.${FeatureFlags.envDependent}`,
@@ -66,6 +66,5 @@ describe('BottomGroupMinimized', () => {
       store: mockStore(initialStoreState),
     })
     expect(screen.queryByTestId('expand-monitor')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('user-survey-link')).not.toBeInTheDocument()
   })
 })
