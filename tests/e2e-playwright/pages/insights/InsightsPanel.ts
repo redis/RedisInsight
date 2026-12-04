@@ -20,7 +20,6 @@ export class InsightsPanel {
   readonly tipsTab: Locator;
 
   // Tutorials tab content
-  readonly myTutorialsAccordion: Locator;
   readonly redisTutorialsAccordion: Locator;
   readonly enablementArea: Locator;
 
@@ -52,8 +51,6 @@ export class InsightsPanel {
     this.tipsTab = this.tabsContainer.getByRole('tab', { name: /Tips/ });
 
     // Tutorials tab content - accordion headers (use data-testid)
-    // Custom tutorials: id="custom-tutorials", label="MY TUTORIALS"
-    this.myTutorialsAccordion = page.getByTestId('ri-accordion-header-custom-tutorials');
     // Main tutorials: id="tutorials", label="Tutorials"
     this.redisTutorialsAccordion = page.getByTestId('ri-accordion-header-tutorials');
     this.enablementArea = page.getByTestId('enablementArea');
@@ -139,7 +136,7 @@ export class InsightsPanel {
 
   /**
    * Expand a tutorial folder accordion by id
-   * @param folderId - The accordion id (e.g., 'custom-tutorials', 'tutorials')
+   * @param folderId - The accordion id (e.g., 'tutorials')
    */
   async expandTutorialFolder(folderId: string): Promise<void> {
     await this.setAccordionExpanded(folderId, true);
@@ -147,7 +144,7 @@ export class InsightsPanel {
 
   /**
    * Collapse a tutorial folder accordion by id
-   * @param folderId - The accordion id (e.g., 'custom-tutorials', 'tutorials')
+   * @param folderId - The accordion id (e.g., 'tutorials')
    */
   async collapseTutorialFolder(folderId: string): Promise<void> {
     await this.setAccordionExpanded(folderId, false);
@@ -193,19 +190,12 @@ export class InsightsPanel {
 
   /**
    * Check if a tutorial folder is expanded by id
-   * @param folderId - The accordion id (e.g., 'custom-tutorials', 'tutorials')
+   * @param folderId - The accordion id (e.g., 'tutorials')
    */
   async isTutorialFolderExpanded(folderId: string): Promise<boolean> {
     const button = this.getAccordionButton(folderId);
     const isExpanded = await button.getAttribute('aria-expanded');
     return isExpanded === 'true';
-  }
-
-  /**
-   * Check if My tutorials section is visible
-   */
-  async isMyTutorialsVisible(): Promise<boolean> {
-    return this.myTutorialsAccordion.isVisible();
   }
 
   /**

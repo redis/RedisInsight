@@ -119,8 +119,6 @@ enum ApiEndpoints {
   REDIS_COMMANDS = 'commands',
   GUIDES = 'static/guides/manifest.json',
   TUTORIALS = 'static/tutorials/manifest.json',
-  CUSTOM_TUTORIALS = 'custom-tutorials',
-  CUSTOM_TUTORIALS_MANIFEST = 'custom-tutorials/manifest',
   PLUGINS = 'plugins',
   STATE = 'state',
   CONTENT_CREATE_DATABASE = 'static/content/create-redis.json',
@@ -128,7 +126,6 @@ enum ApiEndpoints {
   CONTENT_GUIDE_LINKS = 'static/content/guide-links.json',
   GUIDES_PATH = 'static/guides',
   TUTORIALS_PATH = 'static/tutorials',
-  CUSTOM_TUTORIALS_PATH = 'static/custom-tutorials',
 
   SLOW_LOGS = 'slow-logs',
   SLOW_LOGS_CONFIG = 'slow-logs/config',

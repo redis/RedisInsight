@@ -3,7 +3,6 @@ import { useAppDispatch, useAppSelector } from 'uiSrc/slices/hooks'
 import { useParams } from 'react-router-dom'
 import { IInternalPage } from 'uiSrc/pages/workbench/contexts/enablementAreaContext'
 import { workbenchTutorialsSelector } from 'uiSrc/slices/workbench/wb-tutorials'
-import { workbenchCustomTutorialsSelector } from 'uiSrc/slices/workbench/wb-custom-tutorials'
 import {
   sendEventTelemetry,
   TELEMETRY_EMPTY_VALUE,
@@ -20,8 +19,6 @@ const EnablementAreaWrapper = () => {
   const { loading: loadingTutorials, items: tutorials } = useAppSelector(
     workbenchTutorialsSelector,
   )
-  const { loading: loadingCustomTutorials, items: customTutorials } =
-    useAppSelector(workbenchCustomTutorialsSelector)
 
   const { instanceId = '' } = useParams<{ instanceId: string }>()
   const dispatch = useAppDispatch()
@@ -51,8 +48,7 @@ const EnablementAreaWrapper = () => {
   return (
     <EnablementArea
       tutorials={tutorials}
-      customTutorials={customTutorials}
-      loading={loadingTutorials || loadingCustomTutorials}
+      loading={loadingTutorials}
       openScript={openScript}
       onOpenInternalPage={onOpenInternalPage}
       isCodeBtnDisabled={false}

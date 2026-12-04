@@ -42,12 +42,6 @@ const proxyPath = trim(process.env.RI_PROXY_PATH, '/');
 const customPluginsUri = posix.join('/', proxyPath, 'plugins');
 const staticUri = posix.join('/', proxyPath, 'static');
 const tutorialsUri = posix.join('/', proxyPath, 'static', 'tutorials');
-const customTutorialsUri = posix.join(
-  '/',
-  proxyPath,
-  'static',
-  'custom-tutorials',
-);
 const contentUri = posix.join('/', proxyPath, 'static', 'content');
 const defaultPluginsUri = posix.join('/', proxyPath, 'static', 'plugins');
 const pluginsAssetsUri = posix.join(
@@ -88,7 +82,6 @@ export default {
       join(homedir, 'databases.json'),
     defaultPlugins: join(staticDir, 'plugins'),
     customPlugins: join(homedir, 'plugins'),
-    customTutorials: join(homedir, 'custom-tutorials'),
     pluginsAssets: join(staticDir, 'resources', 'plugins'),
     commands: join(homedir, 'commands'),
     defaultCommandsDir: join(defaultsDir, 'commands'),
@@ -110,7 +103,6 @@ export default {
     customPluginsUri,
     staticUri,
     tutorialsUri,
-    customTutorialsUri,
     contentUri,
     defaultPluginsUri,
     pluginsAssetsUri,
@@ -138,8 +130,6 @@ export default {
     excludeRoutes: [],
     excludeAuthRoutes: [],
     databaseManagement: process.env.RI_DATABASE_MANAGEMENT !== 'false',
-    // Custom tutorials are deprecated (RED-194229) and disabled by default.
-    customTutorials: process.env.RI_CUSTOM_TUTORIALS_ENABLED === 'true',
     maxPayloadSize: process.env.RI_MAX_PAYLOAD_SIZE || '512MB',
     cors: {
       origin: process.env.RI_CORS_ORIGIN,
