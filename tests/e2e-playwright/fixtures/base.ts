@@ -305,6 +305,11 @@ const baseTest = base.extend<Fixtures, WorkerFixtures>({
     await electronPage.evaluate(() => {
       localStorage.setItem('onboardingStep', 'null');
     });
+    // Start in the databases workspace; the app reopens in the one the previous test left it in
+    await electronPage.evaluate(() => {
+      window.location.hash = '#/';
+    });
+    await electronPage.getByTestId('home-tabs').waitFor({ state: 'visible' });
     // Reload to pick up any data created in beforeAll (e.g., databases via API)
     // and to apply the localStorage setting
     await electronPage.reload();
