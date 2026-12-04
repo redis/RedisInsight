@@ -10,7 +10,6 @@ export enum FeatureFlags {
   enhancedCloudUI = 'enhancedCloudUI',
   cloudAds = 'cloudAds',
   databaseManagement = 'databaseManagement',
-  customTutorials = 'customTutorials',
   array = 'array',
   azureEntraId = 'azureEntraId',
   devBrowser = 'dev-browser',

@@ -64,8 +64,6 @@ The test plan is organized by feature area. Tests are grouped for parallel execu
 | ✅ | main | View Tutorials section |
 | ✅ | main | Run through a tutorial with pagination |
 | ✅ | main | Run a tutorial command |
-| 🔲 | main | Upload custom tutorial |
-| 🔲 | main | Delete custom tutorial |
 | 🔲 | main | View Tips when no recommendations |
 | 🔲 | main | Vote on a tip (like/dislike) |
 | 🔲 | main | Show/hide hidden tips |
@@ -1093,7 +1091,6 @@ The test plan is organized by feature area. Tests are grouped for parallel execu
 | 🔲 | main | Onboarding step: Profiler (panel opens) |
 | 🔲 | main | Onboarding step: Try Workbench (shows CLIENT LIST or FT.INFO) |
 | 🔲 | main | Onboarding step: Explore and learn more |
-| 🔲 | main | Onboarding step: Upload your tutorials |
 | 🔲 | main | Onboarding step: Database Analysis |
 | 🔲 | main | Onboarding step: Slow Log |
 | 🔲 | main | Onboarding step: Pub/Sub |
@@ -1159,18 +1156,11 @@ The test plan is organized by feature area. Tests are grouped for parallel execu
 | 🔲 | main | Open tutorial from recommendation |
 | 🔲 | main | Recommendations sync with Database Analysis recommendations |
 
-### 12.10 Custom Tutorials (Upload/Import)
+### 12.10 Tutorial Links and Bulk Data Upload
 | Status | Group | Test Case |
 |--------|-------|-----------|
-| 🔲 | main | View "My Tutorials" section in Enablement area |
-| 🔲 | main | Upload custom tutorial from local ZIP file |
-| 🔲 | main | Upload custom tutorial via URL |
-| 🔲 | main | Upload tutorial with manifest.json (structured hierarchy) |
-| 🔲 | main | Upload tutorial without manifest.json (flat hierarchy) |
-| 🔲 | main | Delete custom tutorial |
-| 🔲 | main | View images in custom tutorials (external path) |
-| 🔲 | main | Bulk upload data from custom tutorial (relative path) |
-| 🔲 | main | Bulk upload data from custom tutorial (absolute path) |
+| 🔲 | main | Bulk upload data from a tutorial (relative path) |
+| 🔲 | main | Bulk upload data from a tutorial (absolute path) |
 | 🔲 | main | Verify bulk upload summary (processed, success, errors) |
 | 🔲 | main | Open tutorial from links in other tutorials |
 | 🔲 | main | Cross-reference tutorials using redisinsight:// syntax |
