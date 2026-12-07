@@ -13,9 +13,6 @@ export class BottomPanel {
   readonly commandHelperButton: Locator;
   readonly profilerButton: Locator;
 
-  // Feedback link
-  readonly feedbackLink: Locator;
-
   constructor(page: Page) {
     this.page = page;
 
@@ -23,9 +20,6 @@ export class BottomPanel {
     this.cliButton = page.getByText('CLI').locator('..');
     this.commandHelperButton = page.getByText('Command Helper').locator('..');
     this.profilerButton = page.getByText('Profiler').locator('..');
-
-    // Feedback link
-    this.feedbackLink = page.getByRole('link', { name: 'Let us know what you think' });
   }
 
   /**
@@ -68,12 +62,5 @@ export class BottomPanel {
    */
   async isProfilerButtonVisible(): Promise<boolean> {
     return this.profilerButton.isVisible();
-  }
-
-  /**
-   * Click on feedback link
-   */
-  async openFeedback(): Promise<void> {
-    await this.feedbackLink.click();
   }
 }

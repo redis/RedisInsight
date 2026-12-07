@@ -985,65 +985,10 @@ describe('ONBOARDING_FEATURES', () => {
       const expectedActions = [
         resetExplorePanelSearch(),
         setExplorePanelIsPageOpen(false),
+        changeSidePanel(null),
         setOnboardNextStep(),
       ]
-      expect(clearStoreActions(store.getActions().slice(-3))).toEqual(
-        clearStoreActions(expectedActions),
-      )
-    })
-  })
-
-  describe('WORKBENCH_CUSTOM_TUTORIALS', () => {
-    beforeEach(() => {
-      ;(appFeatureOnboardingSelector as jest.Mock).mockReturnValue({
-        currentStep: OnboardingSteps.CustomTutorials,
-        isActive: true,
-        totalSteps: Object.keys(ONBOARDING_FEATURES).length,
-      })
-    })
-
-    it('should render', () => {
-      expect(
-        render(
-          <OnboardingTour
-            options={ONBOARDING_FEATURES.EXPLORE_CUSTOM_TUTORIALS}
-          >
-            <span />
-          </OnboardingTour>,
-        ),
-      ).toBeTruthy()
-      expect(screen.getByTestId('step-content')).toHaveTextContent(
-        'Share your Redis expertise with your team and the wider community by building custom Redis Insight tutorials.',
-      )
-    })
-
-    it('should call proper telemetry events', () => {
-      const sendEventTelemetryMock = jest.fn()
-      ;(sendEventTelemetry as jest.Mock).mockImplementation(
-        () => sendEventTelemetryMock,
-      )
-
-      render(
-        <OnboardingTour options={ONBOARDING_FEATURES.EXPLORE_CUSTOM_TUTORIALS}>
-          <span />
-        </OnboardingTour>,
-      )
-      checkAllTelemetryButtons(
-        OnboardingStepName.ExploreCustomTutorials,
-        sendEventTelemetry as jest.Mock,
-      )
-    })
-
-    it('should call proper actions on next', () => {
-      render(
-        <OnboardingTour options={ONBOARDING_FEATURES.EXPLORE_CUSTOM_TUTORIALS}>
-          <span />
-        </OnboardingTour>,
-      )
-      fireEvent.click(screen.getByTestId('next-btn'))
-
-      const expectedActions = [changeSidePanel(null), setOnboardNextStep()]
-      expect(clearStoreActions(store.getActions().slice(-2))).toEqual(
+      expect(clearStoreActions(store.getActions().slice(-4))).toEqual(
         clearStoreActions(expectedActions),
       )
     })
@@ -1053,7 +998,7 @@ describe('ONBOARDING_FEATURES', () => {
       reactRouterDom.useHistory = jest.fn().mockReturnValue({ push: pushMock })
 
       render(
-        <OnboardingTour options={ONBOARDING_FEATURES.EXPLORE_CUSTOM_TUTORIALS}>
+        <OnboardingTour options={ONBOARDING_FEATURES.EXPLORE_REDIS}>
           <span />
         </OnboardingTour>,
       )

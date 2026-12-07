@@ -2,7 +2,6 @@ import { getOriginUrl } from 'uiSrc/services/resourcesService'
 import { IS_ABSOLUTE_PATH } from 'uiSrc/constants/regex'
 
 enum TutorialsPaths {
-  CustomTutorials = 'custom-tutorials',
   Guide = 'guides',
   Tutorials = 'tutorials',
 }
@@ -11,8 +10,6 @@ export const getRootStaticPath = (mdPath: string) => {
   const paths = mdPath?.split('/') || []
   const tutorialFolder = paths[1]
 
-  if (tutorialFolder === TutorialsPaths.CustomTutorials)
-    return paths.slice(0, 3).join('/')
   if (
     tutorialFolder === TutorialsPaths.Guide ||
     tutorialFolder === TutorialsPaths.Tutorials
