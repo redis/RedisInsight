@@ -43,7 +43,6 @@ import StarsSvg from 'uiSrc/assets/img/icons/stars.svg?react'
 import StopIconSvg from 'uiSrc/assets/img/rdi/stopFilled.svg?react'
 import SubscribedIconDarkSvg from 'uiSrc/assets/img/pub-sub/subscribed.svg?react'
 import SubscribedIconLightSvg from 'uiSrc/assets/img/pub-sub/subscribed-lt.svg?react'
-import SurveySvg from 'uiSrc/assets/img/survey_icon.svg?react'
 import TextViewIconDarkSvg from 'uiSrc/assets/img/workbench/text_view_dark.svg?react'
 import TextViewIconLightSvg from 'uiSrc/assets/img/workbench/text_view_light.svg?react'
 import ThreeDotsSvg from 'uiSrc/assets/img/icons/three_dots.svg?react'
@@ -214,7 +213,6 @@ export const SilentModeIcon = createIconComponent(SilentModeSvg)
 export const SnoozeIcon = createIconComponent(SnoozeSvg)
 export const SubscribedDarkIcon = createIconComponent(SubscribedIconDarkSvg)
 export const SubscribedLightIcon = createIconComponent(SubscribedIconLightSvg)
-export const SurveyIcon = createIconComponent(SurveySvg)
 export const TextViewIconDarkIcon = createIconComponent(TextViewIconDarkSvg)
 export const TextViewIconLightIcon = createIconComponent(TextViewIconLightSvg)
 export const ThreeDotsIcon = createIconComponent(ThreeDotsSvg)
