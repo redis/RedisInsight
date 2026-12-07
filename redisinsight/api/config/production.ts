@@ -17,7 +17,6 @@ export default {
       process.env.RI_PRE_SETUP_DATABASES_PATH ||
       join(homedir, 'databases.json'),
     customPlugins: join(homedir, 'plugins'),
-    customTutorials: join(homedir, 'custom-tutorials'),
     commands: join(homedir, 'commands'),
     tutorials: process.env.RI_TUTORIALS_PATH || join(homedir, 'tutorials'),
     content: process.env.RI_CONTENT_PATH || join(homedir, 'content'),

@@ -13,9 +13,9 @@ import {
   waitForRiTooltipVisible,
 } from 'uiSrc/utils/test-utils'
 import {
-  customTutorialsBulkUploadSelector,
+  bulkUploadSelector,
   uploadDataBulk,
-} from 'uiSrc/slices/workbench/wb-custom-tutorials'
+} from 'uiSrc/slices/workbench/wb-bulk-upload'
 
 import { sendEventTelemetry, TelemetryEvent } from 'uiSrc/telemetry'
 import { checkResourse } from 'uiSrc/services/resourcesService'
@@ -26,9 +26,9 @@ import RedisUploadButton, { Props } from './RedisUploadButton'
 const PRODUCTION_DISABLED_TOOLTIP =
   'Button disabled for your production database to avoid accidental data modifications.'
 
-jest.mock('uiSrc/slices/workbench/wb-custom-tutorials', () => ({
-  ...jest.requireActual('uiSrc/slices/workbench/wb-custom-tutorials'),
-  customTutorialsBulkUploadSelector: jest.fn().mockReturnValue({
+jest.mock('uiSrc/slices/workbench/wb-bulk-upload', () => ({
+  ...jest.requireActual('uiSrc/slices/workbench/wb-bulk-upload'),
+  bulkUploadSelector: jest.fn().mockReturnValue({
     pathsInProgress: [],
   }),
 }))
@@ -84,7 +84,7 @@ describe('RedisUploadButton', () => {
   })
 
   it('should be disabled with loading state', () => {
-    ;(customTutorialsBulkUploadSelector as jest.Mock).mockReturnValueOnce({
+    ;(bulkUploadSelector as jest.Mock).mockReturnValueOnce({
       pathsInProgress: [props.path],
     })
 

@@ -10,9 +10,9 @@ import {
   TelemetryEvent,
 } from 'uiSrc/telemetry'
 import {
-  customTutorialsBulkUploadSelector,
+  bulkUploadSelector,
   uploadDataBulkAction,
-} from 'uiSrc/slices/workbench/wb-custom-tutorials'
+} from 'uiSrc/slices/workbench/wb-bulk-upload'
 
 import DatabaseNotOpened from 'uiSrc/components/messages/database-not-opened'
 
@@ -43,7 +43,7 @@ export interface Props {
 
 const RedisUploadButton = ({ label, path }: Props) => {
   const { t } = useTranslation()
-  const { pathsInProgress } = useAppSelector(customTutorialsBulkUploadSelector)
+  const { pathsInProgress } = useAppSelector(bulkUploadSelector)
 
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isPopoverOpen, setIsPopoverOpen] = useState<boolean>(false)
