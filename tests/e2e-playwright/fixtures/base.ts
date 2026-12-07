@@ -87,6 +87,28 @@ interface FeatureFlagOverrides {
   isSocketRouted: boolean;
 }
 
+const FRESH_START_FLAG = 'e2eFreshStart';
+// Workspace, open side panel and insights tab: the app reopens them on load
+const FRESH_START_STORAGE = { local: ['homePage'], session: ['sidePanel', 'insightsPanel'] };
+const freshStartPages = new WeakSet<Page>();
+
+// Clears the stored UI state of the previous test before the app reads it. Only the
+// load that follows the flag is cleared, so reloads inside a test keep their state.
+const installFreshStart = async (page: Page): Promise<void> => {
+  if (freshStartPages.has(page)) return;
+  freshStartPages.add(page);
+
+  await page.addInitScript(
+    ({ flag, storage }) => {
+      if (localStorage.getItem(flag) !== '1') return;
+      localStorage.removeItem(flag);
+      storage.local.forEach((key) => localStorage.removeItem(key));
+      storage.session.forEach((key) => sessionStorage.removeItem(key));
+    },
+    { flag: FRESH_START_FLAG, storage: FRESH_START_STORAGE },
+  );
+};
+
 const featureFlagOverridesByPage = new WeakMap<Page, FeatureFlagOverrides>();
 
 const getFeatureFlagOverrides = (page: Page): FeatureFlagOverrides => {
@@ -300,19 +322,15 @@ const baseTest = base.extend<Fixtures, WorkerFixtures>({
     // Set up route interception before reload so features are overridden
     await setupFeatureFlagOverrides(electronPage);
 
-    // Skip onboarding by setting localStorage before reload
-    // This ensures the app reads the value when it initializes
-    await electronPage.evaluate(() => {
+    await installFreshStart(electronPage);
+
+    // Skip onboarding and request a fresh start for the load below
+    await electronPage.evaluate((flag) => {
       localStorage.setItem('onboardingStep', 'null');
-    });
-    // Start in the databases workspace; the app reopens in the one the previous test left it in
-    await electronPage.evaluate(() => {
-      window.location.hash = '#/';
-    });
-    await electronPage.getByTestId('home-tabs').waitFor({ state: 'visible' });
-    // Reload to pick up any data created in beforeAll (e.g., databases via API)
-    // and to apply the localStorage setting
-    await electronPage.reload();
+      localStorage.setItem(flag, '1');
+    }, FRESH_START_FLAG);
+    // A full load without the hash also picks up data created in beforeAll
+    await electronPage.goto(electronPage.url().split('#')[0]);
     await electronPage.waitForLoadState('domcontentloaded');
 
     await use(electronPage);
