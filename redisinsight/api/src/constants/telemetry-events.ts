@@ -76,10 +76,6 @@ export enum TelemetryEvents {
   SearchIndexInfoSubmitted = 'SEARCH_INDEX_INFO_SUBMITTED',
   SearchCommandErrorReceived = 'SEARCH_COMMAND_ERROR_RECEIVED',
 
-  // Custom tutorials
-  WorkbenchEnablementAreaImportSucceeded = 'WORKBENCH_ENABLEMENT_AREA_IMPORT_SUCCEEDED',
-  WorkbenchEnablementAreaImportFailed = 'WORKBENCH_ENABLEMENT_AREA_IMPORT_FAILED',
-
   // Profiler
   ProfilerLogDownloaded = 'PROFILER_LOG_DOWNLOADED',
   ProfilerLogDeleted = 'PROFILER_LOG_DELETED',

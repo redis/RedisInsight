@@ -68,7 +68,6 @@ const STATICS_CONFIG = config.get('statics') as Config['statics'];
     NotificationModule.register(),
     BulkActionsModule,
     ClusterMonitorModule,
-    // Custom tutorials are deprecated (RED-194229).
     DatabaseAnalysisModule,
     DatabaseImportModule,
     CloudModule.register(),

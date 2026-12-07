@@ -7,7 +7,6 @@ export const EXTERNAL_LINKS = {
   releaseNotes: 'https://github.com/RedisInsight/RedisInsight/releases',
   recommendationFeedback:
     'https://github.com/RedisInsight/RedisInsight/issues/new/choose',
-  guidesRepo: 'https://github.com/RedisInsight/Tutorials',
   redisStack:
     'https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/',
   cloudConsole: 'https://cloud.redis.io/#/databases/',
