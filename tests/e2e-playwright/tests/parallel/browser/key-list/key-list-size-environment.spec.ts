@@ -207,7 +207,7 @@ test.describe('Browser > Key List > Key size by environment', () => {
       await browserPage.keyList.searchKeys(keyName);
       await expect(browserPage.keyList.getKeySizeCell(keyName)).toBeVisible();
 
-      expect(requestBodies.some(({ includeSize }) => includeSize === true)).toBe(true);
+      await expect.poll(() => requestBodies.some(({ includeSize }) => includeSize === true)).toBe(true);
     });
 
     test('should offer the key size toggle in the Columns menu', async ({ browserPage }) => {
