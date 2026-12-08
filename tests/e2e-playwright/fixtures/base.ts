@@ -109,6 +109,9 @@ const installFreshStart = async (page: Page): Promise<void> => {
   );
 };
 
+// Sentry ingest hosts, blocked so the web build never reports from e2e runs.
+const SENTRY_INGEST_URL = /^https:\/\/[^/]*\.sentry\.io\//;
+
 const featureFlagOverridesByPage = new WeakMap<Page, FeatureFlagOverrides>();
 
 const getFeatureFlagOverrides = (page: Page): FeatureFlagOverrides => {
@@ -301,6 +304,7 @@ const baseTest = base.extend<Fixtures, WorkerFixtures>({
 
     if (!electronApp) {
       // Browser mode — set up route interception before navigating
+      await page.context().route(SENTRY_INGEST_URL, (route) => route.abort());
       await setupFeatureFlagOverrides(page);
 
       if (page.url() === 'about:blank' && baseURL) {
