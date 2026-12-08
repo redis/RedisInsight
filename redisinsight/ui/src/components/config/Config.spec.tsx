@@ -108,7 +108,6 @@ describe('Config', () => {
 
     render(<Config />)
 
-    // Custom tutorials are deprecated (RED-194229); not dispatched on startup.
     const afterRenderActions = [
       setCapability(),
       getServerInfo(),
@@ -169,7 +168,6 @@ describe('Config', () => {
     })
     userSettingsSelector.mockImplementation(userSettingsSelectorMock)
     render(<Config />)
-    // Custom tutorials are deprecated (RED-194229); not dispatched on startup.
     const afterRenderActions = [
       setCapability(),
       getServerInfo(),
