@@ -58,7 +58,7 @@
     "TS2339": 1
   },
   "../ui/src/components/base/icons/iconRegistry.tsx": {
-    "TS2307": 119
+    "TS2307": 118
   },
   "../ui/src/components/notifications/components/infinite-messages/InfiniteMessages.tsx": {
     "TS2307": 1
