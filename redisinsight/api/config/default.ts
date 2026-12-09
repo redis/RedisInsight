@@ -24,7 +24,10 @@ const resolveBuildCommitSha = (): string | undefined => {
 };
 
 // Unlike `parseInt(x) || default`, keeps an explicit 0.
-const parseIntOrDefault = (value: string | undefined, fallback: number) => {
+export const parseIntOrDefault = (
+  value: string | undefined,
+  fallback: number,
+) => {
   const parsed = parseInt(value ?? '', 10);
   return Number.isNaN(parsed) ? fallback : parsed;
 };
@@ -356,11 +359,12 @@ export default {
     // 0 disables keepalive
     keepaliveInterval: parseIntOrDefault(
       process.env.RI_SSH_KEEPALIVE_INTERVAL,
-      10 * 1_000,
-    ), // 10 sec
-    keepaliveCountMax: parseIntOrDefault(
-      process.env.RI_SSH_KEEPALIVE_COUNT_MAX,
-      3,
+      30 * 1_000,
+    ), // 30 sec
+    // At least 1: ssh2 drops the connection on the first keepalive when it is 0
+    keepaliveCountMax: Math.max(
+      1,
+      parseIntOrDefault(process.env.RI_SSH_KEEPALIVE_COUNT_MAX, 3),
     ),
   },
   redisStack: {

@@ -58,7 +58,7 @@ describe('SshTunnelProvider', () => {
         expect.anything(),
         expect.anything(),
         {
-          keepaliveInterval: 10_000,
+          keepaliveInterval: 30_000,
           keepaliveCountMax: 3,
           ...mockDatabaseWithSshBasic.sshOptions,
         },

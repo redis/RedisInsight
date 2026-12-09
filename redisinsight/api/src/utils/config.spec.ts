@@ -1,6 +1,6 @@
 import { Config } from 'src/utils/config';
 import { merge } from 'lodash';
-import defaultConfig from '../../config/default';
+import defaultConfig, { parseIntOrDefault } from '../../config/default';
 import devConfig from '../../config/development';
 import testConfig from '../../config/test';
 import stageConfig from '../../config/staging';
@@ -99,6 +99,83 @@ describe('Config util', () => {
       const result = get() as Config['server'];
 
       expect(result).toEqual(merge({ ...defaultConfig }, { ...prodConfig }));
+    });
+  });
+
+  describe('parseIntOrDefault', () => {
+    it('should parse a number', () => {
+      expect(parseIntOrDefault('5000', 10)).toEqual(5000);
+    });
+
+    it('should keep an explicit 0', () => {
+      expect(parseIntOrDefault('0', 10)).toEqual(0);
+    });
+
+    it('should fall back to the default for an invalid or missing value', () => {
+      expect(parseIntOrDefault('abc', 10)).toEqual(10);
+      expect(parseIntOrDefault('', 10)).toEqual(10);
+      expect(parseIntOrDefault(undefined, 10)).toEqual(10);
+    });
+  });
+
+  describe('ssh keepalive', () => {
+    const getSshConfig = () => {
+      // eslint-disable-next-line global-require
+      const { get } = require('./config');
+      return get('ssh') as Config['ssh'];
+    };
+
+    beforeEach(() => {
+      jest.resetModules();
+      process.env = { ...OLD_ENV, NODE_ENV: 'test' };
+      delete process.env.RI_SSH_KEEPALIVE_INTERVAL;
+      delete process.env.RI_SSH_KEEPALIVE_COUNT_MAX;
+    });
+
+    afterAll(() => {
+      process.env = OLD_ENV;
+    });
+
+    it('should default to a 30s interval and a count max of 3', () => {
+      expect(getSshConfig()).toEqual({
+        keepaliveInterval: 30_000,
+        keepaliveCountMax: 3,
+      });
+    });
+
+    it('should use values from env', () => {
+      process.env.RI_SSH_KEEPALIVE_INTERVAL = '15000';
+      process.env.RI_SSH_KEEPALIVE_COUNT_MAX = '5';
+
+      expect(getSshConfig()).toEqual({
+        keepaliveInterval: 15_000,
+        keepaliveCountMax: 5,
+      });
+    });
+
+    it('should keep an interval of 0 to disable keepalive', () => {
+      process.env.RI_SSH_KEEPALIVE_INTERVAL = '0';
+
+      expect(getSshConfig().keepaliveInterval).toEqual(0);
+    });
+
+    it('should fall back to the defaults for invalid values', () => {
+      process.env.RI_SSH_KEEPALIVE_INTERVAL = 'abc';
+      process.env.RI_SSH_KEEPALIVE_COUNT_MAX = 'abc';
+
+      expect(getSshConfig()).toEqual({
+        keepaliveInterval: 30_000,
+        keepaliveCountMax: 3,
+      });
+    });
+
+    it('should keep the count max at 1 or more', () => {
+      process.env.RI_SSH_KEEPALIVE_COUNT_MAX = '0';
+      expect(getSshConfig().keepaliveCountMax).toEqual(1);
+
+      jest.resetModules();
+      process.env.RI_SSH_KEEPALIVE_COUNT_MAX = '-2';
+      expect(getSshConfig().keepaliveCountMax).toEqual(1);
     });
   });
 
