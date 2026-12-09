@@ -16,8 +16,8 @@ import {
  * (`/integrate/:rdiInstanceId/pipeline-management-v2`), which renders
  * `RdiPipelines` from `@rdi-ui/pipeline` under RedisInsight's own header.
  *
- * The v2 page needs the `dev-rdiUi` feature flag and an RDI instance on
- * version 1.16.0 or later; see `RDI_V2_FEATURE_FLAGS` in test-data/rdi.
+ * The v2 page needs the `redisDataIntegration` feature flag and an RDI instance
+ * on version 1.16.0 or later; see `RDI_V2_FEATURE_FLAGS` in test-data/rdi.
  */
 export class RdiPipelinePage extends BasePage {
   readonly container: Locator;

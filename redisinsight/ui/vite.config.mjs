@@ -190,6 +190,14 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Must share one lazy chunk: split from the main chunk it forms an import cycle
+          if (
+            id.includes('@rdi-ui') ||
+            id.includes('ui/src/pages/rdi/pipeline-management-v2')
+          ) {
+            return 'rdi-pipeline-v2';
+          }
+
           if (id.includes('node_modules')) {
             // Keep all Sentry packages in one chunk to preserve initialization order
             if (id.includes('@sentry')) {

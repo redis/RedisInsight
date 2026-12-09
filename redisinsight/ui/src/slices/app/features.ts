@@ -71,9 +71,6 @@ export const initialState: StateAppFeatures = {
       [FeatureFlags.devLanguage]: {
         flag: false,
       },
-      [FeatureFlags.devRdiUi]: {
-        flag: false,
-      },
       [FeatureFlags.vectorSearchEnhancements]: {
         flag: false,
       },
@@ -254,15 +251,6 @@ export const isDevLanguageEnabledSelector = (state: RootState): boolean => {
 
   const features = state.app.features.featureFlags.features
   return features[FeatureFlags.devLanguage]?.flag ?? false
-}
-
-export const isDevRdiUiEnabledSelector = (state: RootState): boolean => {
-  if (isDevelopment) {
-    return true
-  }
-
-  const features = state.app.features.featureFlags.features
-  return features[FeatureFlags.devRdiUi]?.flag ?? false
 }
 
 export const isVectorSearchEnhancementsEnabledSelector = (
