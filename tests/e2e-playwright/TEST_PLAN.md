@@ -940,7 +940,7 @@ The test plan is organized by feature area. Tests are grouped for parallel execu
 > `/api/rdi`, `/api/rdi/:id` and `/api/rdi/:id/connect`, and the RDI API calls rdi-ui sends through the
 > proxy (`/api/rdi/:id/proxy/api/v2/...`). The instance can't be added through `POST /api/rdi`, which
 > logs in to RDI first. Specs enable the page with `test.use({ featureFlags: RDI_V2_FEATURE_FLAGS })`
-> (`dev-rdiUi` + `redisDataIntegration`). Tests: `tests/parallel/rdi/pipeline-management/`, theme in
+> (`redisDataIntegration`). Tests: `tests/parallel/rdi/pipeline-management/`, theme in
 > `tests/serial/rdi/pipeline-management/` (the color theme is a global setting).
 
 ### 11.1 RDI Instance Management

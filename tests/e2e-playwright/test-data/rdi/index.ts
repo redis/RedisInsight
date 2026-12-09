@@ -15,12 +15,11 @@ export const RDI_MULTI_PIPELINE_VERSION = '2.2.0';
 
 /**
  * Feature flags that put an RDI instance on the v2 pipeline page:
- * `redisDataIntegration` shows the RDI tab, `dev-rdiUi` turns on the v2 page.
+ * `redisDataIntegration` shows the RDI tab.
  * Use with test.use({ featureFlags: RDI_V2_FEATURE_FLAGS }).
  */
 export const RDI_V2_FEATURE_FLAGS = {
   redisDataIntegration: true,
-  'dev-rdiUi': true,
 };
 
 const lowerAlpha = (length: number): string => faker.string.alpha({ length, casing: 'lower' });

@@ -10,7 +10,7 @@ import {
   fireEvent,
   mockedStore,
 } from 'uiSrc/utils/test-utils'
-import { FeatureFlags, PageNames, Pages } from 'uiSrc/constants'
+import { PageNames, Pages } from 'uiSrc/constants'
 import { setLastPageContext } from 'uiSrc/slices/app/context'
 import PipelineManagementV2Page from './PipelineManagementV2Page'
 
@@ -52,9 +52,6 @@ beforeEach(() => {
   store.getState().rdi.instances.connectedInstance.version = SUPPORTED_VERSION
   store.getState().rdi.instances.connectedInstance.loading = false
   store.getState().rdi.instances.connectedInstance.error = ''
-  store.getState().app.features.featureFlags.features[FeatureFlags.devRdiUi] = {
-    flag: true,
-  }
 
   reactRouterDom.useParams = jest
     .fn()
@@ -161,25 +158,6 @@ describe('PipelineManagementV2Page', () => {
 
     expect(store.getActions()).toContainEqual(
       setLastPageContext(PageNames.rdiPipelineManagementV2),
-    )
-  })
-
-  it('should redirect to the v1 pipeline management page when the dev flag is off', () => {
-    store.getState().app.features.featureFlags.features[FeatureFlags.devRdiUi] =
-      { flag: false }
-    const history = createMemoryHistory({
-      initialEntries: [Pages.rdiPipelineManagementV2(MOCK_RDI_ID)],
-    })
-
-    render(
-      <Router history={history}>
-        <PipelineManagementV2Page />
-      </Router>,
-      { store },
-    )
-
-    expect(history.location.pathname).toBe(
-      Pages.rdiPipelineManagement(MOCK_RDI_ID),
     )
   })
 
