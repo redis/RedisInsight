@@ -94,14 +94,6 @@ export default merge(baseConfig, {
         'RI_CONNECTIONS_TIMEOUT_DEFAULT' in process.env
           ? process.env.RI_CONNECTIONS_TIMEOUT_DEFAULT
           : toString(30 * 1000), // 30 sec
-      RI_SSH_KEEPALIVE_INTERVAL:
-        'RI_SSH_KEEPALIVE_INTERVAL' in process.env
-          ? process.env.RI_SSH_KEEPALIVE_INTERVAL
-          : toString(30 * 1000), // 30 sec
-      RI_SSH_KEEPALIVE_COUNT_MAX:
-        'RI_SSH_KEEPALIVE_COUNT_MAX' in process.env
-          ? process.env.RI_SSH_KEEPALIVE_COUNT_MAX
-          : toString(3),
       // cloud auth
       RI_CLOUD_IDP_AUTHORIZE_URL:
         'RI_CLOUD_IDP_AUTHORIZE_URL' in process.env
