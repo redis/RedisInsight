@@ -583,6 +583,15 @@ describe('IoredisRedisConnectionStrategy', () => {
           ).toMatchObject({ code: 'ERR_TLS_CERT_ALTNAME_INVALID' });
         });
 
+        it('should keep the default hostname check for non-cluster connections', async () => {
+          const tls = await service['getTLSConfig']({
+            ...clusterDatabase,
+            ssh: false,
+          });
+
+          expect(tls.checkServerIdentity).toBeUndefined();
+        });
+
         it('should check every node against the TLS server name when one is set', async () => {
           const config = await service['getRedisClusterOptions'](
             mockClientMetadata,

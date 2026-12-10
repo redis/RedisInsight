@@ -109,6 +109,13 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
       );
     }
 
+    if (redisOptions.tls && !redisOptions.tls.checkServerIdentity) {
+      redisOptions.tls = this.withDatabaseHostForIpNodes(
+        database,
+        redisOptions.tls,
+      );
+    }
+
     return {
       clusterRetryStrategy: options.useRetry
         ? this.retryStrategy.bind(this)
@@ -181,11 +188,29 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
   }
 
   /**
+   * Cluster nodes that announce only an IP can't match a certificate with DNS
+   * names only, so nodes reached by IP are checked against the database host.
+   * @private
+   */
+  private withDatabaseHostForIpNodes(
+    database: Database,
+    tls: ConnectionOptions,
+  ): ConnectionOptions {
+    if (isIP(database.host)) {
+      return tls;
+    }
+
+    return {
+      ...tls,
+      checkServerIdentity: (host, cert) =>
+        checkServerIdentity(isIP(host) ? database.host : host, cert),
+    };
+  }
+
+  /**
    * Hostname check for the server certificate. Node's default check uses the
    * connect host, which is the local tunnel address for SSH connections, so
-   * tunnelled connections compare against the database host instead. Cluster
-   * nodes that announce only an IP can't match a certificate with DNS names
-   * only, so those compare against the database host as well.
+   * tunnelled connections compare against the database host instead.
    * @private
    */
   private getHostnameCheck(
@@ -203,14 +228,7 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
       };
     }
 
-    if (isIP(database.host)) {
-      return {};
-    }
-
-    return {
-      checkServerIdentity: (host, cert) =>
-        checkServerIdentity(isIP(host) ? database.host : host, cert),
-    };
+    return {};
   }
 
   /**

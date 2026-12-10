@@ -11,7 +11,7 @@ import {
 import { isNumber } from 'lodash';
 import { IRedisConnectionOptions } from 'src/modules/redis/redis.client.factory';
 import { isIP } from 'net';
-import { checkServerIdentity, ConnectionOptions } from 'tls';
+import { checkServerIdentity, ConnectionOptions, PeerCertificate } from 'tls';
 import { ClusterNodeRedisClient, RedisClient } from 'src/modules/redis/client';
 import { StandaloneNodeRedisClient } from 'src/modules/redis/client/node-redis/standalone.node-redis.client';
 import { SshTunnel } from 'src/modules/ssh/models/ssh-tunnel';
@@ -111,6 +111,14 @@ export class NodeRedisConnectionStrategy extends RedisConnectionStrategy {
       config.socket = this.withoutTunnelHostnameCheck(database, config.socket);
     }
 
+    if (
+      database.tls &&
+      config.socket &&
+      !(config.socket as ConnectionOptions).checkServerIdentity
+    ) {
+      config.socket = this.withDatabaseHostForIpNodes(database, config.socket);
+    }
+
     return {
       rootNodes: [
         {
@@ -178,11 +186,29 @@ export class NodeRedisConnectionStrategy extends RedisConnectionStrategy {
   }
 
   /**
+   * Cluster nodes that announce only an IP can't match a certificate with DNS
+   * names only, so nodes reached by IP are checked against the database host.
+   * @private
+   */
+  private withDatabaseHostForIpNodes<T extends object>(
+    database: Database,
+    socket: T,
+  ): T {
+    if (isIP(database.host)) {
+      return socket;
+    }
+
+    return {
+      ...socket,
+      checkServerIdentity: (host: string, cert: PeerCertificate) =>
+        checkServerIdentity(isIP(host) ? database.host : host, cert),
+    };
+  }
+
+  /**
    * Hostname check for the server certificate. Node's default check uses the
    * connect host, which is the local tunnel address for SSH connections, so
-   * tunnelled connections compare against the database host instead. Cluster
-   * nodes that announce only an IP can't match a certificate with DNS names
-   * only, so those compare against the database host as well.
+   * tunnelled connections compare against the database host instead.
    * @private
    */
   private getHostnameCheck(
@@ -200,14 +226,7 @@ export class NodeRedisConnectionStrategy extends RedisConnectionStrategy {
       };
     }
 
-    if (isIP(database.host)) {
-      return {};
-    }
-
-    return {
-      checkServerIdentity: (host, cert) =>
-        checkServerIdentity(isIP(host) ? database.host : host, cert),
-    };
+    return {};
   }
 
   /**
