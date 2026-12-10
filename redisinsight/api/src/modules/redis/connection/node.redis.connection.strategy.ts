@@ -10,12 +10,15 @@ import {
 } from 'redis';
 import { isNumber } from 'lodash';
 import { IRedisConnectionOptions } from 'src/modules/redis/redis.client.factory';
-import { isIP } from 'net';
 import { checkServerIdentity, ConnectionOptions, PeerCertificate } from 'tls';
 import { ClusterNodeRedisClient, RedisClient } from 'src/modules/redis/client';
 import { StandaloneNodeRedisClient } from 'src/modules/redis/client/node-redis/standalone.node-redis.client';
 import { SshTunnel } from 'src/modules/ssh/models/ssh-tunnel';
-import { discoverClusterNodes, getIpFamily } from 'src/modules/redis/utils';
+import {
+  checkClusterNodeIdentity,
+  discoverClusterNodes,
+  getIpFamily,
+} from 'src/modules/redis/utils';
 
 const REDIS_CLIENTS_CONFIG = serverConfig.get('redis_clients');
 
@@ -186,28 +189,18 @@ export class NodeRedisConnectionStrategy extends RedisConnectionStrategy {
   }
 
   /**
-   * Cluster nodes that announce only an IP can't match a certificate with DNS
-   * names only, so a node reached by IP that fails its own check is checked
-   * against the database host.
+   * Cluster nodes that announce only an IP are also checked against the
+   * database host.
    * @private
    */
   private withDatabaseHostForIpNodes<T extends object>(
     database: Database,
     socket: T,
   ): T {
-    if (isIP(database.host)) {
-      return socket;
-    }
-
     return {
       ...socket,
-      checkServerIdentity: (host: string, cert: PeerCertificate) => {
-        const error = checkServerIdentity(host, cert);
-
-        return error && isIP(host)
-          ? checkServerIdentity(database.host, cert) && error
-          : error;
-      },
+      checkServerIdentity: (host: string, cert: PeerCertificate) =>
+        checkClusterNodeIdentity(database.host, host, cert),
     };
   }
 
