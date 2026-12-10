@@ -281,16 +281,24 @@ describe('NodeRedisConnectionStrategy', () => {
           ).toBeUndefined();
         });
 
-        it('should keep the default hostname check without a tunnel', async () => {
+        it('should check IP-announced nodes against the database host without a tunnel', async () => {
           const config = await service['getRedisClusterOptions'](
             mockClientMetadata,
             { ...clusterDatabase, ssh: false },
             {},
           );
 
+          const check = (config.defaults?.socket as any).checkServerIdentity;
+
           expect(
-            (config.defaults?.socket as any).checkServerIdentity,
+            check?.('10.0.0.1', certFor('redis.example.com')),
           ).toBeUndefined();
+          expect(
+            check?.('10.0.0.1', certFor('other.example.com')),
+          ).toMatchObject({ code: 'ERR_TLS_CERT_ALTNAME_INVALID' });
+          expect(
+            check?.('node.example.com', certFor('redis.example.com')),
+          ).toMatchObject({ code: 'ERR_TLS_CERT_ALTNAME_INVALID' });
         });
 
         it('should check every node against the TLS server name when one is set', async () => {

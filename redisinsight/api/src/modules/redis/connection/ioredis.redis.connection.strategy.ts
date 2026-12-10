@@ -7,6 +7,7 @@ import Redis, { Cluster, RedisOptions } from 'ioredis';
 import { isEmpty, isNumber } from 'lodash';
 import { IRedisConnectionOptions } from 'src/modules/redis/redis.client.factory';
 import { ClusterOptions } from 'ioredis/built/cluster/ClusterOptions';
+import { isIP } from 'net';
 import { checkServerIdentity, ConnectionOptions } from 'tls';
 import ERROR_MESSAGES from 'src/constants/error-messages';
 import {
@@ -182,7 +183,9 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
   /**
    * Hostname check for the server certificate. Node's default check uses the
    * connect host, which is the local tunnel address for SSH connections, so
-   * tunnelled connections compare against the database host instead.
+   * tunnelled connections compare against the database host instead. Cluster
+   * nodes that announce only an IP can't match a certificate with DNS names
+   * only, so those compare against the database host as well.
    * @private
    */
   private getHostnameCheck(
@@ -200,7 +203,14 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
       };
     }
 
-    return {};
+    if (isIP(database.host)) {
+      return {};
+    }
+
+    return {
+      checkServerIdentity: (host, cert) =>
+        checkServerIdentity(isIP(host) ? database.host : host, cert),
+    };
   }
 
   /**
