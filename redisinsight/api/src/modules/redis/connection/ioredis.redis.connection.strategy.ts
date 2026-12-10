@@ -432,6 +432,15 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
               ),
             );
           });
+          // ioredis reports the real cause of a failed node (e.g. a TLS error)
+          // only here, the cluster-level error is generic.
+          cluster.on('node error', (e: Error, address: string): void => {
+            this.logger.warn(
+              `Failed connection to the redis oss cluster node ${address}`,
+              e,
+              clientMetadata,
+            );
+          });
           cluster.on('end', (): void => {
             this.logger.warn(
               ERROR_MESSAGES.SERVER_CLOSED_CONNECTION,

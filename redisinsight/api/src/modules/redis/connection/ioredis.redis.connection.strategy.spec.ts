@@ -270,6 +270,29 @@ describe('IoredisRedisConnectionStrategy', () => {
         mockIoredisClusterNativeClient.emit('error', mockError),
       );
     });
+    it('should log "node error" events without failing the connection', async () => {
+      const warnSpy = jest.spyOn(service['logger'], 'warn');
+      const address = '10.0.0.1:6379';
+      const promise = service.createClusterClient(
+        mockClientMetadata,
+        mockClusterDatabaseWithTlsAuth,
+        {},
+      );
+
+      process.nextTick(() => {
+        const { results } = (Redis.Cluster as unknown as jest.Mock).mock;
+        const cluster = results[results.length - 1].value as EventEmitter;
+        cluster.emit('node error', mockError, address);
+        cluster.emit('ready');
+      });
+
+      await expect(promise).resolves.toBeDefined();
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining(address),
+        mockError,
+        mockClientMetadata,
+      );
+    });
     it('should fail with lastNodeError', (done) => {
       const mockedLastNodeError = Object.assign(
         new ReplyError('some message'),
