@@ -50,9 +50,19 @@ const dataSchema = Joi.object({
   scanThreshold: Joi.number().allow(null).min(500).optional(),
   dateFormat: Joi.string().allow(null),
   timezone: Joi.string().allow(null),
-  sshKeepalive: Joi.boolean().optional(),
-  sshKeepaliveInterval: Joi.number().integer().min(1).max(3600).optional(),
-  sshKeepaliveCountMax: Joi.number().integer().min(1).max(20).optional(),
+  sshKeepalive: Joi.boolean().allow(null).optional(),
+  sshKeepaliveInterval: Joi.number()
+    .integer()
+    .allow(null)
+    .min(1)
+    .max(3600)
+    .optional(),
+  sshKeepaliveCountMax: Joi.number()
+    .integer()
+    .allow(null)
+    .min(1)
+    .max(20)
+    .optional(),
   agreements: Joi.object()
     .keys({
       eula: Joi.boolean().label('.eula').optional(),

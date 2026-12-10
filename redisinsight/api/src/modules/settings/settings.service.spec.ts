@@ -150,6 +150,28 @@ describe('SettingsService', () => {
       });
     });
 
+    it('should fall back to the ssh keepalive defaults for stored nulls', async () => {
+      agreementsRepository.getOrCreate.mockResolvedValue(new Agreements());
+      settingsRepository.getOrCreate.mockResolvedValue(
+        Object.assign(new Settings(), {
+          data: {
+            sshKeepalive: null,
+            sshKeepaliveInterval: null,
+            sshKeepaliveCountMax: null,
+          },
+        }),
+      );
+
+      const result = await service.getAppSettings(mockSessionMetadata);
+
+      expect(result).toMatchObject({
+        sshKeepalive: null,
+        sshKeepaliveEnabled: false,
+        sshKeepaliveInterval: 30,
+        sshKeepaliveCountMax: 3,
+      });
+    });
+
     it('should report ssh keepalive as enabled when the environment interval is above 0', async () => {
       const sshConfig = config.get('ssh') as Record<string, unknown>;
       agreementsRepository.getOrCreate.mockResolvedValue(new Agreements());
