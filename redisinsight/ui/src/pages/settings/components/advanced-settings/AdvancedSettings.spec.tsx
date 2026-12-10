@@ -23,4 +23,10 @@ describe('AdvancedSettings', () => {
 
     expect(screen.getByTestId(/keys-to-scan-value/)).toBeInTheDocument()
   })
+
+  it('should render the ssh keepalive switch', () => {
+    render(<AdvancedSettings />)
+
+    expect(screen.getByTestId('switch-ssh-keepalive')).toBeInTheDocument()
+  })
 })
