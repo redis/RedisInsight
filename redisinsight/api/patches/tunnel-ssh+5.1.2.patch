@@ -1,0 +1,43 @@
+diff --git a/node_modules/tunnel-ssh/index.js b/node_modules/tunnel-ssh/index.js
+index 8cd6134..de33686 100644
+--- a/node_modules/tunnel-ssh/index.js
++++ b/node_modules/tunnel-ssh/index.js
+@@ -111,20 +111,25 @@ async function createTunnel( tunnelOptions, serverOptions, sshOptions, forwardOp
+                 return;
+             }
+ 
+-            sshConnection.forwardOut(
+-                forwardOptionsLocal.srcAddr,
+-                forwardOptionsLocal.srcPort,
+-                forwardOptionsLocal.dstAddr,
+-                forwardOptionsLocal.dstPort, (err, stream) => {
+-                    if (err) {
+-                        if (server) {
+-                            server.close()
++            try {
++                sshConnection.forwardOut(
++                    forwardOptionsLocal.srcAddr,
++                    forwardOptionsLocal.srcPort,
++                    forwardOptionsLocal.dstAddr,
++                    forwardOptionsLocal.dstPort, (err, stream) => {
++                        if (err) {
++                            if (server) {
++                                server.close()
++                            }
++                            clientConnection.destroy();
++                        } else {
++                            clientConnection.pipe(stream).pipe(clientConnection);
+                         }
+-                        throw err;
+-                    } else {
+-                        clientConnection.pipe(stream).pipe(clientConnection);
+-                    }
+-                });
++                    });
++            } catch (e) {
++                // forwardOut throws synchronously when the SSH connection is gone
++                clientConnection.destroy();
++            }
+ 
+         }
+         resolve([server, sshConnection]);
