@@ -48,6 +48,23 @@ describe('SshTunnelProvider', () => {
         })
         .catch(done);
     });
+    it('should pass keepalive options and keep user ssh options', async () => {
+      await service.createTunnel(
+        mockDatabaseWithSshBasic,
+        mockDatabaseWithSshBasic.sshOptions,
+      );
+
+      expect(tunnelSsh.createTunnel).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        {
+          keepaliveInterval: 0,
+          keepaliveCountMax: 3,
+          ...mockDatabaseWithSshBasic.sshOptions,
+        },
+        expect.anything(),
+      );
+    });
     it('should fail due to server init error', (done) => {
       tunnelSshSpy.mockReset().mockImplementationOnce(() => {
         throw new Error('bb');
