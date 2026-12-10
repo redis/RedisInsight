@@ -25,6 +25,7 @@ const buildState = (config: Record<string, unknown> = {}) => {
     scanThreshold: 10000,
     batchSize: 5,
     sshKeepalive: null,
+    sshKeepaliveEnabled: !!config.sshKeepalive,
     sshKeepaliveInterval: 30,
     sshKeepaliveCountMax: 3,
     sshKeepaliveIntervalOverridden: false,
@@ -68,6 +69,36 @@ describe('SshKeepaliveSettings', () => {
     expect(screen.getByTestId('ssh-keepalive-retries-value')).toHaveTextContent(
       `${retries}`,
     )
+  })
+
+  it('should show the switch on and disabled when the environment interval enables keepalive', () => {
+    renderWith({
+      sshKeepalive: null,
+      sshKeepaliveEnabled: true,
+      sshKeepaliveIntervalOverridden: true,
+    })
+
+    const toggle = screen.getByTestId('switch-ssh-keepalive')
+    expect(toggle).toBeDisabled()
+    expect(toggle).toBeChecked()
+    expect(
+      screen.getByTestId('ssh-keepalive-switch-env-note'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByTestId('ssh-keepalive-retries-value'),
+    ).toBeInTheDocument()
+  })
+
+  it('should hide the fields when the environment interval turns keepalive off', () => {
+    renderWith({
+      sshKeepalive: true,
+      sshKeepaliveEnabled: false,
+      sshKeepaliveIntervalOverridden: true,
+    })
+
+    expect(screen.getByTestId('switch-ssh-keepalive')).not.toBeChecked()
+    expect(screen.getByTestId('switch-ssh-keepalive')).toBeDisabled()
+    expect(screen.queryByTestId('ssh-keepalive-retries-value')).toBeNull()
   })
 
   it('should save the toggle', async () => {

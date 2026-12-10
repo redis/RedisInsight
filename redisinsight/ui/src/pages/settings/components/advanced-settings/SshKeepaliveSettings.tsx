@@ -49,7 +49,7 @@ const SshKeepaliveSettings = () => {
   const dispatch = useAppDispatch()
   const [isInfoOpen, setIsInfoOpen] = useState(false)
   const {
-    sshKeepalive,
+    sshKeepaliveEnabled,
     sshKeepaliveInterval = INTERVAL_DEFAULT_SEC,
     sshKeepaliveCountMax = RETRIES_DEFAULT,
     sshKeepaliveIntervalOverridden,
@@ -79,7 +79,8 @@ const SshKeepaliveSettings = () => {
       <Row align="center" justify="start" gap="s">
         <FlexItem>
           <SwitchInput
-            checked={!!sshKeepalive}
+            checked={!!sshKeepaliveEnabled}
+            disabled={!!sshKeepaliveIntervalOverridden}
             onCheckedChange={handleToggle}
             title={t('settings.advanced.sshKeepalive.label')}
             data-testid="switch-ssh-keepalive"
@@ -107,8 +108,16 @@ const SshKeepaliveSettings = () => {
           </RiPopover>
         </FlexItem>
       </Row>
+      {sshKeepaliveIntervalOverridden && (
+        <>
+          <Spacer size="s" />
+          <Text size="M" data-testid="ssh-keepalive-switch-env-note">
+            {t('settings.advanced.sshKeepalive.envNote')}
+          </Text>
+        </>
+      )}
       <Spacer size="m" />
-      {sshKeepalive && (
+      {sshKeepaliveEnabled && (
         <>
           {sshKeepaliveIntervalOverridden ? (
             <EnvOverriddenValue
