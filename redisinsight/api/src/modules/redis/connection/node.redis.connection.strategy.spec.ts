@@ -3,6 +3,7 @@ import * as redis from 'redis';
 import {
   mockClientMetadata,
   mockDatabase,
+  mockDatabaseWithSshBasic,
   mockDatabaseWithTlsAuth,
   mockSshTunnelProvider,
 } from 'src/__mocks__';
@@ -50,6 +51,22 @@ describe('NodeRedisConnectionStrategy', () => {
       };
       createClientSpy.mockReturnValue(mockClient);
     };
+
+    it('should pass the session metadata when creating an ssh tunnel', async () => {
+      mockCreateClient();
+
+      await service.createStandaloneClient(
+        mockClientMetadata,
+        mockDatabaseWithSshBasic,
+        {},
+      );
+
+      expect(service['sshTunnelProvider'].createTunnel).toHaveBeenCalledWith(
+        mockDatabaseWithSshBasic,
+        mockDatabaseWithSshBasic.sshOptions,
+        mockClientMetadata.sessionMetadata,
+      );
+    });
 
     it('should default to family: 0 (dual-stack IPv4/IPv6) when not set', async () => {
       mockCreateClient();

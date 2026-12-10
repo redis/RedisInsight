@@ -36,6 +36,7 @@ import {
 import { EncryptionService } from '../encryption/encryption.service';
 
 const SERVER_CONFIG = config.get('server') as Config['server'];
+const SSH_CONFIG = config.get('ssh') as Config['ssh'];
 
 @Injectable()
 export class SettingsService {
@@ -95,6 +96,10 @@ export class SettingsService {
         ...settings?.data,
         acceptTermsAndConditionsOverwritten:
           SERVER_CONFIG.acceptTermsAndConditions,
+        sshKeepaliveIntervalOverridden:
+          SSH_CONFIG.keepaliveInterval !== undefined,
+        sshKeepaliveCountMaxOverridden:
+          SSH_CONFIG.keepaliveCountMax !== undefined,
         agreements: agreements?.version
           ? {
               ...agreements?.data,

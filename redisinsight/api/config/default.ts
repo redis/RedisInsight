@@ -32,6 +32,15 @@ export const parseIntOrDefault = (
   return Number.isNaN(parsed) ? fallback : parsed;
 };
 
+// Undefined when unset or not an integer; a valid integer below min is raised to min
+const parseEnvInt = (value: string | undefined, min: number) => {
+  const parsed = parseInt(value ?? '', 10);
+  if (Number.isNaN(parsed)) {
+    return undefined;
+  }
+  return min === 0 && parsed < 0 ? undefined : Math.max(min, parsed);
+};
+
 const buildInfoFileName = 'build.json';
 const dataZipFileName = 'data.zip';
 
@@ -356,16 +365,10 @@ export default {
       parseInt(process.env.RI_CONNECTIONS_TIMEOUT_DEFAULT, 10) || 30 * 1_000, // 30 sec
   },
   ssh: {
-    // Off by default (0); set in ms to turn it on, e.g. 30000 for every 30 sec
-    keepaliveInterval: parseIntOrDefault(
-      process.env.RI_SSH_KEEPALIVE_INTERVAL,
-      0,
-    ),
+    // Env overrides in ms; undefined defers to the user setting
+    keepaliveInterval: parseEnvInt(process.env.RI_SSH_KEEPALIVE_INTERVAL, 0),
     // At least 1: ssh2 drops the connection on the first keepalive when it is 0
-    keepaliveCountMax: Math.max(
-      1,
-      parseIntOrDefault(process.env.RI_SSH_KEEPALIVE_COUNT_MAX, 3),
-    ),
+    keepaliveCountMax: parseEnvInt(process.env.RI_SSH_KEEPALIVE_COUNT_MAX, 1),
   },
   redisStack: {
     id:

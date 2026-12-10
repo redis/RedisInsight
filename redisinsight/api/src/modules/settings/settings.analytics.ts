@@ -45,9 +45,48 @@ export class SettingsAnalytics extends TelemetryBaseService {
           oldSettings.batchSize,
         );
       }
+      if (has(dif, 'sshKeepalive')) {
+        this.sendEvent(
+          sessionMetadata,
+          TelemetryEvents.SettingsSshKeepaliveToggled,
+          {
+            currentValue: !!dif.sshKeepalive,
+            previousValue: !!oldSettings.sshKeepalive,
+          },
+        );
+      }
+      if (has(dif, 'sshKeepaliveInterval')) {
+        this.sendSshKeepaliveValueChanged(
+          sessionMetadata,
+          'interval',
+          dif.sshKeepaliveInterval,
+          oldSettings.sshKeepaliveInterval,
+        );
+      }
+      if (has(dif, 'sshKeepaliveCountMax')) {
+        this.sendSshKeepaliveValueChanged(
+          sessionMetadata,
+          'retries',
+          dif.sshKeepaliveCountMax,
+          oldSettings.sshKeepaliveCountMax,
+        );
+      }
     } catch (e) {
       // continue regardless of error
     }
+  }
+
+  private sendSshKeepaliveValueChanged(
+    sessionMetadata: SessionMetadata,
+    field: 'interval' | 'retries',
+    currentValue: number,
+    previousValue: number,
+  ): void {
+    this.sendEvent(
+      sessionMetadata,
+      TelemetryEvents.SettingsSshKeepaliveValueChanged,
+      { field, currentValue, previousValue },
+    );
   }
 
   // Detect that analytics agreement was first established or changed
