@@ -189,7 +189,8 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
 
   /**
    * Cluster nodes that announce only an IP can't match a certificate with DNS
-   * names only, so nodes reached by IP are checked against the database host.
+   * names only, so a node reached by IP that fails its own check is checked
+   * against the database host.
    * @private
    */
   private withDatabaseHostForIpNodes(
@@ -202,8 +203,13 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
 
     return {
       ...tls,
-      checkServerIdentity: (host, cert) =>
-        checkServerIdentity(isIP(host) ? database.host : host, cert),
+      checkServerIdentity: (host, cert) => {
+        const error = checkServerIdentity(host, cert);
+
+        return error && isIP(host)
+          ? checkServerIdentity(database.host, cert) && error
+          : error;
+      },
     };
   }
 

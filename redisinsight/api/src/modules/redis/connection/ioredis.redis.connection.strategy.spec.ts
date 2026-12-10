@@ -563,7 +563,7 @@ describe('IoredisRedisConnectionStrategy', () => {
           ).toBeUndefined();
         });
 
-        it('should check IP-announced nodes against the database host without a tunnel', async () => {
+        it('should fall back to the database host for IP-announced nodes without a tunnel', async () => {
           const config = await service['getRedisClusterOptions'](
             mockClientMetadata,
             { ...clusterDatabase, ssh: false },
@@ -578,6 +578,12 @@ describe('IoredisRedisConnectionStrategy', () => {
           expect(
             check?.('10.0.0.1', certFor('other.example.com')),
           ).toMatchObject({ code: 'ERR_TLS_CERT_ALTNAME_INVALID' });
+          expect(
+            check?.('10.0.0.1', {
+              subject: { CN: 'node' },
+              subjectaltname: 'IP Address:10.0.0.1',
+            } as any),
+          ).toBeUndefined();
           expect(
             check?.('node.example.com', certFor('redis.example.com')),
           ).toMatchObject({ code: 'ERR_TLS_CERT_ALTNAME_INVALID' });
