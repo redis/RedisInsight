@@ -148,7 +148,7 @@ describe('PATCH /settings', () => {
           sshKeepaliveCountMax: 5,
         },
         responseSchema,
-        checkFn: ({ body }) => {
+        checkFn: ({ body }: { body: Record<string, unknown> }) => {
           expect(body).to.include({
             sshKeepalive: true,
             sshKeepaliveInterval: 45,
