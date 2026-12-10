@@ -136,9 +136,9 @@ describe('Config util', () => {
       process.env = OLD_ENV;
     });
 
-    it('should default to a 30s interval and a count max of 3', () => {
+    it('should default to keepalive off with a count max of 3', () => {
       expect(getSshConfig()).toEqual({
-        keepaliveInterval: 30_000,
+        keepaliveInterval: 0,
         keepaliveCountMax: 3,
       });
     });
@@ -153,10 +153,10 @@ describe('Config util', () => {
       });
     });
 
-    it('should keep an interval of 0 to disable keepalive', () => {
-      process.env.RI_SSH_KEEPALIVE_INTERVAL = '0';
+    it('should turn keepalive on when the interval is set', () => {
+      process.env.RI_SSH_KEEPALIVE_INTERVAL = '30000';
 
-      expect(getSshConfig().keepaliveInterval).toEqual(0);
+      expect(getSshConfig().keepaliveInterval).toEqual(30_000);
     });
 
     it('should fall back to the defaults for invalid values', () => {
@@ -164,7 +164,7 @@ describe('Config util', () => {
       process.env.RI_SSH_KEEPALIVE_COUNT_MAX = 'abc';
 
       expect(getSshConfig()).toEqual({
-        keepaliveInterval: 30_000,
+        keepaliveInterval: 0,
         keepaliveCountMax: 3,
       });
     });

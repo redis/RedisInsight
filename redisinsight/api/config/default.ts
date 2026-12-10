@@ -356,11 +356,11 @@ export default {
       parseInt(process.env.RI_CONNECTIONS_TIMEOUT_DEFAULT, 10) || 30 * 1_000, // 30 sec
   },
   ssh: {
-    // 0 disables keepalive
+    // Off by default (0); set in ms to turn it on, e.g. 30000 for every 30 sec
     keepaliveInterval: parseIntOrDefault(
       process.env.RI_SSH_KEEPALIVE_INTERVAL,
-      30 * 1_000,
-    ), // 30 sec
+      0,
+    ),
     // At least 1: ssh2 drops the connection on the first keepalive when it is 0
     keepaliveCountMax: Math.max(
       1,
