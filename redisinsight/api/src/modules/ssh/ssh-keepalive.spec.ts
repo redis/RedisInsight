@@ -1,9 +1,13 @@
-import { resolveKeepalive } from 'src/modules/ssh/ssh-keepalive';
+import { Settings } from 'src/modules/settings/models/settings';
+import {
+  isKeepaliveEnabled,
+  resolveKeepalive,
+} from 'src/modules/ssh/ssh-keepalive';
 
 describe('resolveKeepalive', () => {
   it.each([
     ['no env and no stored settings', {}, undefined],
-    ['toggle null', {}, { sshKeepalive: null }],
+    ['toggle null', {}, { sshKeepalive: null } as unknown as Settings['data']],
     [
       'toggle off with stored values',
       {},
@@ -83,5 +87,27 @@ describe('resolveKeepalive', () => {
         },
       ),
     ).toEqual({ keepaliveInterval: 30_000, keepaliveCountMax: 3 });
+  });
+});
+
+describe('isKeepaliveEnabled', () => {
+  it.each([
+    ['env unset and toggle on', {}, { sshKeepalive: true }, true],
+    ['env unset and toggle off', {}, { sshKeepalive: false }, false],
+    ['env unset and no settings', {}, undefined, false],
+    [
+      'env interval above 0 and toggle off',
+      { keepaliveInterval: 1_000 },
+      { sshKeepalive: false },
+      true,
+    ],
+    [
+      'env interval 0 and toggle on',
+      { keepaliveInterval: 0 },
+      { sshKeepalive: true },
+      false,
+    ],
+  ])('should be effective with %s', (_, env, data, expected) => {
+    expect(isKeepaliveEnabled(env, data)).toBe(expected);
   });
 });

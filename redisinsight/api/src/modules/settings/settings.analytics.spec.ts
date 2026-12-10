@@ -8,7 +8,7 @@ import { mockSessionMetadata } from 'src/__mocks__';
 describe('SettingsAnalytics', () => {
   let service: SettingsAnalytics;
   let eventEmitter: EventEmitter2;
-  let sendEventMethod;
+  let sendEventMethod: jest.SpyInstance;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -140,6 +140,7 @@ describe('SettingsAnalytics', () => {
       theme: null,
       language: null,
       sshKeepalive: null,
+      sshKeepaliveEnabled: false,
       sshKeepaliveInterval: 30,
       sshKeepaliveCountMax: 3,
       sshKeepaliveIntervalOverridden: false,

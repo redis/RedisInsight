@@ -173,6 +173,16 @@ export class GetAppSettingsResponse {
 
   @ApiProperty({
     description:
+      'SSH keepalive is effectively on, taking environment variables into account.',
+    type: Boolean,
+    example: false,
+  })
+  @Expose()
+  @Default(false)
+  sshKeepaliveEnabled: boolean = false;
+
+  @ApiProperty({
+    description:
       'The SSH keepalive interval is set by an environment variable and cannot be changed here',
     type: Boolean,
     example: false,

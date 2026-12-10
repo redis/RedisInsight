@@ -32,8 +32,9 @@ const toClampedInt = (
  */
 export const resolveKeepalive = (
   env: SshKeepaliveEnv,
-  data: Settings['data'] = {},
+  settingsData?: Settings['data'] | null,
 ): SshKeepalive => {
+  const data = settingsData ?? {};
   const intervalSec = toClampedInt(
     data.sshKeepaliveInterval,
     SSH_KEEPALIVE_DEFAULT_INTERVAL_SEC,
@@ -54,3 +55,8 @@ export const resolveKeepalive = (
 
   return { keepaliveInterval, keepaliveCountMax };
 };
+
+export const isKeepaliveEnabled = (
+  env: SshKeepaliveEnv,
+  data: Settings['data'] = {},
+): boolean => resolveKeepalive(env, data).keepaliveInterval > 0;
