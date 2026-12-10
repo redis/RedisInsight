@@ -2,6 +2,9 @@ import { faker } from '@faker-js/faker';
 import { once } from 'events';
 import * as net from 'net';
 import { Connection, Server as SshServer, utils } from 'ssh2';
+import { mockSessionMetadata } from 'src/__mocks__';
+import { Settings } from 'src/modules/settings/models/settings';
+import { SettingsRepository } from 'src/modules/settings/repositories/settings.repository';
 import { SshOptions } from 'src/modules/ssh/models/ssh-options';
 import { SshTunnel } from 'src/modules/ssh/models/ssh-tunnel';
 import { SshTunnelProvider } from 'src/modules/ssh/ssh-tunnel.provider';
@@ -78,7 +81,9 @@ describe('SshTunnelProvider with a dying SSH connection', () => {
     uncaughtErrors.length = 0;
     process.on('uncaughtException', onUncaught);
 
-    provider = new SshTunnelProvider();
+    provider = new SshTunnelProvider({
+      getOrCreate: jest.fn().mockResolvedValue(new Settings()),
+    } as unknown as SettingsRepository);
     sshServer = await startSshServer();
     tunnel = await provider.createTunnel(
       { host: LOCAL_HOST, port: faker.number.int({ min: 1024, max: 65535 }) },
@@ -88,6 +93,7 @@ describe('SshTunnelProvider with a dying SSH connection', () => {
         username: faker.internet.userName(),
         password: faker.internet.password(),
       } as SshOptions,
+      mockSessionMetadata,
     );
   });
 
