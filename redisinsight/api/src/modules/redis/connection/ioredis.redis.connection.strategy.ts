@@ -291,6 +291,7 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
         tnl = await this.sshTunnelProvider.createTunnel(
           database,
           database.sshOptions,
+          clientMetadata.sessionMetadata,
         );
         config.host = tnl.serverAddress.host;
         config.port = tnl.serverAddress.port;
@@ -398,7 +399,11 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
       if (database.ssh) {
         tnls = await Promise.all(
           rootNodes.map((node) =>
-            this.sshTunnelProvider.createTunnel(node, database.sshOptions),
+            this.sshTunnelProvider.createTunnel(
+              node,
+              database.sshOptions,
+              clientMetadata.sessionMetadata,
+            ),
           ),
         );
 

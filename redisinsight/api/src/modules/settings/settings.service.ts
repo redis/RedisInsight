@@ -17,6 +17,7 @@ import { KeyEncryptionStrategy } from 'src/modules/encryption/strategies/key-enc
 import { SettingsAnalytics } from 'src/modules/settings/settings.analytics';
 import { SettingsRepository } from 'src/modules/settings/repositories/settings.repository';
 import { classToClass } from 'src/utils';
+import { isKeepaliveEnabled } from 'src/modules/ssh/ssh-keepalive';
 import { AgreementsRepository } from 'src/modules/settings/repositories/agreements.repository';
 import { FeatureServerEvents } from 'src/modules/feature/constants';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -36,6 +37,7 @@ import {
 import { EncryptionService } from '../encryption/encryption.service';
 
 const SERVER_CONFIG = config.get('server') as Config['server'];
+const SSH_CONFIG = config.get('ssh') as Config['ssh'];
 
 @Injectable()
 export class SettingsService {
@@ -95,6 +97,11 @@ export class SettingsService {
         ...settings?.data,
         acceptTermsAndConditionsOverwritten:
           SERVER_CONFIG.acceptTermsAndConditions,
+        sshKeepaliveEnabled: isKeepaliveEnabled(SSH_CONFIG, settings?.data),
+        sshKeepaliveIntervalOverridden:
+          SSH_CONFIG.keepaliveInterval !== undefined,
+        sshKeepaliveCountMaxOverridden:
+          SSH_CONFIG.keepaliveCountMax !== undefined,
         agreements: agreements?.version
           ? {
               ...agreements?.data,

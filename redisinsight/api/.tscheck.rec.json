@@ -1249,9 +1249,7 @@
   },
   "src/modules/settings/settings.analytics.spec.ts": {
     "TS2322": 4,
-    "TS2345": 1,
-    "TS7005": 5,
-    "TS7034": 1
+    "TS2345": 1
   },
   "src/modules/settings/settings.service.spec.ts": {
     "TS2322": 2,

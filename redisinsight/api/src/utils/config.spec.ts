@@ -136,10 +136,10 @@ describe('Config util', () => {
       process.env = OLD_ENV;
     });
 
-    it('should default to keepalive off with a count max of 3', () => {
+    it('should leave both values undefined when env is unset', () => {
       expect(getSshConfig()).toEqual({
-        keepaliveInterval: 0,
-        keepaliveCountMax: 3,
+        keepaliveInterval: undefined,
+        keepaliveCountMax: undefined,
       });
     });
 
@@ -147,29 +147,33 @@ describe('Config util', () => {
       process.env.RI_SSH_KEEPALIVE_INTERVAL = '15000';
       process.env.RI_SSH_KEEPALIVE_COUNT_MAX = '5';
 
-      expect(getSshConfig()).toEqual({
-        keepaliveInterval: 15_000,
-        keepaliveCountMax: 5,
-      });
+      const config = getSshConfig();
+      expect(config.keepaliveInterval).toEqual(15_000);
+      expect(config.keepaliveCountMax).toEqual(5);
     });
 
-    it('should turn keepalive on when the interval is set', () => {
-      process.env.RI_SSH_KEEPALIVE_INTERVAL = '30000';
+    it('should keep an interval of 0 so env can turn keepalive off', () => {
+      process.env.RI_SSH_KEEPALIVE_INTERVAL = '0';
 
-      expect(getSshConfig().keepaliveInterval).toEqual(30_000);
+      expect(getSshConfig().keepaliveInterval).toEqual(0);
     });
 
-    it('should fall back to the defaults for invalid values', () => {
-      process.env.RI_SSH_KEEPALIVE_INTERVAL = 'abc';
+    it.each(['abc', '-5', ''])(
+      'should treat an invalid interval "%s" as unset',
+      (value) => {
+        process.env.RI_SSH_KEEPALIVE_INTERVAL = value;
+
+        expect(getSshConfig().keepaliveInterval).toBeUndefined();
+      },
+    );
+
+    it('should treat an invalid count max as unset', () => {
       process.env.RI_SSH_KEEPALIVE_COUNT_MAX = 'abc';
 
-      expect(getSshConfig()).toEqual({
-        keepaliveInterval: 0,
-        keepaliveCountMax: 3,
-      });
+      expect(getSshConfig().keepaliveCountMax).toBeUndefined();
     });
 
-    it('should keep the count max at 1 or more', () => {
+    it('should keep a set count max at 1 or more', () => {
       process.env.RI_SSH_KEEPALIVE_COUNT_MAX = '0';
       expect(getSshConfig().keepaliveCountMax).toEqual(1);
 

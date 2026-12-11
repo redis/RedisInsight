@@ -289,6 +289,7 @@ export class NodeRedisConnectionStrategy extends RedisConnectionStrategy {
         tnl = await this.sshTunnelProvider.createTunnel(
           database,
           database.sshOptions,
+          clientMetadata.sessionMetadata,
         );
         config.socket = {
           ...config.socket,
@@ -371,6 +372,7 @@ export class NodeRedisConnectionStrategy extends RedisConnectionStrategy {
             this.sshTunnelProvider.createTunnel(
               node.socket as Endpoint,
               database.sshOptions,
+              clientMetadata.sessionMetadata,
             ),
           ),
         );

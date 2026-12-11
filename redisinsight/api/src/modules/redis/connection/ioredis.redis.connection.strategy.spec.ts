@@ -132,6 +132,13 @@ describe('IoredisRedisConnectionStrategy', () => {
           expect(client).toBeInstanceOf(StandaloneIoredisClient);
           expect(client.clientMetadata).toEqual(mockClientMetadata);
           expect(client['client']).toEqual(mockIoredisNativeClient);
+          expect(
+            service['sshTunnelProvider'].createTunnel,
+          ).toHaveBeenCalledWith(
+            mockDatabaseWithSshBasic,
+            mockDatabaseWithSshBasic.sshOptions,
+            mockClientMetadata.sessionMetadata,
+          );
           done();
         });
 

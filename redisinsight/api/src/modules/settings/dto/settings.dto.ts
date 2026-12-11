@@ -6,6 +6,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Max,
   Min,
 } from 'class-validator';
 import { Exclude, Expose, Transform, Type } from 'class-transformer';
@@ -14,6 +15,10 @@ import { Default } from 'src/common/decorators';
 import config from 'src/utils/config';
 import { IAgreementSpec } from 'src/modules/settings/models/agreements.interface';
 import {
+  SSH_KEEPALIVE_COUNT_MAX_RANGE,
+  SSH_KEEPALIVE_DEFAULT_COUNT_MAX,
+  SSH_KEEPALIVE_DEFAULT_INTERVAL_SEC,
+  SSH_KEEPALIVE_INTERVAL_RANGE_SEC,
   ToggleAnalyticsReason,
   ToggleAnalyticsReasonType,
 } from 'src/modules/settings/constants/settings';
@@ -138,6 +143,66 @@ export class GetAppSettingsResponse {
 
   @ApiProperty({
     description:
+      'Keep SSH tunnels alive with periodic keepalive packets. Null means not set by the user.',
+    type: Boolean,
+    nullable: true,
+    example: false,
+  })
+  @Expose()
+  @Default(null)
+  sshKeepalive: boolean | null = null;
+
+  @ApiProperty({
+    description: 'SSH keepalive interval in seconds.',
+    type: Number,
+    example: 30,
+  })
+  @Expose()
+  @Default(SSH_KEEPALIVE_DEFAULT_INTERVAL_SEC)
+  sshKeepaliveInterval: number = SSH_KEEPALIVE_DEFAULT_INTERVAL_SEC;
+
+  @ApiProperty({
+    description:
+      'Unanswered SSH keepalive packets before the tunnel is dropped.',
+    type: Number,
+    example: 3,
+  })
+  @Expose()
+  @Default(SSH_KEEPALIVE_DEFAULT_COUNT_MAX)
+  sshKeepaliveCountMax: number = SSH_KEEPALIVE_DEFAULT_COUNT_MAX;
+
+  @ApiProperty({
+    description:
+      'SSH keepalive is effectively on, taking environment variables into account.',
+    type: Boolean,
+    example: false,
+  })
+  @Expose()
+  @Default(false)
+  sshKeepaliveEnabled: boolean = false;
+
+  @ApiProperty({
+    description:
+      'The SSH keepalive interval is set by an environment variable and cannot be changed here',
+    type: Boolean,
+    example: false,
+  })
+  @Expose()
+  @Default(false)
+  sshKeepaliveIntervalOverridden: boolean = false;
+
+  @ApiProperty({
+    description:
+      'The SSH keepalive retries count is set by an environment variable and cannot be changed here',
+    type: Boolean,
+    example: false,
+  })
+  @Expose()
+  @Default(false)
+  sshKeepaliveCountMaxOverridden: boolean = false;
+
+  @ApiProperty({
+    description:
       'Flag indicating that terms and conditions are accepted via environment variable',
     type: Boolean,
     example: false,
@@ -217,6 +282,38 @@ export class UpdateSettingsDto {
   @IsInt({ always: true })
   @Min(0)
   batchSize?: number;
+
+  @ApiPropertyOptional({
+    description: 'Keep SSH tunnels alive with periodic keepalive packets.',
+    type: Boolean,
+    example: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  sshKeepalive?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'SSH keepalive interval in seconds.',
+    type: Number,
+    example: 30,
+  })
+  @IsOptional()
+  @IsInt({ always: true })
+  @Min(SSH_KEEPALIVE_INTERVAL_RANGE_SEC.min)
+  @Max(SSH_KEEPALIVE_INTERVAL_RANGE_SEC.max)
+  sshKeepaliveInterval?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Unanswered SSH keepalive packets before the tunnel is dropped.',
+    type: Number,
+    example: 3,
+  })
+  @IsOptional()
+  @IsInt({ always: true })
+  @Min(SSH_KEEPALIVE_COUNT_MAX_RANGE.min)
+  @Max(SSH_KEEPALIVE_COUNT_MAX_RANGE.max)
+  sshKeepaliveCountMax?: number;
 
   @ApiPropertyOptional({
     description:

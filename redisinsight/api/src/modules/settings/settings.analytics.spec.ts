@@ -8,7 +8,7 @@ import { mockSessionMetadata } from 'src/__mocks__';
 describe('SettingsAnalytics', () => {
   let service: SettingsAnalytics;
   let eventEmitter: EventEmitter2;
-  let sendEventMethod;
+  let sendEventMethod: jest.SpyInstance;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -139,6 +139,12 @@ describe('SettingsAnalytics', () => {
       timezone: null,
       theme: null,
       language: null,
+      sshKeepalive: null,
+      sshKeepaliveEnabled: false,
+      sshKeepaliveInterval: 30,
+      sshKeepaliveCountMax: 3,
+      sshKeepaliveIntervalOverridden: false,
+      sshKeepaliveCountMaxOverridden: false,
     };
     it('should emit [SETTINGS_KEYS_TO_SCAN_CHANGED] event', async () => {
       service.sendSettingsUpdatedEvent(
@@ -193,6 +199,57 @@ describe('SettingsAnalytics', () => {
           currentValueSize: 10,
         },
       );
+    });
+    it('should emit [SETTINGS_SSH_KEEPALIVE_TOGGLED] with null reported as off', async () => {
+      service.sendSettingsUpdatedEvent(
+        mockSessionMetadata,
+        { ...defaultSettings, sshKeepalive: true },
+        { ...defaultSettings, sshKeepalive: null },
+      );
+
+      expect(sendEventMethod).toHaveBeenCalledTimes(1);
+      expect(sendEventMethod).toHaveBeenCalledWith(
+        mockSessionMetadata,
+        TelemetryEvents.SettingsSshKeepaliveToggled,
+        { currentValue: true, previousValue: false },
+      );
+    });
+    it('should emit [SETTINGS_SSH_KEEPALIVE_VALUE_CHANGED] for the interval', async () => {
+      service.sendSettingsUpdatedEvent(
+        mockSessionMetadata,
+        { ...defaultSettings, sshKeepaliveInterval: 60 },
+        { ...defaultSettings, sshKeepaliveInterval: 30 },
+      );
+
+      expect(sendEventMethod).toHaveBeenCalledTimes(1);
+      expect(sendEventMethod).toHaveBeenCalledWith(
+        mockSessionMetadata,
+        TelemetryEvents.SettingsSshKeepaliveValueChanged,
+        { field: 'interval', currentValue: 60, previousValue: 30 },
+      );
+    });
+    it('should emit only the retries event when only retries change', async () => {
+      service.sendSettingsUpdatedEvent(
+        mockSessionMetadata,
+        { ...defaultSettings, sshKeepaliveCountMax: 5 },
+        { ...defaultSettings, sshKeepaliveCountMax: 3 },
+      );
+
+      expect(sendEventMethod).toHaveBeenCalledTimes(1);
+      expect(sendEventMethod).toHaveBeenCalledWith(
+        mockSessionMetadata,
+        TelemetryEvents.SettingsSshKeepaliveValueChanged,
+        { field: 'retries', currentValue: 5, previousValue: 3 },
+      );
+    });
+    it('should not emit ssh keepalive events for unchanged values or overridden flags', async () => {
+      service.sendSettingsUpdatedEvent(
+        mockSessionMetadata,
+        { ...defaultSettings, sshKeepaliveIntervalOverridden: true },
+        defaultSettings,
+      );
+
+      expect(sendEventMethod).not.toHaveBeenCalled();
     });
     it('should not emit event on error', async () => {
       service.sendSettingsUpdatedEvent(
