@@ -256,16 +256,6 @@ module.exports = {
         jest: true,
       },
     },
-    // Storybook files only
-    {
-      files: [
-        '.storybook/**/*.@(ts|tsx|js|jsx)',
-        'stories/**/*.@(ts|tsx|js|jsx)',
-        '**/*.stories.@(ts|tsx|js|jsx)',
-        '**/*.story.@(ts|tsx|js|jsx)',
-      ],
-      extends: ['plugin:storybook/recommended'],
-    },
     // TypeScript files (general) - MUST BE LAST to override other rules
     {
       files: ['*.ts', '*.tsx'],

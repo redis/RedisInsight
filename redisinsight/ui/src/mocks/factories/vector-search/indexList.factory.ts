@@ -7,7 +7,7 @@ const FIELD_TYPES = Object.values(FieldTypes)
 
 /**
  * Factory for IndexListRow type.
- * Used for component tests and Storybook.
+ * Used for component tests.
  */
 export const indexListRowFactory = Factory.define<IndexListRow>(
   ({ sequence }) => {

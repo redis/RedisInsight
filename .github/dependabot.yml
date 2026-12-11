@@ -153,8 +153,6 @@ updates:
             'lint-staged',
             '@babel/*',
             'babel-*',
-            'storybook',
-            '@storybook/*',
           ]
       # A failure here is usually the runner, not the application.
       testing:

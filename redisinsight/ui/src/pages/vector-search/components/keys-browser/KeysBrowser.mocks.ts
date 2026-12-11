@@ -1,5 +1,5 @@
 import { KeyTypes } from 'uiSrc/constants'
-import { KeysBrowserContextValue } from '../KeysBrowser.types'
+import { KeysBrowserContextValue } from './KeysBrowser.types'
 
 export const createMockKeysBrowserContext = (
   overrides: Partial<KeysBrowserContextValue> = {},
