@@ -7,7 +7,7 @@ import {
 export interface ArraySearchFormProps {
   /**
    * Key name rendered in the preview command. Optional so the form can be
-   * rendered in isolation (tests, Storybook); in the live composition the
+   * rendered in isolation (tests); in the live composition the
    * container always passes the selected key.
    */
   keyName?: string

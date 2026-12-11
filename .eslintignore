@@ -67,5 +67,3 @@ __mocks__
 # Auto-generated API client (output of `npm run generate:api-client`)
 redisinsight/api-client
 
-# Storybook build output
-storybook-static

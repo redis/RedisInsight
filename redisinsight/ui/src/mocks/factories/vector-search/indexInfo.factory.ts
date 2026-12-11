@@ -55,7 +55,7 @@ export const indexOptionsFactory = Factory.define<IndexOptions>(() => ({
 
 /**
  * Factory for frontend IndexInfo type (decoupled from backend DTO).
- * Used for component tests and Storybook.
+ * Used for component tests.
  */
 export const indexInfoFactory = Factory.define<IndexInfo>(() => ({
   indexDefinition: indexDefinitionFactory.build(),

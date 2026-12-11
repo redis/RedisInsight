@@ -143,6 +143,7 @@
     "@nestjs/schematics": "^11.1.0",
     "@nestjs/testing": "^11.2.5",
     "@types/adm-zip": "^0.5.8",
+    "@types/chai": "^4.3.20",
     "@types/express": "^5.0.6",
     "@types/ioredis-mock": "^8",
     "@types/jest": "^29.5.14",
