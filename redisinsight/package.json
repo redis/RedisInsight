@@ -16,7 +16,8 @@
   },
   "overrides": {
     "semver": "^7.5.2",
-    "cpu-features": "file:./api/stubs/cpu-features"
+    "cpu-features": "file:./api/stubs/cpu-features",
+    "tar-fs": "^2.1.6"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",
