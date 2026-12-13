@@ -1,4 +1,4 @@
-FROM node:24.22.3-alpine
+FROM node:24.24.0-alpine
 
 # runtime args and environment variables
 ARG DIST=Redis-Insight.tar.gz
