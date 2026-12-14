@@ -1,4 +1,6 @@
-FROM node:24.24.0-alpine
+ARG NODE_VERSION=24.24.0
+
+FROM node:${NODE_VERSION}-alpine
 
 # runtime args and environment variables
 ARG DIST=Redis-Insight.tar.gz
@@ -12,22 +14,18 @@ ENV RI_SERVE_STATICS=true
 ENV RI_BUILD_TYPE='DOCKER_ON_PREMISE'
 ENV RI_APP_FOLDER_ABSOLUTE_PATH='/data'
 
-# this resolves CVE-2023-5363
-# TODO: remove this line once we update to base image that doesn't have this vulnerability
-RUN apk update && apk upgrade --no-cache libcrypto3 libssl3
-
 # set workdir
 WORKDIR /usr/src/app
 
 # copy artifacts built in previous stage to this one
 ADD $DIST /usr/src/app/redisinsight
-RUN ls -la /usr/src/app/redisinsight
 
 # Rebuild better-sqlite3 for Alpine (musl) since the pre-built binary was
 # compiled on Ubuntu (glibc) and is not compatible with musl libc.
 RUN apk add --no-cache --virtual .build-deps python3 make g++ \
     && cd /usr/src/app/redisinsight/api && npm rebuild better-sqlite3 \
-    && apk del .build-deps
+    && apk del .build-deps \
+    && rm -rf /tmp/node-compile-cache /root/.npm
 
 # the app runs with node only; drop the package managers bundled in the base image
 RUN rm -rf \
