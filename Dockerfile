@@ -79,15 +79,15 @@ RUN rm -rf \
 WORKDIR /usr/src/app
 
 # copy artifacts built in previous stage to this one
-COPY --from=build --chown=node:node /usr/src/app/redisinsight/api/dist ./redisinsight/api/dist
-COPY --from=build --chown=node:node /usr/src/app/redisinsight/api/node_modules ./redisinsight/api/node_modules
-COPY --from=build --chown=node:node /usr/src/app/redisinsight/ui/dist ./redisinsight/ui/dist
+COPY --from=build /usr/src/app/redisinsight/api/dist ./redisinsight/api/dist
+COPY --from=build /usr/src/app/redisinsight/api/node_modules ./redisinsight/api/node_modules
+COPY --from=build /usr/src/app/redisinsight/ui/dist ./redisinsight/ui/dist
 
 # folder to store local database, plugins, logs and all other files
 RUN mkdir -p /data && chown -R node:node /data
 
 # copy the docker entry point script and make it executable
-COPY --chown=node:node ./docker-entry.sh ./
+COPY ./docker-entry.sh ./
 RUN chmod +x docker-entry.sh
 
 # since RI is hard-code to port 5540, expose it from the container
