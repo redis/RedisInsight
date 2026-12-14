@@ -29,6 +29,17 @@ RUN apk add --no-cache --virtual .build-deps python3 make g++ \
     && cd /usr/src/app/redisinsight/api && npm rebuild better-sqlite3 \
     && apk del .build-deps
 
+# the app runs with node only; drop the package managers bundled in the base image
+RUN rm -rf \
+        /usr/local/lib/node_modules/npm \
+        /usr/local/lib/node_modules/corepack \
+        /opt/yarn-v* \
+        /usr/local/bin/npm \
+        /usr/local/bin/npx \
+        /usr/local/bin/corepack \
+        /usr/local/bin/yarn \
+        /usr/local/bin/yarnpkg
+
 # folder to store local database, plugins, logs and all other files
 RUN mkdir -p /data && chown -R node:node /data
 

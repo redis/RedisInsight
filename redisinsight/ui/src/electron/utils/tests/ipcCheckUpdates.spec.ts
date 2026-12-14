@@ -3,6 +3,7 @@ import { cloneDeep } from 'lodash'
 import { GetServerInfoResponse } from 'apiClient'
 import { cleanup, mockedStore } from 'uiSrc/utils/test-utils'
 import { whatsNewFeed } from 'uiSrc/utils'
+import { WhatsNewVersionType } from 'uiSrc/constants/content/whats-new'
 import { openWhatsNew } from 'uiSrc/slices/app/whatsNew'
 import { addMessageNotification } from 'uiSrc/slices/app/notifications'
 import { TelemetryEvent } from 'uiSrc/telemetry'
@@ -56,7 +57,13 @@ describe('ipcCheckUpdates', () => {
   })
 
   it('should open the latest non-patch entry when updating to a patch version', async () => {
-    const version = whatsNewFeed[0].version
+    const patchIndex = whatsNewFeed.findIndex(
+      (v) => v.type === WhatsNewVersionType.Patch,
+    )
+    const version = whatsNewFeed[patchIndex].version
+    const expectedEntry = whatsNewFeed
+      .slice(patchIndex)
+      .find((v) => v.type !== WhatsNewVersionType.Patch)
     invokeMock
       .mockReturnValueOnce(true)
       .mockReturnValueOnce(false)
@@ -64,7 +71,9 @@ describe('ipcCheckUpdates', () => {
 
     await ipcCheckUpdates(serverInfoMock(version), store.dispatch)
 
-    expect(store.getActions()).toContainEqual(openWhatsNew('3.10.0'))
+    expect(store.getActions()).toContainEqual(
+      openWhatsNew(expectedEntry!.version),
+    )
   })
 
   it('should fall back to the update toast for an ineligible version', async () => {
