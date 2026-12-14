@@ -8,7 +8,7 @@ export const version3120: WhatsNewVersion = {
     {
       id: 'rdi-pipeline-v2',
       title: 'New RDI pipeline experience',
-      body: 'Redis Data Integration 1.16.0 and later use the new pipeline page, with a single breadcrumb and support for the light and dark themes.',
+      body: 'Redis Data Integration 1.16.0 and later use the new pipeline page, with a single breadcrumb.',
       location: 'Redis Data Integration - open a pipeline',
     },
     {
