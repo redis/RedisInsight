@@ -108,8 +108,6 @@ export const getPagesInsideGroup = (
 
 export const getTutorialSection = (manifestPath?: Nullable<string>) => {
   const path = manifestPath?.replace(/^\//, '')
-  if (path?.startsWith(EAManifestFirstKey.CUSTOM_TUTORIALS))
-    return 'Custom Tutorials'
   if (path?.startsWith(EAManifestFirstKey.TUTORIALS)) return 'Tutorials'
   if (path?.startsWith(EAManifestFirstKey.GUIDES)) return 'Guides'
   return undefined
@@ -121,9 +119,6 @@ export const getWBSourcePath = (path: string): string => {
   }
   if (path.includes(ApiEndpoints.GUIDES_PATH)) {
     return ApiEndpoints.GUIDES_PATH
-  }
-  if (path.includes(ApiEndpoints.CUSTOM_TUTORIALS_PATH)) {
-    return ApiEndpoints.CUSTOM_TUTORIALS_PATH
   }
   return ''
 }
@@ -168,7 +163,7 @@ export const getMarkdownPathByManifest = (
 export const removeManifestPrefix = (path?: string): string =>
   path
     ?.replace(/^\//, '')
-    ?.replace(/^(quick-guides|tutorials|custom-tutorials)/, '')
+    ?.replace(/^(quick-guides|tutorials)/, '')
     ?.replace(/^\//, '') || ''
 
 export const getGroupPath = (manifestPath: Nullable<string> = '') =>

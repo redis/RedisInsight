@@ -1,4 +1,4 @@
-import { test as base, ElectronApplication, _electron as electron } from '@playwright/test';
+import { test as base, ElectronApplication, Page, _electron as electron } from '@playwright/test';
 import {
   BrowserPage,
   CliPanel,
@@ -15,8 +15,10 @@ import {
   ProfilerPanel,
   TypeToConfirmModal,
   VectorSearchPage,
+  RdiInstancesPage,
+  RdiPipelinePage,
 } from 'e2eSrc/pages';
-import { ApiHelper, retry } from 'e2eSrc/helpers';
+import { ApiHelper, RdiMock, retry } from 'e2eSrc/helpers';
 
 /**
  * Extended ElectronApplication with windowId for API authentication
@@ -55,6 +57,13 @@ type Fixtures = {
   profilerPanel: ProfilerPanel;
   typeToConfirmModal: TypeToConfirmModal;
   vectorSearchPage: VectorSearchPage;
+  rdiInstancesPage: RdiInstancesPage;
+  rdiPipelinePage: RdiPipelinePage;
+  /**
+   * Fakes an RDI instance in the browser (see helpers/rdiMock.ts).
+   * Call rdiMock.install(instance, pipelines) before navigating to the RDI pages.
+   */
+  rdiMock: RdiMock;
 };
 
 /**
@@ -70,6 +79,112 @@ type WorkerFixtures = {
 /**
  * Base test with custom options and common fixtures
  */
+/**
+ * Feature flags the current test overrides on a page
+ */
+interface FeatureFlagOverrides {
+  flags: Record<string, boolean>;
+  isSocketRouted: boolean;
+}
+
+const FRESH_START_FLAG = 'e2eFreshStart';
+// Workspace, open side panel and insights tab: the app reopens them on load
+const FRESH_START_STORAGE = { local: ['homePage'], session: ['sidePanel', 'insightsPanel'] };
+const freshStartPages = new WeakSet<Page>();
+
+// Clears the stored UI state of the previous test before the app reads it. Only the
+// load that follows the flag is cleared, so reloads inside a test keep their state.
+const installFreshStart = async (page: Page): Promise<void> => {
+  if (freshStartPages.has(page)) return;
+  freshStartPages.add(page);
+
+  await page.addInitScript(
+    ({ flag, storage }) => {
+      if (localStorage.getItem(flag) !== '1') return;
+      localStorage.removeItem(flag);
+      storage.local.forEach((key) => localStorage.removeItem(key));
+      storage.session.forEach((key) => sessionStorage.removeItem(key));
+    },
+    { flag: FRESH_START_FLAG, storage: FRESH_START_STORAGE },
+  );
+};
+
+// Sentry ingest hosts, blocked so the web build never reports from e2e runs.
+const SENTRY_INGEST_URL = /^https:\/\/[^/]*\.sentry\.io\//;
+
+const featureFlagOverridesByPage = new WeakMap<Page, FeatureFlagOverrides>();
+
+const getFeatureFlagOverrides = (page: Page): FeatureFlagOverrides => {
+  let overrides = featureFlagOverridesByPage.get(page);
+  if (!overrides) {
+    overrides = { flags: {}, isSocketRouted: false };
+    featureFlagOverridesByPage.set(page, overrides);
+  }
+  return overrides;
+};
+
+const applyFeatureFlagOverrides = (json: { features?: Record<string, object> }, flags: Record<string, boolean>) => {
+  json.features = json.features || {};
+  for (const [name, flag] of Object.entries(flags)) {
+    json.features[name] = { ...json.features[name], name, flag };
+  }
+  return json;
+};
+
+/**
+ * The server also pushes its own flags over the socket (e.g. after a settings change), which would
+ * replace the overridden ones in the app. A page keeps its WebSocket routes between tests, so the
+ * handler is installed once and reads the flags of the current test.
+ */
+const installSocketFeatureFlagOverrides = async (page: Page, overrides: FeatureFlagOverrides): Promise<void> => {
+  if (overrides.isSocketRouted) return;
+  overrides.isSocketRouted = true;
+
+  await page.routeWebSocket(/socket\.io/, (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((message) => server.send(message));
+    server.onMessage((message) => {
+      if (typeof message !== 'string' || Object.keys(overrides.flags).length === 0) return ws.send(message);
+
+      // Socket.io event frame: `42["features",{...}]`, optionally with a namespace before the array
+      const arrayStart = message.indexOf('[');
+      if (!message.startsWith('42') || arrayStart < 0) return ws.send(message);
+
+      try {
+        const [event, data] = JSON.parse(message.slice(arrayStart));
+        if (event !== 'features') return ws.send(message);
+        ws.send(
+          `${message.slice(0, arrayStart)}${JSON.stringify([event, applyFeatureFlagOverrides(data, overrides.flags)])}`,
+        );
+      } catch {
+        ws.send(message);
+      }
+    });
+  });
+};
+
+/**
+ * A page with unsaved changes cancels `beforeunload`, which silently blocks Electron's reload and quit
+ * and hangs the worker teardown. Ignore the cancellation instead.
+ */
+const ignoreUnloadPrompts = async (electronApp: ElectronApplication, mainWindow: Page): Promise<void> => {
+  // The e2e package has no Electron types, so the parts of the main process API used here are typed locally
+  type Cancelable = { preventDefault(): void };
+  type UnloadSource = { on(event: 'will-prevent-unload', listener: (event: Cancelable) => void): unknown };
+
+  await electronApp.evaluate(({ app, webContents }) => {
+    const ignoreUnloadPrevention = (contents: UnloadSource) =>
+      contents.on('will-prevent-unload', (event: Cancelable) => event.preventDefault());
+
+    app.on('web-contents-created', (_event: unknown, contents: UnloadSource) => ignoreUnloadPrevention(contents));
+    webContents.getAllWebContents().forEach(ignoreUnloadPrevention);
+  });
+
+  mainWindow.on('dialog', async (dialog) => {
+    await dialog.dismiss().catch(() => {});
+  });
+};
+
 const baseTest = base.extend<Fixtures, WorkerFixtures>({
   // Custom options - can be set per-project in playwright.config.ts
   // Worker-scoped so they're available to worker-scoped fixtures
@@ -117,6 +232,8 @@ const baseTest = base.extend<Fixtures, WorkerFixtures>({
             timeout: 5000,
           });
         }
+
+        await ignoreUnloadPrompts(electronApp, mainWindow);
 
         // Wait for the page to fully load
         await mainWindow.waitForLoadState('load');
@@ -172,24 +289,22 @@ const baseTest = base.extend<Fixtures, WorkerFixtures>({
 
   // Page - from Electron app or browser depending on mode
   page: async ({ electronApp, page, baseURL, featureFlags }, use) => {
-    const setupFeatureFlagOverrides = async (targetPage: typeof page) => {
+    const setupFeatureFlagOverrides = async (targetPage: Page) => {
+      const overrides = getFeatureFlagOverrides(targetPage);
+      overrides.flags = featureFlags;
+      await installSocketFeatureFlagOverrides(targetPage, overrides);
+
       if (Object.keys(featureFlags).length === 0) return;
 
       await targetPage.route('**/api/features', async (route) => {
         const response = await route.fetch();
-        const json = await response.json();
-
-        json.features = json.features || {};
-        for (const [name, flag] of Object.entries(featureFlags)) {
-          json.features[name] = { ...json.features[name], name, flag };
-        }
-
-        await route.fulfill({ json });
+        await route.fulfill({ json: applyFeatureFlagOverrides(await response.json(), overrides.flags) });
       });
     };
 
     if (!electronApp) {
       // Browser mode — set up route interception before navigating
+      await page.context().route(SENTRY_INGEST_URL, (route) => route.abort());
       await setupFeatureFlagOverrides(page);
 
       if (page.url() === 'about:blank' && baseURL) {
@@ -211,14 +326,15 @@ const baseTest = base.extend<Fixtures, WorkerFixtures>({
     // Set up route interception before reload so features are overridden
     await setupFeatureFlagOverrides(electronPage);
 
-    // Skip onboarding by setting localStorage before reload
-    // This ensures the app reads the value when it initializes
-    await electronPage.evaluate(() => {
+    await installFreshStart(electronPage);
+
+    // Skip onboarding and request a fresh start for the load below
+    await electronPage.evaluate((flag) => {
       localStorage.setItem('onboardingStep', 'null');
-    });
-    // Reload to pick up any data created in beforeAll (e.g., databases via API)
-    // and to apply the localStorage setting
-    await electronPage.reload();
+      localStorage.setItem(flag, '1');
+    }, FRESH_START_FLAG);
+    // A full load without the hash also picks up data created in beforeAll
+    await electronPage.goto(electronPage.url().split('#')[0]);
     await electronPage.waitForLoadState('domcontentloaded');
 
     await use(electronPage);
@@ -226,6 +342,8 @@ const baseTest = base.extend<Fixtures, WorkerFixtures>({
     // Remove route handlers so they don't leak to subsequent tests
     // sharing this Electron page within the same worker.
     await electronPage.unrouteAll({ behavior: 'wait' });
+    // unrouteAll keeps WebSocket routes, so stop their handler from applying this test's flags
+    getFeatureFlagOverrides(electronPage).flags = {};
   },
 
   apiHelper: async ({ apiUrl, electronApp }, use) => {
@@ -296,6 +414,18 @@ const baseTest = base.extend<Fixtures, WorkerFixtures>({
 
   vectorSearchPage: async ({ page }, use) => {
     await use(new VectorSearchPage(page));
+  },
+
+  rdiInstancesPage: async ({ page }, use) => {
+    await use(new RdiInstancesPage(page));
+  },
+
+  rdiPipelinePage: async ({ page }, use) => {
+    await use(new RdiPipelinePage(page));
+  },
+
+  rdiMock: async ({ page }, use) => {
+    await use(new RdiMock(page));
   },
 });
 

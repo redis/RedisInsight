@@ -10,11 +10,15 @@ import {
 } from 'redis';
 import { isNumber } from 'lodash';
 import { IRedisConnectionOptions } from 'src/modules/redis/redis.client.factory';
-import { checkServerIdentity, ConnectionOptions } from 'tls';
+import { checkServerIdentity, ConnectionOptions, PeerCertificate } from 'tls';
 import { ClusterNodeRedisClient, RedisClient } from 'src/modules/redis/client';
 import { StandaloneNodeRedisClient } from 'src/modules/redis/client/node-redis/standalone.node-redis.client';
 import { SshTunnel } from 'src/modules/ssh/models/ssh-tunnel';
-import { discoverClusterNodes, getIpFamily } from 'src/modules/redis/utils';
+import {
+  checkClusterNodeIdentity,
+  discoverClusterNodes,
+  getIpFamily,
+} from 'src/modules/redis/utils';
 
 const REDIS_CLIENTS_CONFIG = serverConfig.get('redis_clients');
 
@@ -110,6 +114,14 @@ export class NodeRedisConnectionStrategy extends RedisConnectionStrategy {
       config.socket = this.withoutTunnelHostnameCheck(database, config.socket);
     }
 
+    if (
+      database.tls &&
+      config.socket &&
+      !(config.socket as ConnectionOptions).checkServerIdentity
+    ) {
+      config.socket = this.withDatabaseHostForIpNodes(database, config.socket);
+    }
+
     return {
       rootNodes: [
         {
@@ -174,6 +186,22 @@ export class NodeRedisConnectionStrategy extends RedisConnectionStrategy {
     }
 
     return { ...socket, checkServerIdentity: this.dummyFn.bind(this) };
+  }
+
+  /**
+   * Cluster nodes that announce only an IP are also checked against the
+   * database host.
+   * @private
+   */
+  private withDatabaseHostForIpNodes<T extends object>(
+    database: Database,
+    socket: T,
+  ): T {
+    return {
+      ...socket,
+      checkServerIdentity: (host: string, cert: PeerCertificate) =>
+        checkClusterNodeIdentity(database.host, host, cert),
+    };
   }
 
   /**
@@ -261,6 +289,7 @@ export class NodeRedisConnectionStrategy extends RedisConnectionStrategy {
         tnl = await this.sshTunnelProvider.createTunnel(
           database,
           database.sshOptions,
+          clientMetadata.sessionMetadata,
         );
         config.socket = {
           ...config.socket,
@@ -343,6 +372,7 @@ export class NodeRedisConnectionStrategy extends RedisConnectionStrategy {
             this.sshTunnelProvider.createTunnel(
               node.socket as Endpoint,
               database.sshOptions,
+              clientMetadata.sessionMetadata,
             ),
           ),
         );

@@ -3,7 +3,6 @@ import {
   initialStateDefault,
   renderHook,
 } from 'uiSrc/utils/test-utils'
-import { FeatureFlags } from 'uiSrc/constants'
 import { useRdiPipelineUi } from './useRdiPipelineUi'
 
 const RDI_INSTANCE_ID_MOCK = 'rdiInstanceId'
@@ -12,13 +11,11 @@ const SUPPORTED_VERSION = '1.19.0'
 const getStoreWith = ({
   contextRdiInstanceId = RDI_INSTANCE_ID_MOCK,
   connectedInstance = {},
-  isDevRdiUiEnabled = true,
 }: {
   contextRdiInstanceId?: string
   connectedInstance?: Partial<
     typeof initialStateDefault.rdi.instances.connectedInstance
   >
-  isDevRdiUiEnabled?: boolean
 }) => {
   const state = {
     ...initialStateDefault,
@@ -27,16 +24,6 @@ const getStoreWith = ({
       context: {
         ...initialStateDefault.app.context,
         contextRdiInstanceId,
-      },
-      features: {
-        ...initialStateDefault.app.features,
-        featureFlags: {
-          ...initialStateDefault.app.features.featureFlags,
-          features: {
-            ...initialStateDefault.app.features.featureFlags.features,
-            [FeatureFlags.devRdiUi]: { flag: isDevRdiUiEnabled },
-          },
-        },
       },
     },
     rdi: {
@@ -79,13 +66,12 @@ describe('useRdiPipelineUi', () => {
     expect(result.current).toEqual({ status: 'loading' })
   })
 
-  it('should target v2 once resolved for a supported version with the dev flag on', () => {
+  it('should target v2 once resolved for a supported version', () => {
     const store = getStoreWith({
       connectedInstance: {
         id: RDI_INSTANCE_ID_MOCK,
         version: SUPPORTED_VERSION,
       },
-      isDevRdiUiEnabled: true,
     })
 
     const { result } = renderHook(
@@ -96,27 +82,9 @@ describe('useRdiPipelineUi', () => {
     expect(result.current).toEqual({ status: 'ready', target: 'v2' })
   })
 
-  it('should target v1 once resolved when the dev flag is off, even for a supported version', () => {
-    const store = getStoreWith({
-      connectedInstance: {
-        id: RDI_INSTANCE_ID_MOCK,
-        version: SUPPORTED_VERSION,
-      },
-      isDevRdiUiEnabled: false,
-    })
-
-    const { result } = renderHook(
-      () => useRdiPipelineUi(RDI_INSTANCE_ID_MOCK),
-      { store },
-    )
-
-    expect(result.current).toEqual({ status: 'ready', target: 'v1' })
-  })
-
-  it('should target v1 for an unsupported version, even with the dev flag on', () => {
+  it('should target v1 for an unsupported version', () => {
     const store = getStoreWith({
       connectedInstance: { id: RDI_INSTANCE_ID_MOCK, version: '1.0.0' },
-      isDevRdiUiEnabled: true,
     })
 
     const { result } = renderHook(

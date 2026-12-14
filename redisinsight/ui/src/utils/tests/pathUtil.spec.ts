@@ -2,7 +2,7 @@ import { RESOURCES_BASE_URL } from 'uiSrc/services/resourcesService'
 import { getFileUrlFromMd } from '../pathUtil'
 
 jest.mock('unist-util-visit')
-const TUTORIAL_PATH = 'static/custom-tutorials/tutorial-id'
+const TUTORIAL_PATH = 'static/tutorials'
 const GUIDES_PATH = 'static/guides'
 const testCases = [
   {

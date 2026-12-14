@@ -5,6 +5,8 @@ export enum TelemetryEvents {
   AnalyticsPermission = 'ANALYTICS_PERMISSION',
   SettingsScanThresholdChanged = 'SETTINGS_KEYS_TO_SCAN_CHANGED',
   SettingsWorkbenchPipelineChanged = 'SETTINGS_WORKBENCH_PIPELINE_CHANGED',
+  SettingsSshKeepaliveToggled = 'SETTINGS_SSH_KEEPALIVE_TOGGLED',
+  SettingsSshKeepaliveValueChanged = 'SETTINGS_SSH_KEEPALIVE_VALUE_CHANGED',
   DatabaseConnectedClientList = 'DATABASE_CONNECTED_CLIENT_LIST',
 
   // Events for redis instances
@@ -75,10 +77,6 @@ export enum TelemetryEvents {
   SearchCommandExecuted = 'SEARCH_COMMAND_EXECUTED',
   SearchIndexInfoSubmitted = 'SEARCH_INDEX_INFO_SUBMITTED',
   SearchCommandErrorReceived = 'SEARCH_COMMAND_ERROR_RECEIVED',
-
-  // Custom tutorials
-  WorkbenchEnablementAreaImportSucceeded = 'WORKBENCH_ENABLEMENT_AREA_IMPORT_SUCCEEDED',
-  WorkbenchEnablementAreaImportFailed = 'WORKBENCH_ENABLEMENT_AREA_IMPORT_FAILED',
 
   // Profiler
   ProfilerLogDownloaded = 'PROFILER_LOG_DOWNLOADED',

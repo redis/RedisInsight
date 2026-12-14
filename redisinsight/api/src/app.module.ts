@@ -20,7 +20,6 @@ import { LocalDatabaseModule } from 'src/local-database.module';
 import { CoreModule } from 'src/core.module';
 import { DatabaseImportModule } from 'src/modules/database-import/database-import.module';
 import { SingleUserAuthMiddleware } from 'src/common/middlewares/single-user-auth.middleware';
-import { CustomTutorialModule } from 'src/modules/custom-tutorial/custom-tutorial.module';
 import { CloudModule } from 'src/modules/cloud/cloud.module';
 import { AzureModule } from 'src/modules/azure/azure.module';
 import { RdiModule } from 'src/modules/rdi/rdi.module';
@@ -69,8 +68,6 @@ const STATICS_CONFIG = config.get('statics') as Config['statics'];
     NotificationModule.register(),
     BulkActionsModule,
     ClusterMonitorModule,
-    // Custom tutorials are deprecated (RED-194229).
-    ...(SERVER_CONFIG.customTutorials ? [CustomTutorialModule.register()] : []),
     DatabaseAnalysisModule,
     DatabaseImportModule,
     CloudModule.register(),

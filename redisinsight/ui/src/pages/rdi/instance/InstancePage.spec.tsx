@@ -43,7 +43,7 @@ import {
   loadInstances as loadRdiInstances,
   setConnectedInstance,
 } from 'uiSrc/slices/rdi/instances'
-import { FeatureFlags, PageNames, Pages } from 'uiSrc/constants'
+import { PageNames, Pages } from 'uiSrc/constants'
 import {
   getPipelineStatus,
   setConfigValidationErrors,
@@ -247,8 +247,6 @@ describe('InstancePage', () => {
     store.getState().rdi.instances.connectedInstance.version = '1.17.0'
     store.getState().rdi.instances.connectedInstance.loading = false
     store.getState().rdi.instances.connectedInstance.error = ''
-    store.getState().app.features.featureFlags.features[FeatureFlags.devRdiUi] =
-      { flag: true }
 
     await act(() =>
       render(
@@ -286,8 +284,6 @@ describe('InstancePage', () => {
     store.getState().rdi.instances.connectedInstance.version = '1.16.0'
     store.getState().rdi.instances.connectedInstance.loading = false
     store.getState().rdi.instances.connectedInstance.error = ''
-    store.getState().app.features.featureFlags.features[FeatureFlags.devRdiUi] =
-      { flag: true }
 
     await act(() =>
       render(
@@ -653,8 +649,6 @@ describe('InstancePage', () => {
     })
     store.getState().rdi.instances.connectedInstance.id = RDI_INSTANCE_ID_MOCK
     store.getState().rdi.instances.connectedInstance.version = '1.17.0'
-    store.getState().app.features.featureFlags.features[FeatureFlags.devRdiUi] =
-      { flag: true }
 
     const { getByRole } = render(
       <BrowserRouter>

@@ -16,7 +16,6 @@ export * from './tags';
 export * from './databases';
 export * from './databases-client';
 export * from './bulk-actions';
-export * from './custom-tutorial';
 export * from './autodiscovery';
 export * from './redis';
 export * from './server';

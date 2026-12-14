@@ -20,6 +20,7 @@ jest.mock('redis', () => ({
 const CRLF = '\r\n';
 const NODE_ID = '0'.repeat(40);
 const CLUSTER_HOSTNAME = 'localhost';
+const CLUSTER_IP = '127.0.0.1';
 const MAX_SLOT = 16383;
 const TEST_TIMEOUT_MS = 15_000;
 
@@ -46,10 +47,11 @@ const parseCommands = (chunk: string): string[][] =>
     });
 
 /**
- * A one node "cluster" that advertises its hostname the way managed clusters
- * (e.g. AWS MemoryDB) do, behind a certificate that names no IP address.
+ * A one node "cluster" that advertises the given address, behind a certificate
+ * that names no IP address. Managed clusters announce either a hostname (e.g.
+ * AWS MemoryDB) or an IP (e.g. Azure Managed Redis).
  */
-const startClusterNode = (): Promise<Server> =>
+const startClusterNode = (announcedHost: string): Promise<Server> =>
   new Promise((resolve) => {
     const server = createServer(
       { key: LOCALHOST_ONLY_KEY, cert: LOCALHOST_ONLY_CERT },
@@ -64,7 +66,7 @@ const startClusterNode = (): Promise<Server> =>
             if (name === 'cluster slots') {
               socket.write(
                 `*1${CRLF}*3${CRLF}:0${CRLF}:${MAX_SLOT}${CRLF}` +
-                  `*3${CRLF}${bulk(CLUSTER_HOSTNAME)}:${port}${CRLF}${bulk(NODE_ID)}`,
+                  `*3${CRLF}${bulk(announcedHost)}:${port}${CRLF}${bulk(NODE_ID)}`,
               );
             } else if (command.toLowerCase() === 'info') {
               socket.write(bulk(`loading:0${CRLF}cluster_enabled:1${CRLF}`));
@@ -82,16 +84,22 @@ const startClusterNode = (): Promise<Server> =>
 describe.each([
   ['ioredis', IoredisRedisConnectionStrategy],
   ['node-redis', NodeRedisConnectionStrategy],
-])('%s strategy against a TLS cluster named by hostname', (_, Strategy) => {
+])('%s strategy against a TLS cluster', (_, Strategy) => {
   let service: RedisConnectionStrategy;
-  let server: Server;
+  let hostnameServer: Server;
+  let ipServer: Server;
 
   beforeAll(async () => {
-    server = await startClusterNode();
+    hostnameServer = await startClusterNode(CLUSTER_HOSTNAME);
+    ipServer = await startClusterNode(CLUSTER_IP);
   });
 
   afterAll(async () => {
-    await new Promise((resolve) => server.close(resolve));
+    await Promise.all(
+      [hostnameServer, ipServer].map(
+        (server) => new Promise((resolve) => server.close(resolve)),
+      ),
+    );
   });
 
   beforeEach(async () => {
@@ -108,10 +116,13 @@ describe.each([
     service = module.get(Strategy);
   });
 
-  it(
-    'should connect as a cluster when the certificate only names the hostname',
-    async () => {
-      const { port } = server.address() as AddressInfo;
+  it.each([
+    ['nodes announce their hostname', () => hostnameServer],
+    ['nodes announce only an IP', () => ipServer],
+  ])(
+    'should connect as a cluster when %s and the certificate only names the hostname',
+    async (__, getServer) => {
+      const { port } = getServer().address() as AddressInfo;
       const database = {
         id: 'tls-cluster',
         host: CLUSTER_HOSTNAME,

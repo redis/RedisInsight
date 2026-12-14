@@ -28,7 +28,6 @@ import styles from './styles.module.scss'
 
 export interface Props {
   tutorials: IEnablementAreaItem[]
-  customTutorials: IEnablementAreaItem[]
   loading: boolean
   openScript: (
     script: string,
@@ -42,7 +41,6 @@ export interface Props {
 const EnablementArea = (props: Props) => {
   const {
     tutorials = [],
-    customTutorials = [],
     openScript,
     loading,
     onOpenInternalPage,
@@ -140,16 +138,10 @@ const EnablementArea = (props: Props) => {
     }
 
     dispatch(setExplorePanelIsPageOpen(false))
-  }, [search, customTutorials, tutorials])
+  }, [search, tutorials])
 
   const getManifestByPath = (path: Nullable<string> = '') => {
     const manifestPath = path?.replace(/^\//, '') || ''
-    if (manifestPath.startsWith(EAManifestFirstKey.CUSTOM_TUTORIALS)) {
-      return {
-        manifest: customTutorials,
-        prefixFolder: ApiEndpoints.CUSTOM_TUTORIALS_PATH,
-      }
-    }
     if (manifestPath.startsWith(EAManifestFirstKey.TUTORIALS)) {
       return { manifest: tutorials, prefixFolder: ApiEndpoints.TUTORIALS_PATH }
     }
@@ -201,11 +193,7 @@ const EnablementArea = (props: Props) => {
             <LoadingContent lines={3} />
           </div>
         ) : (
-          <Navigation
-            tutorials={tutorials}
-            customTutorials={customTutorials}
-            isInternalPageVisible={isInternalPageVisible}
-          />
+          <Navigation tutorials={tutorials} />
         )}
         <div
           className={cx({

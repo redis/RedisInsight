@@ -50,7 +50,7 @@ jobs:
       # `npm audit` reads the committed lockfiles and the core tests are plain
       # `node --test` — neither needs `node_modules`, so we only set up Node.
       - name: Setup Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: '.nvmrc'
 
@@ -64,7 +64,7 @@ jobs:
       # Inline payload mirrors the E2E nightly Slack step.
       - name: Post to Slack
         if: env.POST_TO_SLACK == 'true' && steps.report.outputs.post == 'true'
-        uses: slackapi/slack-github-action@v4.0.0
+        uses: slackapi/slack-github-action@v4.1.0
         with:
           # Fail the step on a Slack API error; v4 stays green otherwise,
           # hiding an alert that never got delivered.
@@ -96,7 +96,7 @@ jobs:
       # clean, and still fires if the post above errored out.
       - name: Alert Slack when the audit could not run
         if: ${{ !cancelled() && env.POST_TO_SLACK == 'true' && steps.report.outputs.failed == 'true' }}
-        uses: slackapi/slack-github-action@v4.0.0
+        uses: slackapi/slack-github-action@v4.1.0
         with:
           # Fail the step on a Slack API error; v4 stays green otherwise,
           # hiding an alert that never got delivered.
@@ -116,7 +116,7 @@ jobs:
       # Slack failures.
       - name: Alert Slack when the audit workflow failed
         if: failure() && env.POST_TO_SLACK == 'true' && steps.report.outcome != 'success'
-        uses: slackapi/slack-github-action@v4.0.0
+        uses: slackapi/slack-github-action@v4.1.0
         with:
           # Fail the step on a Slack API error; v4 stays green otherwise,
           # hiding an alert that never got delivered.

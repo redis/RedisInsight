@@ -19,7 +19,6 @@ export const repositories = {
   DATABASE_ANALYSIS: 'DatabaseAnalysisEntity',
   DATABASE_RECOMMENDATION: 'DatabaseRecommendationEntity',
   BROWSER_HISTORY: 'BrowserHistoryEntity',
-  CUSTOM_TUTORIAL: 'CustomTutorialEntity',
   FEATURES_CONFIG: 'FeaturesConfigEntity',
   FEATURE: 'FeatureEntity',
   CLOUD_DATABASE_DETAILS: 'CloudDatabaseDetailsEntity',
@@ -808,7 +807,6 @@ const truncateAll = async () => {
   await (await getRepository(repositories.FEATURES_CONFIG)).clear();
   await (await getRepository(repositories.CA_CERT_REPOSITORY)).clear();
   await (await getRepository(repositories.CLIENT_CERT_REPOSITORY)).clear();
-  await (await getRepository(repositories.CUSTOM_TUTORIAL)).clear();
   await await resetSettings();
 };
 

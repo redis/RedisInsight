@@ -56,7 +56,7 @@ import { initialState as initialStateUserSettings } from 'uiSrc/slices/user/user
 import { initialState as initialStateUserProfile } from 'uiSrc/slices/user/cloud-user-profile'
 import { initialState as initialStateWBResults } from 'uiSrc/slices/workbench/wb-results'
 import { initialState as initialStateWBETutorials } from 'uiSrc/slices/workbench/wb-tutorials'
-import { initialState as initialStateWBECustomTutorials } from 'uiSrc/slices/workbench/wb-custom-tutorials'
+import { initialState as initialStateWBBulkUpload } from 'uiSrc/slices/workbench/wb-bulk-upload'
 import { initialState as initialStateSearchAndQuery } from 'uiSrc/slices/search/searchAndQuery'
 import { initialState as initialStateCreateRedisButtons } from 'uiSrc/slices/content/create-redis-buttons'
 import { initialState as initialStateGuideLinks } from 'uiSrc/slices/content/guide-links'
@@ -149,7 +149,7 @@ const initialStateDefault: RootState = {
   workbench: {
     results: cloneDeep(initialStateWBResults),
     tutorials: cloneDeep(initialStateWBETutorials),
-    customTutorials: cloneDeep(initialStateWBECustomTutorials),
+    bulkUpload: cloneDeep(initialStateWBBulkUpload),
   },
   search: {
     query: cloneDeep(initialStateSearchAndQuery),

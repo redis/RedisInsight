@@ -23,6 +23,24 @@ const resolveBuildCommitSha = (): string | undefined => {
   }
 };
 
+// Unlike `parseInt(x) || default`, keeps an explicit 0.
+export const parseIntOrDefault = (
+  value: string | undefined,
+  fallback: number,
+) => {
+  const parsed = parseInt(value ?? '', 10);
+  return Number.isNaN(parsed) ? fallback : parsed;
+};
+
+// Undefined when unset or not an integer; a valid integer below min is raised to min
+const parseEnvInt = (value: string | undefined, min: number) => {
+  const parsed = parseInt(value ?? '', 10);
+  if (Number.isNaN(parsed)) {
+    return undefined;
+  }
+  return min === 0 && parsed < 0 ? undefined : Math.max(min, parsed);
+};
+
 const buildInfoFileName = 'build.json';
 const dataZipFileName = 'data.zip';
 
@@ -42,12 +60,6 @@ const proxyPath = trim(process.env.RI_PROXY_PATH, '/');
 const customPluginsUri = posix.join('/', proxyPath, 'plugins');
 const staticUri = posix.join('/', proxyPath, 'static');
 const tutorialsUri = posix.join('/', proxyPath, 'static', 'tutorials');
-const customTutorialsUri = posix.join(
-  '/',
-  proxyPath,
-  'static',
-  'custom-tutorials',
-);
 const contentUri = posix.join('/', proxyPath, 'static', 'content');
 const defaultPluginsUri = posix.join('/', proxyPath, 'static', 'plugins');
 const pluginsAssetsUri = posix.join(
@@ -88,7 +100,6 @@ export default {
       join(homedir, 'databases.json'),
     defaultPlugins: join(staticDir, 'plugins'),
     customPlugins: join(homedir, 'plugins'),
-    customTutorials: join(homedir, 'custom-tutorials'),
     pluginsAssets: join(staticDir, 'resources', 'plugins'),
     commands: join(homedir, 'commands'),
     defaultCommandsDir: join(defaultsDir, 'commands'),
@@ -110,7 +121,6 @@ export default {
     customPluginsUri,
     staticUri,
     tutorialsUri,
-    customTutorialsUri,
     contentUri,
     defaultPluginsUri,
     pluginsAssetsUri,
@@ -132,14 +142,12 @@ export default {
       : true,
     buildType: process.env.RI_BUILD_TYPE || 'DOCKER_ON_PREMISE',
     appType: process.env.RI_APP_TYPE,
-    appVersion: process.env.RI_APP_VERSION || '3.10.2',
+    appVersion: process.env.RI_APP_VERSION || '3.12.0',
     buildCommitSha: resolveBuildCommitSha(),
     requestTimeout: parseInt(process.env.RI_REQUEST_TIMEOUT, 10) || 25000,
     excludeRoutes: [],
     excludeAuthRoutes: [],
     databaseManagement: process.env.RI_DATABASE_MANAGEMENT !== 'false',
-    // Custom tutorials are deprecated (RED-194229) and disabled by default.
-    customTutorials: process.env.RI_CUSTOM_TUTORIALS_ENABLED === 'true',
     maxPayloadSize: process.env.RI_MAX_PAYLOAD_SIZE || '512MB',
     cors: {
       origin: process.env.RI_CORS_ORIGIN,
@@ -355,6 +363,12 @@ export default {
   connections: {
     timeout:
       parseInt(process.env.RI_CONNECTIONS_TIMEOUT_DEFAULT, 10) || 30 * 1_000, // 30 sec
+  },
+  ssh: {
+    // Env overrides in ms; undefined defers to the user setting
+    keepaliveInterval: parseEnvInt(process.env.RI_SSH_KEEPALIVE_INTERVAL, 0),
+    // At least 1: ssh2 drops the connection on the first keepalive when it is 0
+    keepaliveCountMax: parseEnvInt(process.env.RI_SSH_KEEPALIVE_COUNT_MAX, 1),
   },
   redisStack: {
     id:

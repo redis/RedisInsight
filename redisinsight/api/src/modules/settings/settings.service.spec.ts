@@ -118,9 +118,93 @@ describe('SettingsService', () => {
         timezone: null,
         agreements: null,
         acceptTermsAndConditionsOverwritten: false,
+        sshKeepalive: null,
+        sshKeepaliveEnabled: false,
+        sshKeepaliveInterval: 30,
+        sshKeepaliveCountMax: 3,
+        sshKeepaliveIntervalOverridden: false,
+        sshKeepaliveCountMaxOverridden: false,
       });
 
       expect(eventEmitter.emit).not.toHaveBeenCalled();
+    });
+
+    it('should return stored ssh keepalive values', async () => {
+      agreementsRepository.getOrCreate.mockResolvedValue(new Agreements());
+      settingsRepository.getOrCreate.mockResolvedValue(
+        Object.assign(new Settings(), {
+          data: {
+            sshKeepalive: true,
+            sshKeepaliveInterval: 45,
+            sshKeepaliveCountMax: 5,
+          },
+        }),
+      );
+
+      const result = await service.getAppSettings(mockSessionMetadata);
+
+      expect(result).toMatchObject({
+        sshKeepalive: true,
+        sshKeepaliveInterval: 45,
+        sshKeepaliveCountMax: 5,
+      });
+    });
+
+    it('should fall back to the ssh keepalive defaults for stored nulls', async () => {
+      agreementsRepository.getOrCreate.mockResolvedValue(new Agreements());
+      settingsRepository.getOrCreate.mockResolvedValue(
+        Object.assign(new Settings(), {
+          data: {
+            sshKeepalive: null,
+            sshKeepaliveInterval: null,
+            sshKeepaliveCountMax: null,
+          },
+        }),
+      );
+
+      const result = await service.getAppSettings(mockSessionMetadata);
+
+      expect(result).toMatchObject({
+        sshKeepalive: null,
+        sshKeepaliveEnabled: false,
+        sshKeepaliveInterval: 30,
+        sshKeepaliveCountMax: 3,
+      });
+    });
+
+    it('should report ssh keepalive as enabled when the environment interval is above 0', async () => {
+      const sshConfig = config.get('ssh') as Record<string, unknown>;
+      agreementsRepository.getOrCreate.mockResolvedValue(new Agreements());
+      settingsRepository.getOrCreate.mockResolvedValue(new Settings());
+      sshConfig.keepaliveInterval = 15_000;
+
+      try {
+        const result = await service.getAppSettings(mockSessionMetadata);
+
+        expect(result.sshKeepalive).toBeNull();
+        expect(result.sshKeepaliveEnabled).toBe(true);
+      } finally {
+        sshConfig.keepaliveInterval = undefined;
+      }
+    });
+
+    it('should flag ssh keepalive values set by environment variables', async () => {
+      const sshConfig = config.get('ssh') as Record<string, unknown>;
+      agreementsRepository.getOrCreate.mockResolvedValue(new Agreements());
+      settingsRepository.getOrCreate.mockResolvedValue(new Settings());
+      sshConfig.keepaliveInterval = 0;
+      sshConfig.keepaliveCountMax = 2;
+
+      try {
+        const result = await service.getAppSettings(mockSessionMetadata);
+
+        expect(result.sshKeepaliveEnabled).toBe(false);
+        expect(result.sshKeepaliveIntervalOverridden).toBe(true);
+        expect(result.sshKeepaliveCountMaxOverridden).toBe(true);
+      } finally {
+        sshConfig.keepaliveInterval = undefined;
+        sshConfig.keepaliveCountMax = undefined;
+      }
     });
 
     it('should return some application settings already defined by user', async () => {
@@ -133,6 +217,12 @@ describe('SettingsService', () => {
         ...mockSettings.data,
         language: null,
         acceptTermsAndConditionsOverwritten: false,
+        sshKeepalive: null,
+        sshKeepaliveEnabled: false,
+        sshKeepaliveInterval: 30,
+        sshKeepaliveCountMax: 3,
+        sshKeepaliveIntervalOverridden: false,
+        sshKeepaliveCountMaxOverridden: false,
         agreements: {
           version: mockAgreements.version,
           ...mockAgreements.data,

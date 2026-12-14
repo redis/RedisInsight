@@ -53,9 +53,6 @@ export const initialState: StateAppFeatures = {
       [FeatureFlags.databaseManagement]: {
         flag: true,
       },
-      [FeatureFlags.customTutorials]: {
-        flag: false,
-      },
       [FeatureFlags.envDependent]: {
         flag: riConfig.features.envDependent.defaultFlag,
       },
@@ -72,9 +69,6 @@ export const initialState: StateAppFeatures = {
         flag: false,
       },
       [FeatureFlags.devLanguage]: {
-        flag: false,
-      },
-      [FeatureFlags.devRdiUi]: {
         flag: false,
       },
       [FeatureFlags.vectorSearchEnhancements]: {
@@ -257,15 +251,6 @@ export const isDevLanguageEnabledSelector = (state: RootState): boolean => {
 
   const features = state.app.features.featureFlags.features
   return features[FeatureFlags.devLanguage]?.flag ?? false
-}
-
-export const isDevRdiUiEnabledSelector = (state: RootState): boolean => {
-  if (isDevelopment) {
-    return true
-  }
-
-  const features = state.app.features.featureFlags.features
-  return features[FeatureFlags.devRdiUi]?.flag ?? false
 }
 
 export const isVectorSearchEnhancementsEnabledSelector = (

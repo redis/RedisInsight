@@ -28,6 +28,12 @@ const APP_DEFAULT_SETTINGS = {
   timezone: null,
   agreements: null,
   acceptTermsAndConditionsOverwritten: false,
+  sshKeepalive: null,
+  sshKeepaliveEnabled: false,
+  sshKeepaliveInterval: 30,
+  sshKeepaliveCountMax: 3,
+  sshKeepaliveIntervalOverridden: false,
+  sshKeepaliveCountMaxOverridden: false,
 };
 const TEST_LIBRARY_NAME = 'lib';
 const TEST_ANALYTICS_PAGE = 'Settings';

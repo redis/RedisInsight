@@ -1,14 +1,9 @@
 {
-  "version": 13,
+  "version": 14,
   "features": {
     "redisTools": {
       "flag": true,
       "perc": [[0, 100]],
-      "filters": []
-    },
-    "dev-rdiUi": {
-      "flag": true,
-      "perc": [[0, 0]],
       "filters": []
     },
     "appUpdateStrategySettings": {

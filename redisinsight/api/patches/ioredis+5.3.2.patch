@@ -11,7 +11,7 @@ index 40cd1a6..aad90af 100644
          this.args = args.flat();
          this.callback = callback;
 diff --git a/node_modules/ioredis/built/DataHandler.js b/node_modules/ioredis/built/DataHandler.js
-index 1db1848..f985ed5 100644
+index 1db1848..594d639 100644
 --- a/node_modules/ioredis/built/DataHandler.js
 +++ b/node_modules/ioredis/built/DataHandler.js
 @@ -8,6 +8,7 @@ const debug = (0, utils_1.Debug)("dataHandler");
@@ -22,14 +22,20 @@ index 1db1848..f985ed5 100644
          const parser = new RedisParser({
              stringNumbers: parserOptions.stringNumbers,
              returnBuffers: true,
-@@ -21,10 +22,27 @@ class DataHandler {
+@@ -21,10 +22,32 @@ class DataHandler {
                  this.returnReply(reply);
              },
          });
 +        this.parser = parser;
          redis.stream.on("data", (data) => {
-+            this.updateIntegerReplyMode();
-             parser.execute(data);
+-            parser.execute(data);
++            try {
++                this.updateIntegerReplyMode();
++                parser.execute(data);
++            }
++            catch (err) {
++                this.returnFatalError(err);
++            }
          });
      }
 +    updateIntegerReplyMode() {
@@ -50,7 +56,7 @@ index 1db1848..f985ed5 100644
      returnFatalError(err) {
          err.message += ". Please report this.";
          this.redis.recoverFromFatalError(err, err, { offlineQueue: false });
-@@ -34,6 +52,7 @@ class DataHandler {
+@@ -34,6 +57,7 @@ class DataHandler {
          if (!item) {
              return;
          }
@@ -58,7 +64,7 @@ index 1db1848..f985ed5 100644
          err.command = {
              name: item.command.name,
              args: item.command.args,
-@@ -51,6 +70,10 @@ class DataHandler {
+@@ -51,6 +75,10 @@ class DataHandler {
          if (!item) {
              return;
          }

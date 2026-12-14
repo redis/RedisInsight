@@ -5,7 +5,6 @@ import analytics from './analytics'
 import browser from './browser'
 import recommendations from './recommendations'
 import cloud from './oauth'
-import tutorials from './tutorials'
 import rdi from './rdi'
 import user from './user'
 import workbench from './workbench'
@@ -20,7 +19,6 @@ export const handlers = [
   ...browser,
   ...recommendations,
   ...cloud,
-  ...tutorials,
   ...rdi,
   ...user,
   ...workbench,

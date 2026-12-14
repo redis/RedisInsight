@@ -58,7 +58,7 @@
     "TS2339": 1
   },
   "../ui/src/components/base/icons/iconRegistry.tsx": {
-    "TS2307": 119
+    "TS2307": 118
   },
   "../ui/src/components/notifications/components/infinite-messages/InfiniteMessages.tsx": {
     "TS2307": 1
@@ -147,9 +147,6 @@
     "TS2339": 1,
     "TS2345": 2
   },
-  "../ui/src/slices/workbench/wb-custom-tutorials.ts": {
-    "TS2339": 1
-  },
   "../ui/src/slices/workbench/wb-results.ts": {
     "TS2322": 1
   },
@@ -185,10 +182,6 @@
   },
   "../ui/src/utils/streamUtils.ts": {
     "TS2345": 2
-  },
-  "src/lib/azure/azure-oauth-errors.spec.ts": {
-    "TS2304": 10,
-    "TS2593": 14
   },
   "src/lib/window/browserWindow.ts": {
     "TS2459": 1

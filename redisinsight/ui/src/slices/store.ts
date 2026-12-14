@@ -40,7 +40,7 @@ import appOauthReducer from './oauth/cloud'
 import azureAuthReducer from './oauth/azure'
 import workbenchResultsReducer from './workbench/wb-results'
 import workbenchTutorialsReducer from './workbench/wb-tutorials'
-import workbenchCustomTutorialsReducer from './workbench/wb-custom-tutorials'
+import workbenchBulkUploadReducer from './workbench/wb-bulk-upload'
 import searchAndQueryReducer from './search/searchAndQuery'
 import contentCreateRedisButtonReducer from './content/create-redis-buttons'
 import contentGuideLinksReducer from './content/guide-links'
@@ -115,7 +115,7 @@ export const rootReducer = combineReducers({
   workbench: combineReducers({
     results: workbenchResultsReducer,
     tutorials: workbenchTutorialsReducer,
-    customTutorials: workbenchCustomTutorialsReducer,
+    bulkUpload: workbenchBulkUploadReducer,
   }),
   search: combineReducers({
     query: searchAndQueryReducer,

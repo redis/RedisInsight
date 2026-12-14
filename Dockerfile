@@ -6,7 +6,7 @@
 # the best way to minimize the number of node_module restores and build steps
 # while still keeping the final image small.
 
-FROM node:24.22.2-alpine AS build
+FROM node:24.24.0-alpine AS build
 
 # update apk repository and install build dependencies
 RUN apk update && apk add --no-cache --virtual .gyp \
@@ -49,7 +49,7 @@ RUN npm run build:api
 # larger as a result. Revisit with node-prune if image size regresses.
 RUN npm ci --prefix redisinsight/api --omit=dev
 
-FROM node:24.22.2-alpine
+FROM node:24.24.0-alpine
 
 # runtime args and environment variables
 ARG NODE_ENV=production
@@ -63,6 +63,17 @@ ENV RI_APP_FOLDER_ABSOLUTE_PATH='/data'
 # this resolves CVE-2023-5363
 # TODO: remove this line once we update to base image that doesn't have this vulnerability
 RUN apk update && apk upgrade --no-cache libcrypto3 libssl3
+
+# the app runs with node only; drop the package managers bundled in the base image
+RUN rm -rf \
+        /usr/local/lib/node_modules/npm \
+        /usr/local/lib/node_modules/corepack \
+        /opt/yarn-v* \
+        /usr/local/bin/npm \
+        /usr/local/bin/npx \
+        /usr/local/bin/corepack \
+        /usr/local/bin/yarn \
+        /usr/local/bin/yarnpkg
 
 # set workdir
 WORKDIR /usr/src/app

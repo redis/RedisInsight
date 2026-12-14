@@ -159,6 +159,8 @@ jobs:
           RI_ENCRYPTION_KEYTAR: 'false'
           # Disable TLS certificate validation for self-signed certs (like old tests do)
           NODE_TLS_REJECT_UNAUTHORIZED: '0'
+          # Keep e2e runs out of Sentry (RI_SENTRY_ENABLED is baked at build time)
+          RI_SENTRY_DISABLED: 'true'
 
       - name: Summarize Playwright results
         id: summarize

@@ -32,7 +32,6 @@ export interface IEnablementAreaItem {
   summary?: string
   children?: IEnablementAreaItem[]
   args?: Record<string, any>
-  _actions?: string[]
   _path?: string
   _key?: string
   _groupPath?: string
@@ -44,10 +43,8 @@ export interface StateWorkbenchEnablementArea {
   error: string
   items: IEnablementAreaItem[]
 }
-export interface StateWorkbenchCustomTutorials extends StateWorkbenchEnablementArea {
-  bulkUpload: {
-    pathsInProgress: string[]
-  }
+export interface StateWorkbenchBulkUpload {
+  pathsInProgress: string[]
 }
 
 export interface CommandExecutionUI extends Partial<CommandExecution> {

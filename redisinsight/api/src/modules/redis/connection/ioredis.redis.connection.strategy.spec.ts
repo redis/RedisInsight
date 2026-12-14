@@ -132,6 +132,13 @@ describe('IoredisRedisConnectionStrategy', () => {
           expect(client).toBeInstanceOf(StandaloneIoredisClient);
           expect(client.clientMetadata).toEqual(mockClientMetadata);
           expect(client['client']).toEqual(mockIoredisNativeClient);
+          expect(
+            service['sshTunnelProvider'].createTunnel,
+          ).toHaveBeenCalledWith(
+            mockDatabaseWithSshBasic,
+            mockDatabaseWithSshBasic.sshOptions,
+            mockClientMetadata.sessionMetadata,
+          );
           done();
         });
 
@@ -268,6 +275,29 @@ describe('IoredisRedisConnectionStrategy', () => {
 
       process.nextTick(() =>
         mockIoredisClusterNativeClient.emit('error', mockError),
+      );
+    });
+    it('should log "node error" events without failing the connection', async () => {
+      const warnSpy = jest.spyOn(service['logger'], 'warn');
+      const address = '10.0.0.1:6379';
+      const promise = service.createClusterClient(
+        mockClientMetadata,
+        mockClusterDatabaseWithTlsAuth,
+        {},
+      );
+
+      process.nextTick(() => {
+        const { results } = (Redis.Cluster as unknown as jest.Mock).mock;
+        const cluster = results[results.length - 1].value as EventEmitter;
+        cluster.emit('node error', mockError, address);
+        cluster.emit('ready');
+      });
+
+      await expect(promise).resolves.toBeDefined();
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining(address),
+        mockError,
+        mockClientMetadata,
       );
     });
     it('should fail with lastNodeError', (done) => {
@@ -563,14 +593,39 @@ describe('IoredisRedisConnectionStrategy', () => {
           ).toBeUndefined();
         });
 
-        it('should keep the default hostname check without a tunnel', async () => {
+        it('should fall back to the database host for IP-announced nodes without a tunnel', async () => {
           const config = await service['getRedisClusterOptions'](
             mockClientMetadata,
             { ...clusterDatabase, ssh: false },
             {},
           );
 
-          expect(config.redisOptions?.tls?.checkServerIdentity).toBeUndefined();
+          const check = config.redisOptions?.tls?.checkServerIdentity;
+
+          expect(
+            check?.('10.0.0.1', certFor('redis.example.com')),
+          ).toBeUndefined();
+          expect(
+            check?.('10.0.0.1', certFor('other.example.com')),
+          ).toMatchObject({ code: 'ERR_TLS_CERT_ALTNAME_INVALID' });
+          expect(
+            check?.('10.0.0.1', {
+              subject: { CN: 'node' },
+              subjectaltname: 'IP Address:10.0.0.1',
+            } as any),
+          ).toBeUndefined();
+          expect(
+            check?.('node.example.com', certFor('redis.example.com')),
+          ).toMatchObject({ code: 'ERR_TLS_CERT_ALTNAME_INVALID' });
+        });
+
+        it('should keep the default hostname check for non-cluster connections', async () => {
+          const tls = await service['getTLSConfig']({
+            ...clusterDatabase,
+            ssh: false,
+          });
+
+          expect(tls.checkServerIdentity).toBeUndefined();
         });
 
         it('should check every node against the TLS server name when one is set', async () => {

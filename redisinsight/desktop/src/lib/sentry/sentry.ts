@@ -96,6 +96,13 @@ export const initSentry = (): void => {
     return
   }
 
+  // Not in the webpack EnvironmentPlugin list, so it is read at launch and can
+  // opt a packaged build out (e.g. e2e runs).
+  if (process.env.RI_SENTRY_DISABLED === 'true') {
+    log.info('[Sentry] Disabled by RI_SENTRY_DISABLED')
+    return
+  }
+
   consentGranted = readCachedConsent()
   installationId = readCachedInstallationId()
 

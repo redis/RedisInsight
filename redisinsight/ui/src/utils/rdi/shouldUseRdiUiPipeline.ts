@@ -3,9 +3,5 @@ import { isVersionHigherOrEquals } from 'uiSrc/utils'
 
 const riConfig = getConfig()
 
-export const shouldUseRdiUiPipeline = (
-  version: string,
-  isDevRdiUiEnabled: boolean,
-): boolean =>
-  isDevRdiUiEnabled &&
+export const shouldUseRdiUiPipeline = (version: string): boolean =>
   isVersionHigherOrEquals(version, riConfig.features.rdiUi.minSupportedVersion)

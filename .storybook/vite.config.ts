@@ -98,7 +98,6 @@ export default defineConfig({
       '@nestjs/swagger',
       '@nestjs/typeorm',
       '@nestjs/websockets',
-      'nestjs-form-data',
     ],
     esbuildOptions: {
       // fix for https://github.com/bvaughn/react-virtualized/issues/1722

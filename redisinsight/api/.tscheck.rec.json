@@ -680,29 +680,6 @@
     "TS7008": 2,
     "TS7053": 1
   },
-  "src/modules/custom-tutorial/custom-tutorial.analytics.spec.ts": {
-    "TS7005": 4,
-    "TS7034": 1
-  },
-  "src/modules/custom-tutorial/custom-tutorial.service.ts": {
-    "TS2345": 2,
-    "TS7005": 1,
-    "TS7034": 1
-  },
-  "src/modules/custom-tutorial/providers/custom-tutorial.fs.provider.spec.ts": {
-    "TS7005": 1,
-    "TS7034": 1
-  },
-  "src/modules/custom-tutorial/providers/custom-tutorial.fs.provider.ts": {
-    "TS7006": 1
-  },
-  "src/modules/custom-tutorial/providers/custom-tutorial.manifest.provider.spec.ts": {
-    "TS2345": 1
-  },
-  "src/modules/custom-tutorial/providers/custom-tutorial.manifest.provider.ts": {
-    "TS2322": 5,
-    "TS7006": 1
-  },
   "src/modules/database-analysis/database-analysis.service.ts": {
     "TS18048": 1,
     "TS2322": 1,
@@ -1272,9 +1249,7 @@
   },
   "src/modules/settings/settings.analytics.spec.ts": {
     "TS2322": 4,
-    "TS2345": 1,
-    "TS7005": 5,
-    "TS7034": 1
+    "TS2345": 1
   },
   "src/modules/settings/settings.service.spec.ts": {
     "TS2322": 2,
@@ -1411,12 +1386,6 @@
   "test/api/bulk-actions/POST-databases-id-bulk_actions-import-default_data.test.ts": {
     "TS18047": 7
   },
-  "test/api/bulk-actions/POST-databases-id-bulk_actions-import-tutorial_data.test.ts": {
-    "TS18047": 5,
-    "TS7005": 3,
-    "TS7031": 4,
-    "TS7034": 1
-  },
   "test/api/bulk-actions/POST-databases-id-bulk_actions-import.test.ts": {
     "TS18047": 21,
     "TS7031": 6
@@ -1457,11 +1426,6 @@
   "test/api/commands/GET-commands.test.ts": {
     "TS7006": 1,
     "TS7031": 1
-  },
-  "test/api/custom-tutorials/POST-custom-tutorials.test.ts": {
-    "TS18048": 3,
-    "TS2322": 3,
-    "TS7031": 10
   },
   "test/api/database-analysis/GET-databases-id-analysis-id.test.ts": {
     "TS7031": 1

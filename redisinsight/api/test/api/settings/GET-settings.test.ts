@@ -25,6 +25,12 @@ const responseSchema = Joi.object()
     batchSize: Joi.number().required(),
     dateFormat: Joi.string().allow(null),
     timezone: Joi.string().allow(null),
+    sshKeepalive: Joi.bool().allow(null),
+    sshKeepaliveEnabled: Joi.bool().required(),
+    sshKeepaliveInterval: Joi.number().required(),
+    sshKeepaliveCountMax: Joi.number().required(),
+    sshKeepaliveIntervalOverridden: Joi.bool().required(),
+    sshKeepaliveCountMaxOverridden: Joi.bool().required(),
     acceptTermsAndConditionsOverwritten: Joi.bool().required(),
     agreements: Joi.object()
       .keys({

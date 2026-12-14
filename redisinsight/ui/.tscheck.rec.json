@@ -171,9 +171,6 @@
   "src/components/side-panels/panels/ai-assistant/components/expert-chat/components/no-indexes-initial-message/NoIndexesInitialMessage.spec.tsx": {
     "TS2741": 3
   },
-  "src/components/side-panels/panels/enablement-area/EnablementArea/components/DeleteTutorialButton/DeleteTutorialButton.tsx": {
-    "TS2769": 1
-  },
   "src/components/side-panels/panels/enablement-area/EnablementArea/components/InternalLink/InternalLink.tsx": {
     "TS2322": 1
   },
@@ -912,9 +909,6 @@
     "TS2322": 7,
     "TS2345": 13,
     "TS2741": 1
-  },
-  "src/slices/workbench/wb-custom-tutorials.ts": {
-    "TS2339": 1
   },
   "src/slices/workbench/wb-results.ts": {
     "TS2322": 1

@@ -3,6 +3,7 @@ import * as redis from 'redis';
 import {
   mockClientMetadata,
   mockDatabase,
+  mockDatabaseWithSshBasic,
   mockDatabaseWithTlsAuth,
   mockSshTunnelProvider,
 } from 'src/__mocks__';
@@ -50,6 +51,22 @@ describe('NodeRedisConnectionStrategy', () => {
       };
       createClientSpy.mockReturnValue(mockClient);
     };
+
+    it('should pass the session metadata when creating an ssh tunnel', async () => {
+      mockCreateClient();
+
+      await service.createStandaloneClient(
+        mockClientMetadata,
+        mockDatabaseWithSshBasic,
+        {},
+      );
+
+      expect(service['sshTunnelProvider'].createTunnel).toHaveBeenCalledWith(
+        mockDatabaseWithSshBasic,
+        mockDatabaseWithSshBasic.sshOptions,
+        mockClientMetadata.sessionMetadata,
+      );
+    });
 
     it('should default to family: 0 (dual-stack IPv4/IPv6) when not set', async () => {
       mockCreateClient();
@@ -281,16 +298,30 @@ describe('NodeRedisConnectionStrategy', () => {
           ).toBeUndefined();
         });
 
-        it('should keep the default hostname check without a tunnel', async () => {
+        it('should fall back to the database host for IP-announced nodes without a tunnel', async () => {
           const config = await service['getRedisClusterOptions'](
             mockClientMetadata,
             { ...clusterDatabase, ssh: false },
             {},
           );
 
+          const check = (config.defaults?.socket as any).checkServerIdentity;
+
           expect(
-            (config.defaults?.socket as any).checkServerIdentity,
+            check?.('10.0.0.1', certFor('redis.example.com')),
           ).toBeUndefined();
+          expect(
+            check?.('10.0.0.1', certFor('other.example.com')),
+          ).toMatchObject({ code: 'ERR_TLS_CERT_ALTNAME_INVALID' });
+          expect(
+            check?.('10.0.0.1', {
+              subject: { CN: 'node' },
+              subjectaltname: 'IP Address:10.0.0.1',
+            } as any),
+          ).toBeUndefined();
+          expect(
+            check?.('node.example.com', certFor('redis.example.com')),
+          ).toMatchObject({ code: 'ERR_TLS_CERT_ALTNAME_INVALID' });
         });
 
         it('should check every node against the TLS server name when one is set', async () => {

@@ -475,47 +475,6 @@ const ONBOARDING_FEATURES = {
         onNext: () => {
           dispatch(resetExplorePanelSearch())
           dispatch(setExplorePanelIsPageOpen(false))
-          sendNextTelemetryEvent(...telemetryArgs)
-        },
-      }
-    },
-  },
-  EXPLORE_CUSTOM_TUTORIALS: {
-    step: OnboardingSteps.CustomTutorials,
-    title: 'Upload your tutorials',
-    Inner: () => {
-      const { id: connectedInstanceId = '' } = useAppSelector(
-        connectedInstanceSelector,
-      )
-      const history = useHistory()
-      const dispatch = useAppDispatch()
-      const telemetryArgs: TelemetryArgs = [
-        connectedInstanceId,
-        OnboardingStepName.ExploreCustomTutorials,
-      ]
-
-      return {
-        content: (
-          <>
-            Share your Redis expertise with your team and the wider community by
-            building custom Redis Insight tutorials.
-            <Spacer size="xs" />
-            Use our{' '}
-            <Link
-              href={EXTERNAL_LINKS.guidesRepo}
-              target="_blank"
-              rel="noreferrer"
-              variant="inline"
-            >
-              instructions
-            </Link>{' '}
-            to describe your implementations of Redis for other users to follow
-            and interact with in the context of a connected Redis database
-          </>
-        ),
-        onSkip: () => sendClosedTelemetryEvent(...telemetryArgs),
-        onBack: () => sendBackTelemetryEvent(...telemetryArgs),
-        onNext: () => {
           dispatch(changeSidePanel(null))
           history.push(Pages.clusterDetails(connectedInstanceId))
           sendNextTelemetryEvent(...telemetryArgs)

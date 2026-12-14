@@ -15,7 +15,11 @@ import {
   SentinelIoredisClient,
   ClusterIoredisClient,
 } from 'src/modules/redis/client';
-import { discoverClusterNodes, getIpFamily } from 'src/modules/redis/utils';
+import {
+  checkClusterNodeIdentity,
+  discoverClusterNodes,
+  getIpFamily,
+} from 'src/modules/redis/utils';
 import { SshTunnel } from 'src/modules/ssh/models/ssh-tunnel';
 import { getRedisConnectionException } from 'src/utils';
 import { ReplyError } from 'src/models';
@@ -108,6 +112,13 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
       );
     }
 
+    if (redisOptions.tls && !redisOptions.tls.checkServerIdentity) {
+      redisOptions.tls = this.withDatabaseHostForIpNodes(
+        database,
+        redisOptions.tls,
+      );
+    }
+
     return {
       clusterRetryStrategy: options.useRetry
         ? this.retryStrategy.bind(this)
@@ -177,6 +188,22 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
     }
 
     return { ...tls, checkServerIdentity: this.dummyFn };
+  }
+
+  /**
+   * Cluster nodes that announce only an IP are also checked against the
+   * database host.
+   * @private
+   */
+  private withDatabaseHostForIpNodes(
+    database: Database,
+    tls: ConnectionOptions,
+  ): ConnectionOptions {
+    return {
+      ...tls,
+      checkServerIdentity: (host, cert) =>
+        checkClusterNodeIdentity(database.host, host, cert),
+    };
   }
 
   /**
@@ -264,6 +291,7 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
         tnl = await this.sshTunnelProvider.createTunnel(
           database,
           database.sshOptions,
+          clientMetadata.sessionMetadata,
         );
         config.host = tnl.serverAddress.host;
         config.port = tnl.serverAddress.port;
@@ -371,7 +399,11 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
       if (database.ssh) {
         tnls = await Promise.all(
           rootNodes.map((node) =>
-            this.sshTunnelProvider.createTunnel(node, database.sshOptions),
+            this.sshTunnelProvider.createTunnel(
+              node,
+              database.sshOptions,
+              clientMetadata.sessionMetadata,
+            ),
           ),
         );
 
@@ -403,6 +435,15 @@ export class IoredisRedisConnectionStrategy extends RedisConnectionStrategy {
                 !isEmpty(e.lastNodeError) ? e.lastNodeError : (e as ReplyError),
                 database,
               ),
+            );
+          });
+          // ioredis reports the real cause of a failed node (e.g. a TLS error)
+          // only here, the cluster-level error is generic.
+          cluster.on('node error', (e: Error, address: string): void => {
+            this.logger.warn(
+              `Failed connection to the redis oss cluster node ${address}`,
+              e,
+              clientMetadata,
             );
           });
           cluster.on('end', (): void => {

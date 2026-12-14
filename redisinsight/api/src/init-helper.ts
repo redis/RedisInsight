@@ -29,7 +29,7 @@ export const migrateHomeFolder = async () => {
       await fs.ensureDir(PATH_CONFIG.homedir);
 
       await Promise.all(
-        ['redisinsight.db', 'plugins', 'custom-tutorials'].map((target) =>
+        ['redisinsight.db', 'plugins'].map((target) =>
           copySource(
             join(PATH_CONFIG.prevHomedir, target),
             join(PATH_CONFIG.homedir, target),

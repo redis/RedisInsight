@@ -193,6 +193,7 @@ export class KeyList {
   async switchToListView(): Promise<void> {
     await this.listViewButton.click();
     await this.waitForKeysLoaded();
+    await expect(this.keyListTable.getByTestId(/^key-/).or(this.emptyDatabasePanel).first()).toBeVisible();
   }
 
   /**
@@ -201,6 +202,13 @@ export class KeyList {
   async switchToTreeView(): Promise<void> {
     await this.treeViewButton.click();
     await this.waitForKeysLoaded();
+    // The results footer renders before the tree is built from the scanned keys
+    await expect(
+      this.page
+        .getByTestId(/^node-item_/)
+        .or(this.emptyDatabasePanel)
+        .first(),
+    ).toBeVisible();
   }
 
   /**

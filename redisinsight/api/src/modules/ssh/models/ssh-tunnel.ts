@@ -23,6 +23,12 @@ export class SshTunnel {
       host: '127.0.0.1',
       port: address?.port,
     };
+
+    // Stop accepting local connections once the SSH connection is gone (for
+    // example after a keepalive timeout), so clients get a connection refusal
+    // instead of a forward attempt over a closed SSH connection.
+    this.client?.on?.('close', () => this.close());
+    this.client?.on?.('error', () => this.close());
   }
 
   public close() {

@@ -10,6 +10,7 @@ import {
 } from 'uiSrc/slices/user/user-settings'
 import { Spacer } from 'uiSrc/components/base/layout/spacer'
 import { useTranslation } from 'uiSrc/i18n'
+import SshKeepaliveSettings from './SshKeepaliveSettings'
 
 const AdvancedSettings = () => {
   const { t } = useTranslation()
@@ -42,6 +43,7 @@ const AdvancedSettings = () => {
         label={t('settings.advanced.keysToScan.label')}
       />
       <Spacer size="m" />
+      <SshKeepaliveSettings />
     </>
   )
 }

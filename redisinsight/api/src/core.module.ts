@@ -8,7 +8,6 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { RedisModule } from 'src/modules/redis/redis.module';
 import { AnalyticsModule } from 'src/modules/analytics/analytics.module';
 import { SshModule } from 'src/modules/ssh/ssh.module';
-import { NestjsFormDataModule } from 'nestjs-form-data';
 import { FeatureModule } from 'src/modules/feature/feature.module';
 import { AuthModule } from 'src/modules/auth/auth.module';
 import { SessionModule } from 'src/modules/session/session.module';
@@ -32,7 +31,6 @@ import { TagModule } from 'src/modules/tag/tag.module';
     RedisModule.register(),
     DatabaseRecommendationModule.register(),
     SshModule,
-    NestjsFormDataModule,
     FeatureModule.register(),
     AuthModule.register(),
     SessionModule.register(),
@@ -49,7 +47,6 @@ import { TagModule } from 'src/modules/tag/tag.module';
     DatabaseRecommendationModule,
     RedisModule,
     SshModule,
-    NestjsFormDataModule,
     FeatureModule,
     SessionModule,
     ServerModule,

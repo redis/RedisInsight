@@ -25,6 +25,12 @@ const responseSchema = Joi.object()
     batchSize: Joi.number().required(),
     dateFormat: Joi.string().allow(null),
     timezone: Joi.string().allow(null),
+    sshKeepalive: Joi.bool().allow(null),
+    sshKeepaliveEnabled: Joi.bool().required(),
+    sshKeepaliveInterval: Joi.number().required(),
+    sshKeepaliveCountMax: Joi.number().required(),
+    sshKeepaliveIntervalOverridden: Joi.bool().required(),
+    sshKeepaliveCountMaxOverridden: Joi.bool().required(),
     acceptTermsAndConditionsOverwritten: Joi.bool().required(),
     agreements: Joi.object()
       .keys({
@@ -44,6 +50,19 @@ const dataSchema = Joi.object({
   scanThreshold: Joi.number().allow(null).min(500).optional(),
   dateFormat: Joi.string().allow(null),
   timezone: Joi.string().allow(null),
+  sshKeepalive: Joi.boolean().allow(null).optional(),
+  sshKeepaliveInterval: Joi.number()
+    .integer()
+    .allow(null)
+    .min(1)
+    .max(3600)
+    .optional(),
+  sshKeepaliveCountMax: Joi.number()
+    .integer()
+    .allow(null)
+    .min(1)
+    .max(20)
+    .optional(),
   agreements: Joi.object()
     .keys({
       eula: Joi.boolean().label('.eula').optional(),
@@ -128,6 +147,23 @@ describe('PATCH /settings', () => {
             constants.APP_DEFAULT_SETTINGS;
 
           expect(body).to.include(defaultSettings);
+        },
+      },
+      {
+        name: 'Should update the ssh keepalive settings',
+        statusCode: 200,
+        data: {
+          sshKeepalive: true,
+          sshKeepaliveInterval: 45,
+          sshKeepaliveCountMax: 5,
+        },
+        responseSchema,
+        checkFn: ({ body }: { body: Record<string, unknown> }) => {
+          expect(body).to.include({
+            sshKeepalive: true,
+            sshKeepaliveInterval: 45,
+            sshKeepaliveCountMax: 5,
+          });
         },
       },
     ].map(mainCheckFn);

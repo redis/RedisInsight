@@ -58,14 +58,6 @@ export const knownFeatures: Record<KnownFeatures, IFeatureFlag> = {
       flag: SERVER_CONFIG.databaseManagement,
     }),
   },
-  [KnownFeatures.CustomTutorials]: {
-    name: KnownFeatures.CustomTutorials,
-    storage: FeatureStorage.Custom,
-    factory: () => ({
-      name: KnownFeatures.CustomTutorials,
-      flag: SERVER_CONFIG.customTutorials,
-    }),
-  },
   [KnownFeatures.AzureEntraId]: {
     name: KnownFeatures.AzureEntraId,
     storage: FeatureStorage.Database,
@@ -84,10 +76,6 @@ export const knownFeatures: Record<KnownFeatures, IFeatureFlag> = {
   },
   [KnownFeatures.DevLanguage]: {
     name: KnownFeatures.DevLanguage,
-    storage: FeatureStorage.Database,
-  },
-  [KnownFeatures.DevRdiUi]: {
-    name: KnownFeatures.DevRdiUi,
     storage: FeatureStorage.Database,
   },
   [KnownFeatures.VectorSearchEnhancements]: {

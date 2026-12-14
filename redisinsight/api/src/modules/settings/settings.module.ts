@@ -28,7 +28,7 @@ export class SettingsModule {
           useClass: agreementsRepository,
         },
       ],
-      exports: [SettingsService],
+      exports: [SettingsService, SettingsRepository],
     };
   }
 }

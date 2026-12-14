@@ -2,7 +2,6 @@ import React, { useEffect } from 'react'
 import { useAppDispatch, useAppSelector } from 'uiSrc/slices/hooks'
 import { useParams } from 'react-router-dom'
 
-import { EXTERNAL_LINKS } from 'uiSrc/constants/links'
 import {
   clearSearchingCommand,
   cliSettingsSelector,
@@ -22,14 +21,11 @@ import { FeatureFlags } from 'uiSrc/constants'
 
 import { Text } from 'uiSrc/components/base/text'
 import { FlexItem, Row } from 'uiSrc/components/base/layout/flex'
-import { HideFor, ShowFor } from 'uiSrc/components/base/utils/ShowHide'
 import {
   CliIcon,
   DocumentationIcon,
   ProfilerIcon,
 } from 'uiSrc/components/base/icons'
-import { RiIcon } from 'uiSrc/components/base/icons/RiIcon'
-import styles from '../../styles.module.scss'
 import {
   ComponentBadge,
   ContainerMinimized,
@@ -86,12 +82,6 @@ const BottomGroupMinimized = () => {
     dispatch(toggleMonitor())
   }
 
-  const onClickSurvey = () => {
-    sendEventTelemetry({
-      event: TelemetryEvent.USER_SURVEY_LINK_CLICKED,
-    })
-  }
-
   return (
     <ContainerMinimized>
       <Row align="center" responsive={false} style={{ height: '100%' }} gap="s">
@@ -138,24 +128,6 @@ const BottomGroupMinimized = () => {
           </FlexItem>
         </FeatureFlagComponent>
       </Row>
-      <FeatureFlagComponent name={FeatureFlags.envDependent}>
-        <a
-          className={styles.surveyLink}
-          target="_blank"
-          rel="noreferrer"
-          href={EXTERNAL_LINKS.userSurvey}
-          onClick={onClickSurvey}
-          data-testid="user-survey-link"
-        >
-          <RiIcon type="SurveyIcon" className={styles.surveyIcon} />
-          <HideFor sizes={['xs', 's']}>
-            <span>Let us know what you think</span>
-          </HideFor>
-          <ShowFor sizes={['xs', 's']}>
-            <span>Survey</span>
-          </ShowFor>
-        </a>
-      </FeatureFlagComponent>
     </ContainerMinimized>
   )
 }

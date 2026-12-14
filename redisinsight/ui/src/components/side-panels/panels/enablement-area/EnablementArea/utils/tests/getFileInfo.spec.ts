@@ -179,8 +179,6 @@ describe('getPagesInsideGroup', () => {
 })
 
 const getTutorialSectionTests = [
-  { input: 'custom-tutorials/0/1', expected: 'Custom Tutorials' },
-  { input: '/custom-tutorials/0/1', expected: 'Custom Tutorials' },
   { input: 'quick-guides/0/1', expected: 'Guides' },
   { input: 'tutorials/0/1', expected: 'Tutorials' },
   { input: 'my-tutorials/0/1', expected: undefined },
@@ -199,10 +197,6 @@ const getWBSourcePathTests = [
     expected: ApiEndpoints.TUTORIALS_PATH,
   },
   { input: '/static/guides/folder/md.md', expected: ApiEndpoints.GUIDES_PATH },
-  {
-    input: '/static/custom-tutorials/folder/md.md',
-    expected: ApiEndpoints.CUSTOM_TUTORIALS_PATH,
-  },
   { input: '/static/my-tutorials/folder/md.md', expected: '' },
 ]
 
@@ -247,7 +241,6 @@ describe('getMarkdownPathByManifest', () => {
 const removeManifestPrefixTests = [
   { input: '/quick-guides/0/0/1', expected: '0/0/1' },
   { input: '/tutorials/0/0/1', expected: '0/0/1' },
-  { input: '/custom-tutorials/0/0/1', expected: '0/0/1' },
   { input: '/my-tutorials/0/0/1', expected: 'my-tutorials/0/0/1' },
 ]
 
