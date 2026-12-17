@@ -286,6 +286,7 @@ const StringDetailsValue = (props: Props) => {
       <NonUnicodeEditConfirmation
         isOpen={editGuard.isOpen}
         format={editGuard.format}
+        anchorClassName={styles.popoverAnchor}
         onCancel={editGuard.cancel}
         onChangeToUnicode={editGuard.changeToUnicode}
         onEditAnyway={editGuard.editAnyway}
