@@ -2,7 +2,7 @@ import React from 'react'
 import { render, screen } from 'uiSrc/utils/test-utils'
 
 import Footer from './Footer'
-import { createMockKeysBrowserContext } from '../__stories__/contextMock'
+import { createMockKeysBrowserContext } from '../KeysBrowser.mocks'
 
 let mockContextValue = createMockKeysBrowserContext({
   keysState: {
