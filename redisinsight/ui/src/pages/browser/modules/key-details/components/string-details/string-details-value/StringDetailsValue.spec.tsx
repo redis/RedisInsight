@@ -89,6 +89,15 @@ describe('StringDetailsValue', () => {
     ).toBeTruthy()
   })
 
+  it('should size the edit confirmation anchor to the container so long values can scroll', () => {
+    render(<StringDetailsValue {...instance(mockedProps)} />)
+
+    const anchor = screen.getByTestId('string-details').firstElementChild
+
+    expect(anchor).toHaveClass('popoverAnchor')
+    expect(anchor).toContainElement(screen.getByTestId(STRING_VALUE))
+  })
+
   it('should render textarea if edit mode', () => {
     render(
       <StringDetailsValue

@@ -34,6 +34,11 @@ $outer-height-mobile: 340px;
   }
 }
 
+.popoverAnchor {
+  display: block;
+  height: 100%;
+}
+
 .tooltipAnchor {
   display: inline-flex !important;
   height: auto;
