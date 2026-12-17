@@ -1,0 +1,8 @@
+/* Hides values that change between runs so they never show up as diffs.
+   Passed to toHaveScreenshot via `stylePath`; extend as flaky regions appear. */
+[data-testid='command-execution-date-time'],
+[data-testid='command-execution-time'],
+[data-testid='profiler-running-time'],
+[data-testid='cluster-details-uptime'] {
+  visibility: hidden !important;
+}

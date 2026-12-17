@@ -1,0 +1,124 @@
+import { Page } from '@playwright/test';
+import { BrowserPage, DatabasesPage, SettingsPage, WorkbenchPage, PubSubPage } from 'e2eSrc/pages';
+
+export interface ScreenContext {
+  page: Page;
+  databaseId: string;
+  databasesPage: DatabasesPage;
+  browserPage: BrowserPage;
+  workbenchPage: WorkbenchPage;
+  pubSubPage: PubSubPage;
+  settingsPage: SettingsPage;
+}
+
+export interface Screen {
+  /** Snapshot file name, without theme suffix or extension. */
+  name: string;
+  /** Keys of `Pages` (ui constants/pages.ts) this screen shows, checked by the route-coverage spec. */
+  routes?: string[];
+  /** Drives the app to the state to capture. */
+  open: (ctx: ScreenContext) => Promise<void>;
+}
+
+// This is a local dev tool that only runs in Chromium, so deep links are opened by URL.
+const openPath =
+  (getPath: (databaseId: string) => string) =>
+  async ({ page, databaseId }: ScreenContext): Promise<void> => {
+    await page.goto(getPath(databaseId));
+  };
+
+// Add screens here; the screenshot and CSS-coverage specs both walk this list.
+export const SCREENS: Screen[] = [
+  // Pages reached through the UI
+  { name: 'databases-list', routes: ['home'], open: ({ databasesPage }) => databasesPage.goto() },
+  {
+    name: 'browser-key-list',
+    routes: ['browser'],
+    open: ({ browserPage, databaseId }) => browserPage.goto(databaseId),
+  },
+  { name: 'workbench', routes: ['workbench'], open: ({ workbenchPage, databaseId }) => workbenchPage.goto(databaseId) },
+  { name: 'pubsub', routes: ['pubSub'], open: ({ pubSubPage, databaseId }) => pubSubPage.goto(databaseId) },
+  { name: 'settings', routes: ['settings'], open: ({ settingsPage }) => settingsPage.goto() },
+
+  // States and dialogs
+  {
+    name: 'browser-add-key-dialog',
+    open: async ({ browserPage, databaseId }) => {
+      await browserPage.goto(databaseId);
+      await browserPage.openAddKeyDialog();
+    },
+  },
+
+  // Pages reached by URL
+  { name: 'analytics', routes: ['analytics'], open: openPath((id) => `/${id}/analytics`) },
+  { name: 'slow-log', routes: ['slowLog'], open: openPath((id) => `/${id}/analytics/slowlog`) },
+  {
+    name: 'database-analysis',
+    routes: ['databaseAnalysis'],
+    open: openPath((id) => `/${id}/analytics/database-analysis`),
+  },
+  { name: 'cluster-details', routes: ['clusterDetails'], open: openPath((id) => `/${id}/analytics/cluster-details`) },
+  { name: 'vector-search', routes: ['vectorSearch'], open: openPath((id) => `/${id}/vector-search`) },
+  {
+    name: 'vector-search-create-index',
+    routes: ['vectorSearchCreateIndex'],
+    open: openPath((id) => `/${id}/vector-search/create-index`),
+  },
+  { name: 'rdi-instances', routes: ['rdi'], open: openPath(() => '/integrate') },
+  { name: 'not-found', routes: ['notFound'], open: openPath(() => '/not-found') },
+  {
+    name: 'autodiscovery-enterprise',
+    routes: ['redisEnterpriseAutodiscovery'],
+    open: openPath(() => '/redis-enterprise-autodiscovery'),
+  },
+  { name: 'autodiscovery-cloud', routes: ['redisCloud'], open: openPath(() => '/redis-cloud') },
+  {
+    name: 'autodiscovery-cloud-subscriptions',
+    routes: ['redisCloudSubscriptions'],
+    open: openPath(() => '/redis-cloud/subscriptions'),
+  },
+  {
+    name: 'autodiscovery-cloud-databases',
+    routes: ['redisCloudDatabases'],
+    open: openPath(() => '/redis-cloud/databases'),
+  },
+  {
+    name: 'autodiscovery-cloud-result',
+    routes: ['redisCloudDatabasesResult'],
+    open: openPath(() => '/redis-cloud/databases-result'),
+  },
+  { name: 'autodiscovery-sentinel', routes: ['sentinel'], open: openPath(() => '/sentinel') },
+  {
+    name: 'autodiscovery-sentinel-databases',
+    routes: ['sentinelDatabases'],
+    open: openPath(() => '/sentinel/databases'),
+  },
+  {
+    name: 'autodiscovery-sentinel-result',
+    routes: ['sentinelDatabasesResult'],
+    open: openPath(() => '/sentinel/databases-result'),
+  },
+  { name: 'autodiscovery-azure', routes: ['azure'], open: openPath(() => '/azure') },
+  {
+    name: 'autodiscovery-azure-subscriptions',
+    routes: ['azureSubscriptions'],
+    open: openPath(() => '/azure/subscriptions'),
+  },
+  { name: 'autodiscovery-azure-databases', routes: ['azureDatabases'], open: openPath(() => '/azure/databases') },
+  {
+    name: 'autodiscovery-azure-manual',
+    routes: ['azureManualConnection'],
+    open: openPath(() => '/azure/manual-connection'),
+  },
+];
+
+/** Routes with no screen yet, and why. The route-coverage spec fails for any route in neither list. */
+export const SKIPPED_ROUTES: Record<string, string> = {
+  vectorSearchQuery: 'needs a search index, which needs the search module',
+  rdiPipeline: 'needs an RDI instance (rdiMock)',
+  rdiPipelineManagement: 'needs an RDI instance (rdiMock)',
+  rdiPipelineManagementV2: 'needs an RDI instance (rdiMock)',
+  rdiPipelineConfig: 'needs an RDI instance (rdiMock)',
+  rdiPipelineJobs: 'needs an RDI instance (rdiMock)',
+  rdiStatistics: 'needs an RDI instance (rdiMock)',
+};
