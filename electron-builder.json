@@ -136,7 +136,12 @@
     "afterRemove": "scripts/deb-before-remove.sh"
   },
   "rpm": {
-    "fpm": ["--rpm-digest", "sha256"]
+    "fpm": [
+      "--rpm-digest",
+      "sha256",
+      "--rpm-rpmbuild-define",
+      "_build_id_links none"
+    ]
   },
   "snapcraft": {
     "base": "core24",
