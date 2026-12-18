@@ -37,6 +37,9 @@ test.describe('Visual > Screens', () => {
               page.getByText(/\bago\b/),
               page.getByText('Calculating...'),
               page.getByTestId(/^overview-/),
+              // Settings: the live clock preview and the build version in the footer.
+              page.getByTestId('data-preview'),
+              page.getByText(/Redis Insight v\d/),
             ],
           });
         });

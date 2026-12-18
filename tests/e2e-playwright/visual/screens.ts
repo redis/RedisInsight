@@ -1,4 +1,12 @@
 import { Page } from '@playwright/test';
+import {
+  BROWSER_OVERLAYS,
+  DATABASES_LIST_OVERLAYS,
+  GLOBAL_OVERLAYS,
+  PUBSUB_OVERLAYS,
+  SETTINGS_OVERLAYS,
+  SLOW_LOG_OVERLAYS,
+} from './overlays';
 import { BrowserPage, DatabasesPage, SettingsPage, WorkbenchPage, PubSubPage } from 'e2eSrc/pages';
 
 export interface ScreenContext {
@@ -27,20 +35,21 @@ const openPath =
     await page.goto(getPath(databaseId));
   };
 
-// Add screens here; the screenshot and CSS-coverage specs both walk this list.
+// Screens grouped by page; the screenshot and CSS-coverage specs both walk this list.
 export const SCREENS: Screen[] = [
-  // Pages reached through the UI
+  // Global header
+  ...GLOBAL_OVERLAYS,
+
+  // Databases list
   { name: 'databases-list', routes: ['home'], open: ({ databasesPage }) => databasesPage.goto() },
+  ...DATABASES_LIST_OVERLAYS,
+
+  // Browser
   {
     name: 'browser-key-list',
     routes: ['browser'],
     open: ({ browserPage, databaseId }) => browserPage.goto(databaseId),
   },
-  { name: 'workbench', routes: ['workbench'], open: ({ workbenchPage, databaseId }) => workbenchPage.goto(databaseId) },
-  { name: 'pubsub', routes: ['pubSub'], open: ({ pubSubPage, databaseId }) => pubSubPage.goto(databaseId) },
-  { name: 'settings', routes: ['settings'], open: ({ settingsPage }) => settingsPage.goto() },
-
-  // States and dialogs
   {
     name: 'browser-add-key-dialog',
     open: async ({ browserPage, databaseId }) => {
@@ -48,24 +57,42 @@ export const SCREENS: Screen[] = [
       await browserPage.openAddKeyDialog();
     },
   },
+  ...BROWSER_OVERLAYS,
 
-  // Pages reached by URL
+  // Workbench
+  { name: 'workbench', routes: ['workbench'], open: ({ workbenchPage, databaseId }) => workbenchPage.goto(databaseId) },
+
+  // Pub/Sub
+  { name: 'pubsub', routes: ['pubSub'], open: ({ pubSubPage, databaseId }) => pubSubPage.goto(databaseId) },
+  ...PUBSUB_OVERLAYS,
+
+  // Analytics
   { name: 'analytics', routes: ['analytics'], open: openPath((id) => `/${id}/analytics`) },
   { name: 'slow-log', routes: ['slowLog'], open: openPath((id) => `/${id}/analytics/slowlog`) },
+  ...SLOW_LOG_OVERLAYS,
   {
     name: 'database-analysis',
     routes: ['databaseAnalysis'],
     open: openPath((id) => `/${id}/analytics/database-analysis`),
   },
   { name: 'cluster-details', routes: ['clusterDetails'], open: openPath((id) => `/${id}/analytics/cluster-details`) },
+
+  // Vector search
   { name: 'vector-search', routes: ['vectorSearch'], open: openPath((id) => `/${id}/vector-search`) },
   {
     name: 'vector-search-create-index',
     routes: ['vectorSearchCreateIndex'],
     open: openPath((id) => `/${id}/vector-search/create-index`),
   },
+
+  // Redis Data Integration instances
   { name: 'rdi-instances', routes: ['rdi'], open: openPath(() => '/integrate') },
-  { name: 'not-found', routes: ['notFound'], open: openPath(() => '/not-found') },
+
+  // Settings
+  { name: 'settings', routes: ['settings'], open: ({ settingsPage }) => settingsPage.goto() },
+  ...SETTINGS_OVERLAYS,
+
+  // Autodiscovery: Redis Enterprise, Redis Cloud, Sentinel and Azure
   {
     name: 'autodiscovery-enterprise',
     routes: ['redisEnterpriseAutodiscovery'],
@@ -110,6 +137,9 @@ export const SCREENS: Screen[] = [
     routes: ['azureManualConnection'],
     open: openPath(() => '/azure/manual-connection'),
   },
+
+  // Not found
+  { name: 'not-found', routes: ['notFound'], open: openPath(() => '/not-found') },
 ];
 
 /** Routes with no screen yet, and why. The route-coverage spec fails for any route in neither list. */
