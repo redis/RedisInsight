@@ -198,6 +198,21 @@ jobs:
           done
           exit $failed
 
+      - name: Verify RPM has no .build-id links
+        if: steps.resolve-targets.outputs.should_build == 'true'
+        run: |
+          shopt -s nullglob
+          rpms=( ./release/Redis-Insight*.rpm )
+          if [ ${#rpms[@]} -eq 0 ]; then
+            echo "No RPMs built for arch ${{ matrix.arch }} — skipping build-id check."
+            exit 0
+          fi
+          if ! command -v rpm >/dev/null 2>&1; then
+            sudo apt-get update -qy
+            sudo apt-get install -qy rpm
+          fi
+          bash ./scripts/verify-rpm-no-build-id.sh "${rpms[@]}"
+
       - uses: actions/upload-artifact@v7
         name: Upload vendor for plugins
         if: steps.resolve-targets.outputs.should_build == 'true'
