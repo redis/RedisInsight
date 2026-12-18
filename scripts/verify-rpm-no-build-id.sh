@@ -20,7 +20,12 @@ list_files() {
 
 failed=0
 for rpm_file in "$@"; do
-  links=$(list_files "$rpm_file" | grep '^l.*/usr/lib/\.build-id/' || true)
+  if ! listing=$(list_files "$rpm_file"); then
+    echo "FAIL: could not list the contents of $rpm_file" >&2
+    failed=1
+    continue
+  fi
+  links=$(echo "$listing" | grep '^l.*/usr/lib/\.build-id/' || true)
   if [ -n "$links" ]; then
     echo "FAIL: $rpm_file ships $(echo "$links" | wc -l | tr -d ' ') /usr/lib/.build-id links:"
     echo "$links" | head -20
