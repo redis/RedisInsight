@@ -536,11 +536,12 @@ export class ApiHelper {
   // ---------------------------------------------------------------------------
 
   /**
-   * Delete all search-type command execution history entries for a database.
+   * Delete all command execution history entries of one type for a database.
+   * `SEARCH` is the vector-search history, `WORKBENCH` the workbench history.
    */
-  async deleteCommandExecutions(databaseId: string): Promise<void> {
+  async deleteCommandExecutions(databaseId: string, type: 'SEARCH' | 'WORKBENCH' = 'SEARCH'): Promise<void> {
     const ctx = await this.getContext();
-    const listResponse = await ctx.get(`/api/databases/${databaseId}/workbench/command-executions?type=SEARCH`);
+    const listResponse = await ctx.get(`/api/databases/${databaseId}/workbench/command-executions?type=${type}`);
 
     if (!listResponse.ok()) return;
 

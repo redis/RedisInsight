@@ -1,9 +1,20 @@
 import path from 'path';
+import type { Locator, Page } from '@playwright/test';
 import { test, expect, THEMES, seedDatabase, cleanupDatabase } from './fixture';
 import { SCREENS } from './screens';
 import { DatabaseInstance } from 'e2eSrc/types';
 
 const MASK_CSS = path.join(__dirname, 'mask.css');
+
+// Values that change per run: relative times, the CPU metric that loads after first paint,
+// the settings clock preview and the build version in the footer.
+const MASKED_TEXT = (page: Page): Locator[] => [
+  page.getByText(/\bago\b/),
+  page.getByText('Calculating...'),
+  page.getByTestId(/^overview-/),
+  page.getByTestId('data-preview'),
+  page.getByText(/Redis Insight v\d/),
+];
 
 test.describe('Visual > Screens', () => {
   let database: DatabaseInstance;
@@ -25,23 +36,20 @@ test.describe('Visual > Screens', () => {
 
       for (const screen of SCREENS) {
         test(screen.name, async ({ page, screenContext }) => {
-          await screen.open(screenContext(database.id));
-          await page.waitForLoadState('networkidle');
+          const ctx = screenContext(database.id);
+          try {
+            await screen.open(ctx);
+            await page.waitForLoadState('networkidle');
 
-          await expect(page).toHaveScreenshot(`${screen.name}-${theme.toLowerCase()}.png`, {
-            animations: 'disabled',
-            caret: 'hide',
-            stylePath: MASK_CSS,
-            mask: [
-              // Relative times ("9 days ago") and the CPU metric, which loads after the first paint.
-              page.getByText(/\bago\b/),
-              page.getByText('Calculating...'),
-              page.getByTestId(/^overview-/),
-              // Settings: the live clock preview and the build version in the footer.
-              page.getByTestId('data-preview'),
-              page.getByText(/Redis Insight v\d/),
-            ],
-          });
+            await expect(page).toHaveScreenshot(`${screen.name}-${theme.toLowerCase()}.png`, {
+              animations: screen.animations ?? 'disabled',
+              caret: 'hide',
+              stylePath: MASK_CSS,
+              mask: [...MASKED_TEXT(page), ...(screen.mask?.(page) ?? [])],
+            });
+          } finally {
+            await screen.cleanup?.(ctx);
+          }
         });
       }
     });

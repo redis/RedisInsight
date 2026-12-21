@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 import {
   BROWSER_OVERLAYS,
   DATABASES_LIST_OVERLAYS,
@@ -7,10 +7,20 @@ import {
   SETTINGS_OVERLAYS,
   SLOW_LOG_OVERLAYS,
 } from './overlays';
+import {
+  ANALYTICS_STATES,
+  BROWSER_STATES,
+  DATABASES_LIST_STATES,
+  GLOBAL_STATES,
+  VECTOR_SEARCH_STATES,
+  WORKBENCH_STATES,
+} from './states';
+import type { ApiHelper } from 'e2eSrc/helpers';
 import { BrowserPage, DatabasesPage, SettingsPage, WorkbenchPage, PubSubPage } from 'e2eSrc/pages';
 
 export interface ScreenContext {
   page: Page;
+  apiHelper: ApiHelper;
   databaseId: string;
   databasesPage: DatabasesPage;
   browserPage: BrowserPage;
@@ -26,6 +36,12 @@ export interface Screen {
   routes?: string[];
   /** Drives the app to the state to capture. */
   open: (ctx: ScreenContext) => Promise<void>;
+  /** Undoes state that `open` changed outside the page (settings, seeded data), so later screens are unaffected. */
+  cleanup?: (ctx: ScreenContext) => Promise<void>;
+  /** Extra elements to hide on this screen, on top of the values every screen masks. */
+  mask?: (page: Page) => Locator[];
+  /** `allow` keeps CSS animations running. Toasts close from an animation, so they need it. */
+  animations?: 'allow' | 'disabled';
 }
 
 // This is a local dev tool that only runs in Chromium, so deep links are opened by URL.
@@ -39,10 +55,12 @@ const openPath =
 export const SCREENS: Screen[] = [
   // Global header
   ...GLOBAL_OVERLAYS,
+  ...GLOBAL_STATES,
 
   // Databases list
   { name: 'databases-list', routes: ['home'], open: ({ databasesPage }) => databasesPage.goto() },
   ...DATABASES_LIST_OVERLAYS,
+  ...DATABASES_LIST_STATES,
 
   // Browser
   {
@@ -58,9 +76,11 @@ export const SCREENS: Screen[] = [
     },
   },
   ...BROWSER_OVERLAYS,
+  ...BROWSER_STATES,
 
   // Workbench
   { name: 'workbench', routes: ['workbench'], open: ({ workbenchPage, databaseId }) => workbenchPage.goto(databaseId) },
+  ...WORKBENCH_STATES,
 
   // Pub/Sub
   { name: 'pubsub', routes: ['pubSub'], open: ({ pubSubPage, databaseId }) => pubSubPage.goto(databaseId) },
@@ -70,6 +90,7 @@ export const SCREENS: Screen[] = [
   { name: 'analytics', routes: ['analytics'], open: openPath((id) => `/${id}/analytics`) },
   { name: 'slow-log', routes: ['slowLog'], open: openPath((id) => `/${id}/analytics/slowlog`) },
   ...SLOW_LOG_OVERLAYS,
+  ...ANALYTICS_STATES,
   {
     name: 'database-analysis',
     routes: ['databaseAnalysis'],
@@ -84,6 +105,8 @@ export const SCREENS: Screen[] = [
     routes: ['vectorSearchCreateIndex'],
     open: openPath((id) => `/${id}/vector-search/create-index`),
   },
+
+  ...VECTOR_SEARCH_STATES,
 
   // Redis Data Integration instances
   { name: 'rdi-instances', routes: ['rdi'], open: openPath(() => '/integrate') },
