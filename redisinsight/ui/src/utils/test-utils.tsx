@@ -15,7 +15,7 @@ import {
 } from '@testing-library/react'
 
 import { ThemeProvider } from 'styled-components'
-import { theme } from '@redis-ui/styles'
+import { appThemes } from 'uiSrc/theme'
 import { I18nextProvider } from 'react-i18next'
 import userEvent from '@testing-library/user-event'
 import i18n from 'uiSrc/i18n'
@@ -213,7 +213,7 @@ const render = (
 
   const Wrapper = ({ children }: { children: JSX.Element }) => (
     <I18nextProvider i18n={i18n}>
-      <ThemeProvider theme={theme}>
+      <ThemeProvider theme={appThemes.light}>
         <Provider store={store}>{children}</Provider>
       </ThemeProvider>
     </I18nextProvider>

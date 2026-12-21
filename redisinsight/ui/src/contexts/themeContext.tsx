@@ -1,12 +1,9 @@
 import React, { useContext } from 'react'
 import { ThemeProvider as StyledThemeProvider } from 'styled-components'
-import { CommonStyles, themesDefault } from '@redis-ui/styles'
-import 'modern-normalize/modern-normalize.css'
-import '@redis-ui/styles/normalized-styles.css'
-import '@redis-ui/styles/fonts.css'
 
 import { ipcThemeChange } from 'uiSrc/electron/utils/ipcThemeChange'
 import { GlobalStyles } from 'uiSrc/styles/globalStyles'
+import { appThemes, CommonStyles } from 'uiSrc/theme'
 import {
   BrowserStorageItem,
   Theme,
@@ -20,7 +17,7 @@ interface Props {
   children: React.ReactNode
 }
 
-const { light: themeLight, dark: themeDark } = themesDefault
+const { light: themeLight, dark: themeDark } = appThemes
 const THEME_NAMES = THEMES.map(({ value }) => value)
 
 const getQueryTheme = () => {
