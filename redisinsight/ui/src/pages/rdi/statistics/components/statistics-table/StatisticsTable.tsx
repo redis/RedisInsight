@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 
 import { Table } from 'uiSrc/components/base/layout/table'
-import { Section } from '@redis-ui/components'
+import { Section } from 'uiSrc/components/base/display/section'
 import { IStatisticsTableSection } from 'uiSrc/slices/interfaces'
 import useStatisticsTableColumns from './hooks/useStatisticsTableColumns'
 

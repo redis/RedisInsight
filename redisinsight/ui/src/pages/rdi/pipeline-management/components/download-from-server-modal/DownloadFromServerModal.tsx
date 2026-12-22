@@ -1,11 +1,13 @@
 import React, { useState } from 'react'
-import { Button, Modal, TextButton } from '@redis-ui/components'
-import { SaveIcon } from '@redis-ui/icons'
-import { Download } from 'uiSrc/pages/rdi/instance/components'
 import {
+  RedisUIButton as Button,
+  TextButton,
   PrimaryButton,
   SecondaryButton,
 } from 'uiSrc/components/base/forms/buttons'
+import { Modal } from 'uiSrc/components/base/display/modal'
+import { SaveIcon } from 'uiSrc/components/base/icons'
+import { Download } from 'uiSrc/pages/rdi/instance/components'
 import { useAppDispatch, useAppSelector } from 'uiSrc/slices/hooks'
 import {
   fetchRdiPipeline,

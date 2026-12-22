@@ -9,7 +9,7 @@ import {
   SaveIcon,
 } from 'uiSrc/components/base/icons'
 
-import { Menu } from '@redis-ui/components'
+import { Menu } from 'uiSrc/components/base/layout/menu'
 import DownloadFromServerModal from 'uiSrc/pages/rdi/pipeline-management/components/download-from-server-modal/DownloadFromServerModal'
 import { useTranslation } from 'uiSrc/i18n'
 

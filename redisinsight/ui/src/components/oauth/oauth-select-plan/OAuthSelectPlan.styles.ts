@@ -1,5 +1,5 @@
 import styled from 'styled-components'
-import { BoxSelectionGroup } from '@redis-ui/components'
+import { BoxSelectionGroup } from 'uiSrc/components/base/forms/box-selection-group'
 
 import { FlexGroup } from 'uiSrc/components/base/layout/flex'
 import { ColorText, Text } from 'uiSrc/components/base/text'

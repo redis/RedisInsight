@@ -1,5 +1,5 @@
 import styled from 'styled-components'
-import { Section } from '@redis-ui/components'
+import { Section } from 'uiSrc/components/base/display/section'
 import { Table } from 'uiSrc/components/base/layout/table'
 
 export const SectionBody = styled(Section.Body)`
