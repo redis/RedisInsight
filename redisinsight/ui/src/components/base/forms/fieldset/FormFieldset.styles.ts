@@ -1,7 +1,7 @@
 /* eslint-disable sonarjs/no-nested-template-literals */
 import { HTMLAttributes } from 'react'
 import styled, { css } from 'styled-components'
-import { Theme } from '@redis-ui/styles'
+import type { AppTheme } from 'uiSrc/theme'
 
 export type StyledFieldsetProps = HTMLAttributes<HTMLFieldSetElement>
 
@@ -17,7 +17,7 @@ export interface StyledLegendProps extends HTMLAttributes<HTMLLegendElement> {
 }
 
 export const StyledLegend = styled.legend<StyledLegendProps>`
-  ${({ theme }: { theme: Theme } & StyledLegendProps) => css`
+  ${({ theme }: { theme: AppTheme } & StyledLegendProps) => css`
     margin-bottom: ${theme.core.space.space100};
   `}
   padding: 0;

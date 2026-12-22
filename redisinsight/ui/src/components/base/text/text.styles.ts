@@ -1,5 +1,5 @@
 import React, { HTMLAttributes } from 'react'
-import { useTheme } from '@redis-ui/styles'
+import { useAppTheme } from 'uiSrc/theme'
 import { Typography } from '@redis-ui/components'
 import styled, { css } from 'styled-components'
 import { CommonProps } from 'uiSrc/components/base/theme/types'
@@ -31,7 +31,7 @@ export type TextProps = Omit<BodyProps, 'color' | 'size'> &
   }
 
 export const useColorTextStyles = ({ $color }: MapProps = {}) => {
-  const theme = useTheme()
+  const theme = useAppTheme()
   const colors = theme.semantic.color
   // @ts-ignore
   const typographyColors = theme.components.typography.colors as Record<
@@ -93,7 +93,7 @@ export const StyledText = styled(Typography.Body)<MapProps>`
 `
 
 const useStatusColorStyles = ({ $color }: MapProps = {}) => {
-  const theme = useTheme()
+  const theme = useAppTheme()
   const colors = theme.semantic.color
 
   const getColorValue = (color?: ColorType) => {

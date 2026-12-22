@@ -1,5 +1,5 @@
 import React from 'react'
-import { useTheme } from '@redis-ui/styles'
+import { useAppTheme } from 'uiSrc/theme'
 import cx from 'classnames'
 import { IconSizeType } from '@redis-ui/icons'
 import { MonochromeIconProps } from 'uiSrc/components/base/icons'
@@ -55,7 +55,7 @@ export const Icon = ({
   if (customSize) {
     sizeValue = customSize
   }
-  const theme = useTheme()
+  const theme = useAppTheme()
   let colorValue = customColor
   if (!colorValue && isValidIconColor(theme, color)) {
     colorValue = theme.semantic.color.icon[color]

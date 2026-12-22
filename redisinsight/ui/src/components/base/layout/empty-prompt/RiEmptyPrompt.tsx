@@ -1,6 +1,6 @@
 import React, { HTMLAttributes } from 'react'
 import styled from 'styled-components'
-import { useTheme } from '@redis-ui/styles'
+import { useAppTheme } from 'uiSrc/theme'
 import { Spacer } from '../spacer'
 
 interface RiEmptyPromptProps extends Omit<
@@ -20,7 +20,7 @@ const StyledEmptyPrompt = styled.div`
 `
 
 const RiEmptyPrompt = ({ body, title, icon, ...rest }: RiEmptyPromptProps) => {
-  const theme = useTheme()
+  const theme = useAppTheme()
 
   return (
     <StyledEmptyPrompt {...rest}>

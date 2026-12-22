@@ -1,6 +1,6 @@
 import React, { ComponentProps } from 'react'
 import { Loader as RedisLoader } from '@redis-ui/components'
-import { useTheme } from '@redis-ui/styles'
+import { useAppTheme } from 'uiSrc/theme'
 import { Theme } from 'uiSrc/components/base/theme/types'
 
 export type RedisLoaderProps = ComponentProps<typeof RedisLoader>
@@ -21,7 +21,7 @@ const convertSizeToPx = (tShirtSize: string, space: Theme['core']['space']) => {
 }
 
 const Loader = ({ size, ...rest }: RedisLoaderProps) => {
-  const theme = useTheme()
+  const theme = useAppTheme()
   const { space } = theme.core
   const sizeInPx = size ? convertSizeToPx(size, space) : space.space100
   return <RedisLoader size={sizeInPx} {...rest} />

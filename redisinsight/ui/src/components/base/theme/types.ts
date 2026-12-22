@@ -1,4 +1,4 @@
-import { useTheme } from '@redis-ui/styles'
+import type { AppTheme } from 'uiSrc/theme'
 
 export type CommonProps = {
   className?: string
@@ -6,4 +6,4 @@ export type CommonProps = {
   'data-testid'?: string
 }
 
-export type Theme = ReturnType<typeof useTheme>
+export type Theme = AppTheme
