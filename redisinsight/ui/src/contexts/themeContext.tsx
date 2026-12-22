@@ -3,7 +3,7 @@ import { ThemeProvider as StyledThemeProvider } from 'styled-components'
 
 import { ipcThemeChange } from 'uiSrc/electron/utils/ipcThemeChange'
 import { GlobalStyles } from 'uiSrc/styles/globalStyles'
-import { appThemes, CommonStyles } from 'uiSrc/theme'
+import { appThemes, AppColorVariables, CommonStyles } from 'uiSrc/theme'
 import {
   BrowserStorageItem,
   Theme,
@@ -106,6 +106,7 @@ export class ThemeProvider extends React.Component<Props> {
       >
         <StyledThemeProvider theme={uiTheme}>
           <CommonStyles />
+          <AppColorVariables $mode={theme === Theme.Dark ? 'dark' : 'light'} />
           <GlobalStyles />
           {children}
         </StyledThemeProvider>

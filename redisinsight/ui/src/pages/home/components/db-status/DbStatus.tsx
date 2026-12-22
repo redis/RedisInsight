@@ -109,7 +109,7 @@ const DbStatus = (props: Props) => {
         position="top"
       >
         <IconWrapper data-testid={`database-status-new-${id}`}>
-          <Indicator $color="var(--euiColorPrimary)" />
+          <Indicator $color="var(--riColorPrimary)" />
         </IconWrapper>
       </RiTooltip>
     )

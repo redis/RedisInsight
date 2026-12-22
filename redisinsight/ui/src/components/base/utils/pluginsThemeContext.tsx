@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useState } from 'react'
 import { ThemeProvider as StyledThemeProvider } from 'styled-components'
 import { GlobalStyles } from 'uiSrc/styles/globalStyles'
-import { appThemes, CommonStyles } from 'uiSrc/theme'
+import { appThemes, AppColorVariables, CommonStyles } from 'uiSrc/theme'
 
 interface Props {
   children: React.ReactNode
@@ -30,6 +30,7 @@ export const ThemeProvider = ({ children }: Props) => {
     <PluginsThemeContext.Provider value={{ theme }}>
       <StyledThemeProvider theme={theme}>
         <CommonStyles />
+        <AppColorVariables $mode={theme === themeDark ? 'dark' : 'light'} />
         <GlobalStyles />
         {children}
       </StyledThemeProvider>
