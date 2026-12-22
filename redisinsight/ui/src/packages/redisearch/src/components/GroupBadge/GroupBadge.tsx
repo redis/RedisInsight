@@ -18,7 +18,7 @@ const GroupBadge = ({ type, name = '', className = '' }: Props) => {
   const backgroundColor = GROUP_TYPES_COLORS[type] ?? '#14708D'
   return (
     <RiBadge
-      style={{ backgroundColor, color: 'var(--euiTextSubduedColorHover)' }}
+      style={{ backgroundColor, color: 'var(--riColorTextSubduedHover)' }}
       className={cx(className, 'text-uppercase')}
       data-testid={`badge-${type} ${name}`}
       label={groupTypeDisplay ?? type}

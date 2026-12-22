@@ -5,63 +5,27 @@
   --navBackgroundColor: #{$navBackgroundColor};
   --tableRowHoverColor: #{$tableRowHoverColor};
   --tableRowSelectedColor: #{$tableRowSelectedColor};
-  --euiColorPrimary: #{$euiColorPrimary};
-  --euiColorPrimaryRGB: #{$euiColorPrimaryRGB};
-  --euiColorSecondary: #{$euiColorSecondary};
-  --euiColorSuccess: #{$euiColorSuccess};
-  --euiColorSecondaryText: #{$euiColorSecondaryText};
 
   // Status
-  --euiColorColorSuccess: #{$euiColorSuccess};
-  --euiColorColorWarning: #{$euiColorWarning};
-  --euiColorColorDanger: #{$euiColorDanger};
 
-  --euiColorWarningLight: #{$euiColorWarning};
 
   // Grays
-  --euiColorEmptyShade: #{$euiColorEmptyShade};
-  --euiColorLightestShade: #{$euiColorLightestShade};
-  --euiColorLightShade: #{$euiColorLightShade};
-  --euiColorMediumShade: #{$euiColorMediumShade};
-  --euiColorDarkShade: #{$euiColorDarkShade};
   // --euiColorDarkestShade: #{$euiColorDarkestShade};
-  --euiColorFullShade: #{$euiColorFullShade};
-  --euiColorGhost: #{$euiColorSecondary};
 
   // Variations from core
-  --euiTextColor: #{$htmlColor};
   // --euiLinkColor: #{$euiLinkColor};
   // --euiShadowColor: #{$euiShadowColor};
   // --euiShadowColorLarge: #{$euiShadowColorLarge};
-  --euiPageBackgroundColor: #{$euiPageBackgroundColor};
-  --euiTextSubduedColor: #{$euiTextSubduedColor};
-  --euiTextSubduedColorHover: #{$euiTextSubduedColorHover};
   // --euiTitleColor: #{$euiTitleColor};
-  --euiBreadcrumbActive: #{$euiBreadcrumbActive};
   --scrollBackgroundColor: #{$scrollBackgroundColor};
 
   // Contrasty text variants
-  --euiColorPrimaryText: #{$euiColorPrimaryText};
-  --euiColorWarningText: #{$euiColorWarningText};
-  --euiColorDangerText: #{$euiColorDangerText};
-  --euiColorSuccessText: #{$euiColorSuccessText};
 
   // Charts
   // --euiColorChartLines: #{$euiColorChartLines};
   // --euiColorChartBand: #{$euiColorChartBand};
 
   // Tooltip
-  --euiTooltipBackgroundColor: #{$euiTooltipBackgroundColor};
-  --euiTooltipTextColor: #{$euiTooltipTextColor};
-  --euiTooltipTextSecondColor: #{$euiTooltipTextSecondColor};
-  --euiTooltipTitleTextColor: #{$euiTooltipTitleTextColor};
-  --euiToastBackgroundColor: #{$euiToastBackgroundColor};
-  --euiToastDangerBgColor: #{$euiToastDangerBgColor};
-  --euiToastSuccessBtnColor: #{$euiToastSuccessBtnColor};
-  --euiToastSuccessBorderColor: #{$euiToastSuccessBorderColor};
-  --euiToastDangerBtnColor: #{$euiToastDangerBtnColor};
-  --euiToastDangerBorderColor: #{$euiToastDangerBorderColor};
-  --euiToastLightColor: #{$euiColorLightestShade};
 
   // Custom
   --htmlColor: #{$htmlColor};
@@ -206,6 +170,6 @@
   --rdiSecondaryBgColor: #{$rdiSecondaryBgColor};
 
   // layout
-  --hrBackgroundColor: #{var(--euiColorLightShade)};
-  --loadingContentLightestShade: #{var(--euiColorLightestShade)};
+  --hrBackgroundColor: #{var(--riColorLightShade)};
+  --loadingContentLightestShade: #{var(--riColorLightestShade)};
 }

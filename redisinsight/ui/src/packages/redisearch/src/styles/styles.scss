@@ -6,7 +6,7 @@
 }
 
 html {
-  background-color: var(--euiPageBackgroundColor) !important;
+  background-color: var(--riColorPageBackground) !important;
 }
 
 .container {
@@ -25,14 +25,14 @@ html {
   letter-spacing: 0;
   color: var(--textColorShade);
 
-  background-color: var(--euiPageBackgroundColor);
+  background-color: var(--riColorPageBackground);
 
   z-index: 10;
 }
 .responseFail {
   display: inline-block;
   padding: 16px 20px;
-  color: var(--euiColorColorDanger) !important;
+  color: var(--riColorDanger) !important;
   font-size: 14px;
   word-break: break-word;
 }
@@ -47,7 +47,7 @@ html {
 }
 
 .matched {
-  color: var(--euiColorFullShade);
+  color: var(--riColorFullShade);
   padding-bottom: 12px;
   font: normal normal 500 13px/19px;
 }
