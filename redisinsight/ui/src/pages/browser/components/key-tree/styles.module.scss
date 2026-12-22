@@ -19,8 +19,8 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: var(--euiColorEmptyShade);
-  border-top: 1px solid var(--euiColorLightShade);
+  background-color: var(--riColorEmptyShade);
+  border-top: 1px solid var(--riColorLightShade);
 
   :global(.ReactVirtualized__Table__headerRow) {
     border: none !important;

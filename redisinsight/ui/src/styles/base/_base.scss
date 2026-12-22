@@ -38,7 +38,7 @@ $sideBarSize: 60px;
 
 html {
   letter-spacing: normal !important;
-  background-color: var(--euiPageBackgroundColor);
+  background-color: var(--riColorPageBackground);
   color: var(--htmlColor);
   // sass-lint:disable-block no-misspelled-properties
   scrollbar-width: thin;
@@ -64,7 +64,7 @@ body {
 }
 
 .euiPage {
-  background-color: var(--euiPageBackgroundColor) !important;
+  background-color: var(--riColorPageBackground) !important;
 }
 
 main.euiPageBody {
@@ -125,35 +125,35 @@ main.euiPageBody {
 }
 
 .euiProgress {
-  background-color: var(--euiColorLightShade);
+  background-color: var(--riColorLightShade);
 }
 .euiProgress--primary.euiProgress--indeterminate:before,
 .euiProgress--success.euiProgress--indeterminate:before {
-  background-color: var(--euiColorPrimary);
+  background-color: var(--riColorPrimary);
 }
 
 .euiLoadingContent__singleLineBackground {
   background: linear-gradient(
     137deg,
     var(--loadingContentColor) 45%,
-    var(--euiColorLightestShade) 50%,
+    var(--riColorLightestShade) 50%,
     var(--loadingContentColor) 55%
   );
 }
 
 .euiListGroupItem--subdued .euiListGroupItem__text:not(:disabled),
 .euiListGroupItem--subdued .euiListGroupItem__button:not(:disabled) {
-  color: var(--euiTextSubduedColor);
+  color: var(--riColorTextSubdued);
 }
 
 .euiText pre {
-  color: var(--euiTextColor);
+  color: var(--riColorText);
 }
 
 // overrides
 :root {
   // todo: take from theme
-  --backgroundPrimaryHover: var(--euiPageBackgroundColor);
+  --backgroundPrimaryHover: var(--riColorPageBackground);
   --color-primary: #e8f1ff;
   --color-primary-text: #006bb4;
   --color-ghost-text: #fff;

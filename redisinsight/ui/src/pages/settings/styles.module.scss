@@ -9,7 +9,7 @@
   left: 0;
   z-index: 2;
   opacity: 0.8;
-  background-color: var(--euiColorLightestShade);
+  background-color: var(--riColorLightestShade);
 }
 
 .title {
@@ -58,24 +58,24 @@
       }
     }
     .euiAccordion__triggerWrapper {
-      background-color: var(--euiColorEmptyShade);
+      background-color: var(--riColorEmptyShade);
       margin-top: -2px;
     }
     .euiAccordion-isOpen {
       .euiAccordion__triggerWrapper {
         background-color: var(--tableRowSelectedColor) !important;
-        border-color: var(--euiColorPrimary);
+        border-color: var(--riColorPrimary);
         border-bottom: 0 !important;
       }
       .euiAccordion__childWrapper {
-        border-color: var(--euiColorPrimary);
+        border-color: var(--riColorPrimary);
         border-width: 2px !important;
       }
     }
 
     .euiAccordion__childWrapper {
       background-color: var(--browserTableRowEven) !important;
-      border: 1px solid var(--euiColorLightestShade);
+      border: 1px solid var(--riColorLightestShade);
       border-top: 0 !important;
 
       .euiFieldText,

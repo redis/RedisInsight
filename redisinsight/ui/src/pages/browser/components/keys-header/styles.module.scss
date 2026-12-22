@@ -1,6 +1,6 @@
 .content {
   width: 100%;
-  background-color: var(--euiColorEmptyShade);
+  background-color: var(--riColorEmptyShade);
 
   padding: 4px 12px;
 
@@ -26,15 +26,15 @@
   background-color: var(--browserViewTypePassive) !important;
 
   svg {
-    color: var(--euiTextSubduedColor) !important;
+    color: var(--riColorTextSubdued) !important;
   }
 
   svg>g>path {
-    fill: var(--euiTextSubduedColor) !important;
+    fill: var(--riColorTextSubdued) !important;
   }
 
   &:hover {
-    background-color: var(--euiColorLightestShade) !important;
+    background-color: var(--riColorLightestShade) !important;
     ;
   }
 
@@ -42,11 +42,11 @@
     background-color: var(--browserComponentActive) !important;
 
     svg {
-      color: var(--euiColorPrimary) !important;
+      color: var(--riColorPrimary) !important;
     }
 
     svg>g>path {
-      fill: var(--euiColorPrimary) !important;
+      fill: var(--riColorPrimary) !important;
     }
   }
 }

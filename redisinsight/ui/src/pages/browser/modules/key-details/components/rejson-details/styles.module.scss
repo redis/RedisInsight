@@ -8,8 +8,8 @@
   padding: 16px;
   overflow-y: auto;
   overflow-x: auto;
-  background-color: var(--euiColorEmptyShade);
-  color: var(--euiTextSubduedColor);
+  background-color: var(--riColorEmptyShade);
+  color: var(--riColorTextSubdued);
   position: relative;
 
   input {
@@ -89,7 +89,7 @@
 
 .controls,
 .controlsBottom {
-  background-color: var(--euiColorLightestShade);
+  background-color: var(--riColorLightestShade);
   height: 24px !important;
   margin-bottom: 4px !important;
   z-index: 2;
@@ -229,7 +229,7 @@
 }
 
 .newValue {
-  color: var(--euiColorDanger) !important;
+  color: var(--riColorDanger) !important;
 }
 
 .stringStyle {
@@ -253,11 +253,11 @@
 }
 
 .declineBtn:hover {
-  color: var(--euiColorColorDanger) !important;
+  color: var(--riColorDanger) !important;
 }
 
 .applyBtn:hover {
-  color: var(--euiColorPrimary) !important;
+  color: var(--riColorPrimary) !important;
 }
 
 .spinner {

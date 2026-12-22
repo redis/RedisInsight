@@ -14,11 +14,11 @@
 
   :global {
     .RI-File-Picker__showDrop .RI-File-Picker__prompt, .RI-File-Picker__input:focus + .RI-File-Picker__prompt {
-      background-color: var(--euiColorEmptyShade);
+      background-color: var(--riColorEmptyShade);
     }
 
     .RI-File-Picker__prompt {
-      background-color: var(--euiColorEmptyShade);
+      background-color: var(--riColorEmptyShade);
       height: 140px;
       border-radius: 4px;
       box-shadow: none;

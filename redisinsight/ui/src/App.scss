@@ -28,10 +28,10 @@ input[type="number"] {
 }
 
 .euiToast {
-  background-color: var(--euiColorLightestShade) !important;
+  background-color: var(--riColorLightestShade) !important;
 
   &--success {
-    background-color: var(--euiToastBackgroundColor) !important;
+    background-color: var(--riColorToastBackground) !important;
   }
 }
 

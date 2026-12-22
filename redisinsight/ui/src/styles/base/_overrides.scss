@@ -58,7 +58,7 @@ body .euiSuperSelect__listbox {
 }
 
 .euiPanel {
-  border-color: var(--euiColorLightShade);
+  border-color: var(--riColorLightShade);
 }
 
 .euiFormControlLayout--group .euiFormLabel {
@@ -67,10 +67,10 @@ body .euiSuperSelect__listbox {
 }
 
 .euiFilePicker-hasFiles .euiFilePicker__promptText {
-  color: var(--euiTextColor);
+  color: var(--riColorText);
 }
 
 .euiFilePicker__showDrop .euiFilePicker__prompt, .euiFilePicker__input:focus+.euiFilePicker__prompt {
   background-image:
-    linear-gradient(to top, var(--euiColorPrimary), var(--euiColorPrimary) 2px, transparent 2px, transparent 100%);
+    linear-gradient(to top, var(--riColorPrimary), var(--riColorPrimary) 2px, transparent 2px, transparent 100%);
 }

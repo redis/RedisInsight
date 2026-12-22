@@ -19,7 +19,7 @@
     .euiAccordion__button {
       padding: 6px 18px;
       border-bottom: 1px solid transparent;
-      color: var(--euiTextSubduedColor) !important;
+      color: var(--riColorTextSubdued) !important;
       background-color: var(--recommendationBgColor) !important;
       font-size: 14px;
       font-weight: 400;
@@ -80,7 +80,7 @@
   }
 
   .code {
-    background-color: var(--euiColorLightestShade);
+    background-color: var(--riColorLightestShade);
     border-radius: 4px;
     padding: 3px 6px;
 
@@ -133,7 +133,7 @@
     margin-bottom: 12px;
 
     svg path {
-      fill: var(--euiColorEmptyShade);
+      fill: var(--riColorEmptyShade);
     }
 
     :global(.euiButton__content) {
@@ -141,7 +141,7 @@
     }
 
     :global(.euiButton__text) {
-      color: var(--euiColorEmptyShade);
+      color: var(--riColorEmptyShade);
       font:
         normal normal 500 14px/17px Graphik,
         sans-serif !important;

@@ -16,7 +16,7 @@
   // background: var(--browserTableRowEven);
   border-style: solid;
   border-width: 0;
-  border-color: var(--euiColorLightShade);
+  border-color: var(--riColorLightShade);
   border-top-width: 1px;
   width: 100%;
 
@@ -27,7 +27,7 @@
   overflow-y: auto;
 
   &.contentActive {
-    border-color: var(--euiColorPrimary) !important;
+    border-color: var(--riColorPrimary) !important;
     border-bottom-width: 1px !important;
   }
 }
@@ -42,7 +42,7 @@
 .euiSelect,
 .euiSuperSelectControl,
 .euiComboBox .euiComboBox__inputWrap {
-  background-color: var(--euiColorEmptyShade) !important;
+  background-color: var(--riColorEmptyShade) !important;
   max-width: 100% !important;
   border: 1px solid var(--controlsBorderColor) !important;
   box-shadow: none !important;
@@ -69,16 +69,16 @@
 .euiCheckbox .euiCheckbox__input + .euiCheckbox__square,
 .euiRadio .euiRadio__input + .euiRadio__circle {
   border-color: var(--iconsDefaultColor) !important;
-  background-color: var(--euiColorEmptyShade) !important;
+  background-color: var(--riColorEmptyShade) !important;
   &:hover {
-    background-color: var(--euiColorEmptyShade) !important;
+    background-color: var(--riColorEmptyShade) !important;
     border-color: var(--iconsDefaultHoverColor) !important;
   }
 }
 
 .euiRadio .euiRadio__input:checked + .euiRadio__circle,
 .euiCheckbox .euiCheckbox__input:checked + .euiCheckbox__square {
-  border-color: var(--euiColorPrimary) !important;
+  border-color: var(--riColorPrimary) !important;
 }
 
 .euiRadio:hover,
@@ -102,8 +102,8 @@
 }
 
 .euiCheckbox .euiCheckbox__input:checked + .euiCheckbox__square {
-  border-color: var(--euiColorPrimary) !important;
-  background-color: var(--euiColorPrimary) !important;
+  border-color: var(--riColorPrimary) !important;
+  background-color: var(--riColorPrimary) !important;
 }
 
 .theme_DARK {
@@ -136,7 +136,7 @@
   min-height: 43px !important;
   .euiBadge {
     background-color: var(--comboBoxBadgeBgColor);
-    color: var(--euiTextSubduedColor);
+    color: var(--riColorTextSubdued);
     border: 0;
   }
 
@@ -154,8 +154,8 @@
 .euiFieldText:focus {
   background-image: linear-gradient(
     to top,
-    var(--euiColorPrimary),
-    var(--euiColorPrimary) 2px,
+    var(--riColorPrimary),
+    var(--riColorPrimary) 2px,
     transparent 2px,
     transparent 100%
   ) !important;

@@ -39,8 +39,8 @@
   padding-left: 14px;
   padding-top: 9px;
   padding-bottom: 9px;
-  border: 1px solid var(--euiColorLightShade);
-  background-color: var(--euiColorLightestShade) !important;
+  border: 1px solid var(--riColorLightShade);
+  background-color: var(--riColorLightestShade) !important;
 }
 
 .account_item {
@@ -49,7 +49,7 @@
   padding-top: 5px;
   padding-bottom: 5px;
   font-size: 13px;
-  color: var(--euiTextColor);
+  color: var(--riColorText);
 
   :global(.euiLoadingContent) {
     display: inline-block;
@@ -66,7 +66,7 @@
 }
 
 .account_item_title {
-  color: var(--euiTextSubduedColor);
+  color: var(--riColorTextSubdued);
 }
 
 .panelCancelBtn {
@@ -141,7 +141,7 @@
 }
 
 .noSubscriptions {
-  color: var(--euiTextSubduedColor) !important;
+  color: var(--riColorTextSubdued) !important;
   margin: 50px auto 0;
   text-align: center;
 }

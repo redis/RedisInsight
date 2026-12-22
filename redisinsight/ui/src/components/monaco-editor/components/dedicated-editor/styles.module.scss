@@ -8,8 +8,8 @@
   text-align: left;
   letter-spacing: 0;
   background-color: var(--monacoBgColor);
-  color: var(--euiTextSubduedColor) !important;
-  border: 1px solid var(--euiColorPrimary);
+  color: var(--riColorTextSubdued) !important;
+  border: 1px solid var(--riColorPrimary);
   border-radius: 4px;
   padding-left: 6px;
   padding-right: 6px;
@@ -26,13 +26,13 @@
 .containerPlaceholder {
   display: flex;
   background-color: var(--monacoBgColor);
-  color: var(--euiTextSubduedColor) !important;
-  border: 1px solid var(--euiColorLightShade);
+  color: var(--riColorTextSubdued) !important;
+  border: 1px solid var(--riColorLightShade);
   border-radius: 4px;
   overflow: hidden;
   > div {
-    border: 1px solid var(--euiColorLightShade);
-    background-color: var(--euiColorEmptyShade);
+    border: 1px solid var(--riColorLightShade);
+    background-color: var(--riColorEmptyShade);
     padding: 8px 20px;
     width: 100%;
   }
@@ -46,7 +46,7 @@
 #script {
   font: normal normal bold 14px/17px Inconsolata !important;
   color: var(--textColorShade);
-  caret-color: var(--euiColorFullShade);
+  caret-color: var(--riColorFullShade);
   min-width: 5px;
   display: inline;
 }
@@ -71,13 +71,13 @@
 }
 
 .declineBtn:hover span {
-  color: var(--euiColorColorDanger) !important;
+  color: var(--riColorDanger) !important;
 }
 
 .applyBtn {
   margin-left: 6px;
   &:hover span {
-    color: var(--euiColorPrimary) !important;
+    color: var(--riColorPrimary) !important;
   }
 }
 

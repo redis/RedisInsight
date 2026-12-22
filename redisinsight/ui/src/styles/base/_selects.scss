@@ -19,7 +19,7 @@
     &:hover {
       background: var(--hoverInListColorDarken);
       text-decoration: none;
-      color: var(--euiColorGhost);
+      color: var(--riColorGhost);
     }
     &.withColorDefinition {
       min-height: auto;
@@ -31,11 +31,11 @@
   }
 }
 .euiPanel.euiPanel--plain {
-  border-color: var(--euiColorLightShade);
-  background-color: var(--euiColorEmptyShade);
+  border-color: var(--riColorLightShade);
+  background-color: var(--riColorEmptyShade);
 }
 
 .euiResizableButton:focus:not(:disabled):after,
 .euiResizableButton:focus:not(:disabled):before {
-  background-color: var(--euiColorPrimary);
+  background-color: var(--riColorPrimary);
 }

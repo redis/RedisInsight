@@ -8,13 +8,13 @@
 }
 
 .euiToast--danger {
-  border-color: var(--euiToastDangerBorderColor) !important;
-  background-color: var(--euiToastDangerBgColor) !important;
+  border-color: var(--riColorToastDangerBorder) !important;
+  background-color: var(--riColorToastDangerBackground) !important;
 }
 
 .euiToast--success {
-  background-color: var(--euiToastBackgroundColor) !important;
-  border-color: var(--euiToastSuccessBorderColor) !important;
+  background-color: var(--riColorToastBackground) !important;
+  border-color: var(--riColorToastSuccessBorder) !important;
 }
 
 .euiToast__closeButton {

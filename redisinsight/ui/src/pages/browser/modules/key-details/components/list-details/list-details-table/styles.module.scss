@@ -3,18 +3,18 @@
   flex: 1;
   width: 100%;
   padding: 16px;
-  background-color: var(--euiColorEmptyShade);
+  background-color: var(--riColorEmptyShade);
 
   .textAreaControls {
     right: -56px !important;
     bottom: -4px !important;
     top: auto !important;
-    background-color: var(--euiPageBackgroundColor) !important;
+    background-color: var(--riColorPageBackground) !important;
   }
 
   .textArea {
-    background-color: var(--euiPageBackgroundColor) !important;
-    border-color: var(--euiColorPrimary) !important;
+    background-color: var(--riColorPageBackground) !important;
+    border-color: var(--riColorPrimary) !important;
     z-index: 3;
     padding-left: 20px;
     padding-bottom: 36px !important;
@@ -31,7 +31,7 @@
     }
 
     &.areaWarning {
-      border-color: var(--euiColorWarningLight) !important;
+      border-color: var(--riColorWarningLight) !important;
     }
   }
 }

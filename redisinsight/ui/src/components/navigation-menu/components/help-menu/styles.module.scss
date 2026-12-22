@@ -4,7 +4,7 @@
   /* Ensure popover arrow (rendered in portal) uses tooltip background as fill.
      The Arrow component uses fill: currentColor, so set color on the panel or target the Arrow class. */
   :global([class*='Composestyle__Arrow-RedisUI__']) {
-    color: var(--euiTooltipBackgroundColor) !important;
+    color: var(--riColorTooltipBackground) !important;
   }
 }
 
@@ -22,7 +22,7 @@
 
   :global(.euiButtonIcon),
   :global(svg) {
-    color: var(--euiTooltipTextColor) !important;
+    color: var(--riColorTooltipText) !important;
   }
 
   .helpMenuItemLink {
@@ -88,7 +88,7 @@
     display: block;
     width: 6px;
     height: 6px;
-    background-color: var(--euiColorPrimary);
+    background-color: var(--riColorPrimary);
     border-radius: 100%;
   }
 }

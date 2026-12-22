@@ -6,7 +6,7 @@
 }
 
 .contentWrapper {
-  background-color: var(--euiColorEmptyShade);
+  background-color: var(--riColorEmptyShade);
   border-bottom-width: 0;
 }
 
@@ -42,7 +42,7 @@
 }
 
 .helpText {
-  color: var(--euiTextSubduedColor);
+  color: var(--riColorTextSubdued);
   display: block;
   margin-bottom: 12px;
   font: normal normal normal 14px/24px Graphik, sans-serif;

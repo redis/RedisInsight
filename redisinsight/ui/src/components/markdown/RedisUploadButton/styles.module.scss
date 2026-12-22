@@ -9,9 +9,9 @@
   .button {
     &[class*='euiButton--secondary']:not([class*='isDisabled']) {
       &:hover {
-        background-color: var(--euiColorSecondary) !important;
-        border-color: var(--euiColorSecondary) !important;
-        color: var(--euiColorPrimaryText) !important;
+        background-color: var(--riColorSecondary) !important;
+        border-color: var(--riColorSecondary) !important;
+        color: var(--riColorTextOnPrimary) !important;
       }
     }
     &:global(.euiButton.euiButton-isDisabled) {
@@ -30,13 +30,13 @@
 }
 
 .panelPopover {
-  border-color: var(--euiColorPrimary) !important;
+  border-color: var(--riColorPrimary) !important;
   :global(.euiPopover__panelArrow--bottom:before) {
-    border-bottom-color: var(--euiColorPrimary) !important;
+    border-bottom-color: var(--riColorPrimary) !important;
   }
 
   :global(.euiPopover__panelArrow--top:before) {
-    border-top-color: var(--euiColorPrimary) !important;
+    border-top-color: var(--riColorPrimary) !important;
   }
 }
 
@@ -50,7 +50,7 @@
   top: 14px;
   left: 14px;
 
-  color: var(--euiColorWarningLight) !important;
+  color: var(--riColorWarningLight) !important;
   width: 18px !important;
   height: 18px !important;
 }

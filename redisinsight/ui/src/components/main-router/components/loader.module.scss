@@ -9,12 +9,12 @@
   left: 0;
   z-index: 2;
   opacity: 0.8;
-  background-color: var(--euiColorLightestShade);
+  background-color: var(--riColorLightestShade);
 }
 
 .loader {
   border-color:
-    var(--euiColorPrimary)
+    var(--riColorPrimary)
     var(--separatorDropdownColor)
     var(--separatorDropdownColor)
     var(--separatorDropdownColor) !important;

@@ -3,7 +3,7 @@
   z-index: 2;
 
   &.withText {
-    color: var(--euiTextSubduedColor) !important;
+    color: var(--riColorTextSubdued) !important;
     :global(.euiButton__text) {
       font: normal normal normal 12px/18px Graphik !important;
     }

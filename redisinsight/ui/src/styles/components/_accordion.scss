@@ -38,23 +38,23 @@
 }
 
 .euiAccordion__childWrapper {
-  background-color: var(--euiColorLightestShade);
+  background-color: var(--riColorLightestShade);
   border: none !important;
 
   .euiFieldText,
   .euiFieldNumber,
   .euiSelect,
   .euiSuperSelectControl {
-    background-color: var(--euiColorLightestShade) !important;
+    background-color: var(--riColorLightestShade) !important;
   }
 
   .boxSection {
-    background-color: var(--euiColorLightShade) !important;
+    background-color: var(--riColorLightShade) !important;
 
     .euiSelect,
     .euiSuperSelectControl,
     .euiFieldText {
-      background-color: var(--euiColorLightShade) !important;
+      background-color: var(--riColorLightShade) !important;
     }
   }
 }

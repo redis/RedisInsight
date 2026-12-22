@@ -9,10 +9,10 @@
   top: 80px;
   z-index: 10;
   text-decoration: underline;
-  color: var(--euiTextSubduedColor);
+  color: var(--riColorTextSubdued);
   &:hover,
   &:focus {
-    color: var(--euiTextColor);
+    color: var(--riColorText);
   }
   font: normal normal 500 13px/18px Graphik, sans-serif;
 }
@@ -56,7 +56,7 @@
 .sliderLeftValue,
 .sliderRightValue {
   width: max-content;
-  color: var(--euiColorMediumShade);
+  color: var(--riColorMediumShade);
   font: normal normal normal 12px/18px Graphik, sans-serif;
   margin-top: 8px;
 }

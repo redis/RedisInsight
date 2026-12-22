@@ -24,29 +24,29 @@ body {
     }
     .euiTableRowCell,
     .euiTableRowCellCheckbox {
-      border-color: var(--euiColorLightShade) !important;
+      border-color: var(--riColorLightShade) !important;
     }
     .euiTableRow {
       td {
         &:first-child {
-          border-left: 1px solid var(--euiColorLightShade);
+          border-left: 1px solid var(--riColorLightShade);
         }
         &:last-child {
-          border-right: 1px solid var(--euiColorLightShade);
+          border-right: 1px solid var(--riColorLightShade);
         }
       }
       &-isSelected {
-        border-color: var(--euiColorPrimary) !important;
+        border-color: var(--riColorPrimary) !important;
         background: var(--tableRowSelectedColor) !important;
         td {
           &:first-child {
-            border-left-color: var(--euiColorPrimary);
+            border-left-color: var(--riColorPrimary);
           }
           &:last-child {
-            border-right-color: var(--euiColorPrimary);
+            border-right-color: var(--riColorPrimary);
           }
-          border-top: 1px solid var(--euiColorPrimary);
-          border-bottom: 1px solid var(--euiColorPrimary) !important;
+          border-top: 1px solid var(--riColorPrimary);
+          border-bottom: 1px solid var(--riColorPrimary) !important;
         }
       }
       &:hover {
@@ -63,7 +63,7 @@ body {
   }
 
   .euiBasicTable-loading tbody:before  {
-    background-color: var(--euiColorPrimary) !important;
+    background-color: var(--riColorPrimary) !important;
   }
 
   .inMemoryTableDefault {
@@ -108,10 +108,10 @@ body {
       .euiTableRow:nth-child(odd) {
         td {
           &:first-child {
-            border-left: 1px solid var(--euiColorEmptyShade);
+            border-left: 1px solid var(--riColorEmptyShade);
           }
           &:last-child {
-            border-right: 1px solid var(--euiColorEmptyShade);
+            border-right: 1px solid var(--riColorEmptyShade);
           }
         }
       }
@@ -194,7 +194,7 @@ body {
     }
 
     .euiTableRow:nth-child(odd) {
-      background-color: var(--euiColorEmptyShade);
+      background-color: var(--riColorEmptyShade);
     }
     .euiTableRow:nth-child(even) {
       background-color: var(--browserTableRowEven);

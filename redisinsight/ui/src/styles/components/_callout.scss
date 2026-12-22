@@ -2,9 +2,9 @@
   padding: 12px 24px !important;
   &--primary {
     background-color: var(--callOutBackgroundColor) !important;
-    border-color: var(--euiColorPrimary) !important;
+    border-color: var(--riColorPrimary) !important;
     .euiText {
-      color: var(--euiTooltipTextColor) !important;
+      color: var(--riColorTooltipText) !important;
       line-height: 24px;
     }
   }

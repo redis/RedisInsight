@@ -19,8 +19,8 @@
   text-align: left;
   letter-spacing: 0;
   background-color: var(--rsInputWrapperColor);
-  color: var(--euiTextSubduedColor) !important;
-  border: 1px solid var(--euiColorLightShade);
+  color: var(--riColorTextSubdued) !important;
+  border: 1px solid var(--riColorLightShade);
   border-radius: var(--border-radius-medium);
 }
 
@@ -39,11 +39,11 @@
   width: 100%;
   height: 100%;
   background-color: var(--rsInputWrapperColor);
-  color: var(--euiTextSubduedColor) !important;
-  border: 1px solid var(--euiColorLightShade);
+  color: var(--riColorTextSubdued) !important;
+  border: 1px solid var(--riColorLightShade);
   > div {
-    border: 1px solid var(--euiColorLightShade);
-    background-color: var(--euiColorEmptyShade);
+    border: 1px solid var(--riColorLightShade);
+    background-color: var(--riColorEmptyShade);
     padding: 8px 20px;
     width: 100%;
   }
@@ -54,7 +54,7 @@
   max-height: calc(100% - 32px);
   flex-grow: 1;
   width: 100%;
-  border: 1px solid var(--euiColorLightShade);
+  border: 1px solid var(--riColorLightShade);
   background-color: var(--rsInputColor);
 }
 
@@ -70,7 +70,7 @@
 #script {
   font: normal normal bold 14px/17px Inconsolata !important;
   color: var(--textColorShade);
-  caret-color: var(--euiColorFullShade);
+  caret-color: var(--riColorFullShade);
   min-width: 5px;
   display: inline;
 }

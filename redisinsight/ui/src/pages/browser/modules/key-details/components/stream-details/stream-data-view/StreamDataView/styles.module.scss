@@ -5,7 +5,7 @@
   height: 100%;
   position: relative;
   padding-top: 3px;
-  background-color: var(--euiColorEmptyShade);
+  background-color: var(--riColorEmptyShade);
 }
 
 .actions,
@@ -21,6 +21,6 @@
   width: 40px;
   button {
     width: 40px;
-    background-color: var(--euiColorEmptyShade) !important;
+    background-color: var(--riColorEmptyShade) !important;
   }
 }

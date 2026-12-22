@@ -27,7 +27,7 @@
   }
 
   .euiFormHelpText {
-    color: var(--euiColorMediumShade);
+    color: var(--riColorMediumShade);
   }
 
   .euiCheckbox__label {
@@ -46,7 +46,7 @@
   .container {
     @include eui.scrollBar;
 
-    background-color: var(--euiColorEmptyShade);
+    background-color: var(--riColorEmptyShade);
     overflow-y: auto;
     overflow-x: hidden;
     height: calc(100% - 74px);
@@ -65,7 +65,7 @@
     padding: 15px 24px 0;
     border-radius: 0 0 4px 4px;
 
-    border-top: 1px solid var(--euiColorLightShade);
+    border-top: 1px solid var(--riColorLightShade);
 
     .btn-cancel,
     .btn-back {

@@ -1,7 +1,7 @@
 .euiResizableToggleButton {
   &:not(.euiResizableToggleButton-isCollapsed) {
-    background-color: var(--euiColorPrimary)  !important;
-    color: var(--euiColorPrimaryText) !important;
+    background-color: var(--riColorPrimary)  !important;
+    color: var(--riColorTextOnPrimary) !important;
     border: none !important;
   }
 }
