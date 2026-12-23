@@ -113,6 +113,8 @@ const config: PlaywrightTestConfig<CustomTestOptions> = {
         baseURL: appConfig.clientUrl,
         apiUrl: appConfig.apiUrl,
         viewport: { width: 1440, height: 900 },
+        // 1.5 shows half-pixel differences that 1 hides; set VISUAL_SCALE=1 for smaller images.
+        deviceScaleFactor: Number(process.env.VISUAL_SCALE ?? 1.5),
       },
       fullyParallel: false,
       workers: 1,
@@ -171,7 +173,9 @@ const config: PlaywrightTestConfig<CustomTestOptions> = {
 
   expect: {
     timeout: 10000,
-    toHaveScreenshot: { maxDiffPixelRatio: 0.001 },
+    // VISUAL_STRICT=1 reports any changed pixel, including small color shifts that the
+    // default per-pixel threshold ignores.
+    toHaveScreenshot: process.env.VISUAL_STRICT ? { maxDiffPixels: 0, threshold: 0 } : { maxDiffPixelRatio: 0.001 },
   },
 };
 

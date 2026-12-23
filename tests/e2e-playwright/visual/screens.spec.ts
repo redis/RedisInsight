@@ -44,6 +44,8 @@ test.describe('Visual > Screens', () => {
             await expect(page).toHaveScreenshot(`${screen.name}-${theme.toLowerCase()}.png`, {
               animations: screen.animations ?? 'disabled',
               caret: 'hide',
+              // 'css' (the default) would scale the image back down to CSS pixels.
+              scale: 'device',
               stylePath: MASK_CSS,
               mask: [...MASKED_TEXT(page), ...(screen.mask?.(page) ?? [])],
             });

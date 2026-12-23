@@ -11,12 +11,26 @@ All images live in `visual/screenshots/` (git-ignored, local dev tool only):
 
 Override the baseline folder with `VISUAL_BASELINE_DIR`.
 
+## Settings
+
+- `VISUAL_SCALE` - device scale factor, 1.5 by default. Baseline and compare runs must use the same value.
+- `VISUAL_STRICT=1` - reports every changed pixel, so each screen with any difference fails and
+  writes expected, actual and diff images. Use it when you want to review all differences.
+- `VISUAL_BASELINE_DIR` - where the baseline images are read from and written to.
+
+## Specs
+
+- `screens.spec.ts` - pages, dialogs, popovers and plugin results (`screens.ts`, `plugins.ts`).
+- `browser.spec.ts` - the Browser page in depth (`browser-screens.ts`): key types and sizes, tree and
+  list views, search, forms and actions. It seeds its own database `test-visual-browser-db` on
+  logical Redis DB 1 (`browser-fixture.ts`, `resp.ts`) and seeds it again after screens that change data.
+
 ## Flow
 
 1. Check out `main`, start the app (API on 5540, UI on 8080).
 2. Capture baselines: `npm run test:visual:update`
 3. Check out the cleanup branch, restart the app.
-4. Compare: `npm run test:visual`. Diffs land in `visual/screenshots/results/` and the HTML report.
+4. Compare: `npm run test:visual` (or `VISUAL_STRICT=1 npm run test:visual` to see every difference). Diffs land in `visual/screenshots/results/` and the HTML report.
 
 ## Summary of failures
 
