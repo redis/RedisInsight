@@ -208,6 +208,7 @@ const KeyDetailsHeader = ({
                     <RiTooltip
                       content={t('browser.keyDetails.close.tooltip')}
                       position="left"
+                      anchorClassName={styles.closeAnchor}
                     >
                       <IconButton
                         icon={CancelSlimIcon}

@@ -1,8 +1,11 @@
 import React from 'react'
+import cx from 'classnames'
 import { useTranslation } from 'uiSrc/i18n'
 import { ExtendIcon, ShrinkIcon } from 'uiSrc/components/base/icons'
 import { IconButton } from 'uiSrc/components/base/forms/buttons'
 import { RiTooltip } from 'uiSrc/components'
+
+import styles from './styles.module.scss'
 
 export interface Props {
   isFullScreen: boolean
@@ -26,7 +29,7 @@ const FullScreen = ({
           : t('common.fullScreen.enter')
       }
       position="left"
-      anchorClassName={anchorClassName}
+      anchorClassName={cx(styles.anchor, anchorClassName)}
     >
       <IconButton
         icon={isFullScreen ? ShrinkIcon : ExtendIcon}
