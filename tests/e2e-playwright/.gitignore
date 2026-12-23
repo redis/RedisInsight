@@ -6,3 +6,4 @@ playwright/.cache/
 *.log
 .eslintcache
 
+visual/screenshots/

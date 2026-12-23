@@ -1,5 +1,10 @@
 import { defineConfig, devices, PlaywrightTestConfig } from '@playwright/test';
+import path from 'path';
 import { appConfig } from './config';
+
+// Screenshots live next to the specs so they are easy to inspect; git ignores the folder.
+const visualScreenshotsDir = path.join(__dirname, 'visual', 'screenshots');
+const visualBaselineDir = process.env.VISUAL_BASELINE_DIR ?? path.join(visualScreenshotsDir, 'baseline');
 
 /**
  * Custom test options for our projects
@@ -95,6 +100,32 @@ const config: PlaywrightTestConfig<CustomTestOptions> = {
     },
 
     // ============================================
+    // Visual Regression (PoC)
+    // ============================================
+    // Compares screenshots across builds; see visual/README.md.
+    // Run: npm run test:visual (compare) / npm run test:visual:update (capture baselines)
+    {
+      name: 'chromium-visual',
+      testDir: './visual',
+      dependencies: ['browser-setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: appConfig.clientUrl,
+        apiUrl: appConfig.apiUrl,
+        viewport: { width: 1440, height: 900 },
+        // 1.5 shows half-pixel differences that 1 hides; set VISUAL_SCALE=1 for smaller images.
+        deviceScaleFactor: Number(process.env.VISUAL_SCALE ?? 1.5),
+      },
+      fullyParallel: false,
+      workers: 1,
+      retries: 0,
+      timeout: 60000,
+      snapshotPathTemplate: `${visualBaselineDir}/{arg}{ext}`,
+      // Actual, expected and diff images of failed comparisons.
+      outputDir: path.join(visualScreenshotsDir, 'results'),
+    },
+
+    // ============================================
     // Electron Projects
     // ============================================
     {
@@ -142,6 +173,9 @@ const config: PlaywrightTestConfig<CustomTestOptions> = {
 
   expect: {
     timeout: 10000,
+    // VISUAL_STRICT=1 reports any changed pixel, including small color shifts that the
+    // default per-pixel threshold ignores.
+    toHaveScreenshot: process.env.VISUAL_STRICT ? { maxDiffPixels: 0, threshold: 0 } : { maxDiffPixelRatio: 0.001 },
   },
 };
 
