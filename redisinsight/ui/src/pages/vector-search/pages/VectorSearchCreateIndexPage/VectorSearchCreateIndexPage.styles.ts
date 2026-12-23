@@ -17,7 +17,7 @@ export const BrowserPanel = styled(Col).attrs({ grow: false })`
   flex-shrink: 0;
   overflow: hidden;
   border: 1px solid ${({ theme }) => theme.semantic?.color?.border?.neutral500};
-  border-radius: ${({ theme }) => theme.components?.card?.borderRadius};
+  border-radius: ${({ theme }) => theme.core.space.space100};
 `
 
 export const RightPanel = styled(Col)`
@@ -39,7 +39,7 @@ export const CardContainer = styled(Col)`
   min-width: 0;
   background: ${({ theme }) => theme.semantic?.color.background.neutral100};
   border: 1px solid ${({ theme }) => theme.semantic?.color?.border?.neutral500};
-  border-radius: ${({ theme }) => theme.components?.card?.borderRadius};
+  border-radius: ${({ theme }) => theme.core.space.space100};
   overflow: hidden;
 `
 

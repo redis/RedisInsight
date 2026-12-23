@@ -89,8 +89,7 @@ export const BorderedResizablePanel = styled(ResizablePanel)<{
   $keyDetails?: boolean
   $keyDetailsOpen?: boolean
 }>`
-  border-radius: ${({ theme }: { theme: Theme }) =>
-    theme.components.card.borderRadius};
+  border-radius: ${({ theme }: { theme: Theme }) => theme.core.space.space100};
   border: 1px solid ${({ theme }) => theme.semantic.color.border.neutral500};
   ${({ $fullWidth }) => $fullWidth && fullWidthStyles}
   ${({ $keyDetails }) => $keyDetails && keyDetailsStyles}

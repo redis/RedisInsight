@@ -12,7 +12,7 @@ export const Content = styled.div`
   width: 100%;
   height: 100%;
   background-color: ${({ theme }: { theme: Theme }) =>
-    theme.components.card.bgColor};
+    theme.semantic.color.background.neutral100};
 `
 
 export const KeyListTable = styled.div<HTMLAttributes<HTMLDivElement>>`

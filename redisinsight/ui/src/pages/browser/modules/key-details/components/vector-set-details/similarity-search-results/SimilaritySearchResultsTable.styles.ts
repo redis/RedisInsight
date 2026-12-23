@@ -12,6 +12,7 @@ export const Container = styled(FlexItem)`
   padding: ${({ theme }) => theme.core?.space.space200};
 `
 
+// `styled(Table)` widens the row generic to `object`; the cast keeps it generic.
 export const StyledTable = styled(Table)`
   scrollbar-width: thin;
   max-height: 100%;
@@ -21,7 +22,7 @@ export const StyledTable = styled(Table)`
   [data-role='table-scroller'] {
     scrollbar-width: thin;
   }
-`
+` as unknown as typeof Table
 
 export const SimilarityCell = styled.span<{
   $isHigh?: boolean

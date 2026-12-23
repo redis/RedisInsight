@@ -13,12 +13,12 @@ jest.mock('@testing-library/react', () => {
   const actual = jest.requireActual('@testing-library/react')
   const React = require('react')
   const { ThemeProvider } = require('styled-components')
-  const { themesDefault } = require('@redis-ui/styles')
+  const { themes } = require('@redis-ui/styles')
 
   const ThemedWrapper = ({ children }: { children: React.ReactNode }) =>
     React.createElement(
       ThemeProvider,
-      { theme: themesDefault.dark },
+      { theme: themes.dark },
       children,
     )
 

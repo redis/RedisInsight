@@ -6,7 +6,7 @@ export const EditorWrapper = styled(Col)`
   width: 100%;
   overflow: hidden;
   border: 1px solid ${({ theme }) => theme.semantic.color.border.neutral500};
-  border-radius: ${({ theme }) => theme.components.card.borderRadius};
+  border-radius: ${({ theme }) => theme.core.space.space100};
 `
 
 export const ToggleBar = styled(Row).attrs({
