@@ -25,9 +25,8 @@ export class TcpCloudAuthStrategy extends CloudAuthStrategy {
 
       socket.on('data', async (data) => {
         try {
-          this.logger.debug(`Received raw data: ${data.toString()}`);
           const { action, options } = JSON.parse(data.toString());
-          this.logger.debug('Parsed request:', { action, options });
+          this.logger.debug(`Received request: ${action}`);
 
           if (action === 'getAuthUrl') {
             try {
@@ -35,7 +34,6 @@ export class TcpCloudAuthStrategy extends CloudAuthStrategy {
                 options.sessionMetadata,
                 options.authOptions,
               );
-              this.logger.debug('Generated URL:', url);
               socket.write(JSON.stringify({ success: true, url }));
             } catch (err) {
               this.logger.error('Error getting authorization URL:', err);
@@ -50,7 +48,6 @@ export class TcpCloudAuthStrategy extends CloudAuthStrategy {
             }
           } else if (action === 'handleCallback') {
             try {
-              this.logger.debug('Handling callback with query:', options.query);
               const result = await this.cloudAuthService.handleCallback(
                 options.query,
               );
