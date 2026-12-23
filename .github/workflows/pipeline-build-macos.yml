@@ -14,11 +14,6 @@ on:
         default: 'all'
         type: string
 
-      debug:
-        description: SSH Debug
-        default: false
-        type: boolean
-
       enterprise:
         description: Enterprise build
         type: boolean
@@ -36,13 +31,6 @@ jobs:
     environment: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v7.0.1
-
-      # SSH Debug
-      - name: Enable SSH
-        uses: mxschmitt/action-tmate@v3
-        if: inputs.debug
-        with:
-          detached: true
 
       - name: Add certificates to the keychain
         uses: ./.github/actions/install-apple-certs

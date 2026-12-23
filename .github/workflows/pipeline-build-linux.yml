@@ -15,11 +15,6 @@ on:
         default: 'all'
         type: string
 
-      debug:
-        description: SSH Debug
-        default: false
-        type: boolean
-
       enterprise:
         description: Enterprise build
         type: boolean
@@ -71,13 +66,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7.0.1
-
-      # SSH Debug
-      - name: Enable SSH
-        uses: mxschmitt/action-tmate@v3
-        if: inputs.debug
-        with:
-          detached: true
 
       - name: Install all libs and dependencies
         uses: ./.github/actions/install-all-build-libs
