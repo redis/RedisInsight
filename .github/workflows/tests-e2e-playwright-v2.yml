@@ -156,7 +156,6 @@ jobs:
     uses: ./.github/workflows/pipeline-build-docker.yml
     secrets: inherit
     with:
-      debug: ${{ inputs.debug || false }}
       for_e2e_tests: true
 
   # Docker tests (Chromium against Docker image)
@@ -178,7 +177,6 @@ jobs:
     with:
       environment: ${{ inputs.environment || 'staging' }}
       target: 'build_linux_appimage_x64'
-      debug: ${{ inputs.debug || false }}
       enterprise: false
 
   # Electron tests (Linux AppImage)

@@ -81,10 +81,6 @@ on:
         default: false
         required: false
 
-      debug:
-        description: Enable SSH Debug
-        type: boolean
-
 # Cancel a previous same workflow
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -112,7 +108,6 @@ jobs:
     secrets: inherit
     with:
       target: ${{ needs.get-selected.outputs.selected }}
-      debug: ${{ inputs.debug }}
       environment: ${{ inputs.environment }}
       enterprise: false
       show_build_commit_sha: ${{ inputs.show_build_commit_sha && 'true' || 'false' }}

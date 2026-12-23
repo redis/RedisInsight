@@ -14,10 +14,6 @@ on:
         type: string
         default: 'all'
 
-      debug:
-        description: Enable SSH Debug
-        type: boolean
-
       enterprise:
         description: Enterprise build
         type: boolean
@@ -36,7 +32,6 @@ jobs:
     with:
       environment: ${{ inputs.environment }}
       target: ${{ inputs.target }}
-      debug: ${{ inputs.debug }}
       enterprise: ${{ inputs.enterprise }}
       show_build_commit_sha: ${{ inputs.show_build_commit_sha }}
 
@@ -47,7 +42,6 @@ jobs:
     with:
       environment: ${{ inputs.environment }}
       target: ${{ inputs.target }}
-      debug: ${{ inputs.debug }}
       enterprise: ${{ inputs.enterprise }}
       show_build_commit_sha: ${{ inputs.show_build_commit_sha }}
 
@@ -57,7 +51,6 @@ jobs:
     secrets: inherit
     with:
       environment: ${{ inputs.environment }}
-      debug: ${{ inputs.debug }}
       enterprise: ${{ inputs.enterprise }}
       show_build_commit_sha: ${{ inputs.show_build_commit_sha }}
 
@@ -67,6 +60,5 @@ jobs:
     secrets: inherit
     with:
       environment: ${{ inputs.environment }}
-      debug: ${{ inputs.debug }}
       enterprise: ${{ inputs.enterprise }}
       show_build_commit_sha: ${{ inputs.show_build_commit_sha }}
