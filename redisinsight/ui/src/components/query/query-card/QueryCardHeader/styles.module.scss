@@ -214,6 +214,11 @@ $marginIcon: 12px;
   z-index: 2;
 }
 
+// The other header buttons sit in block anchors; a flex anchor shifts this one by half a pixel.
+.fullScreenIcon > span {
+  display: block;
+}
+
 .container :global(.RI-flex-item).viewTypeIcon {
   width: 54px;
   min-width: 54px;
