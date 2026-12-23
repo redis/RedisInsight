@@ -1,27 +1,4 @@
 {
-  "../../node_modules/@tanstack/table-core/src/features/ColumnFiltering.ts": {
-    "TS6133": 2
-  },
-  "../../node_modules/@tanstack/table-core/src/features/ColumnGrouping.ts": {
-    "TS6133": 1,
-    "TS7030": 1
-  },
-  "../../node_modules/@tanstack/table-core/src/features/RowSelection.ts": {
-    "TS7030": 1
-  },
-  "../../node_modules/@tanstack/table-core/src/features/RowSorting.ts": {
-    "TS6133": 1
-  },
-  "../../node_modules/@tanstack/table-core/src/types.ts": {
-    "TS6133": 1,
-    "TS6205": 1
-  },
-  "../../node_modules/@tanstack/table-core/src/utils/getGroupedRowModel.ts": {
-    "TS6133": 1
-  },
-  "../../node_modules/@tanstack/table-core/src/utils/getPaginationRowModel.ts": {
-    "TS6133": 1
-  },
   "../api/src/modules/cloud/auth/exceptions/cloud-oauth.canceled.exception.ts": {
     "TS2307": 2
   },
@@ -53,9 +30,6 @@
   },
   "../ui/src/components/base/icons/Icon.tsx": {
     "TS7053": 2
-  },
-  "../ui/src/components/base/icons/RiIcon.tsx": {
-    "TS2339": 1
   },
   "../ui/src/components/base/icons/iconRegistry.tsx": {
     "TS2307": 118
