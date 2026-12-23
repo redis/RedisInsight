@@ -131,8 +131,6 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: ${{ vars.CSC_IDENTITY_AUTO_DISCOVERY }}
       CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
       RI_AI_CONVAI_TOKEN: ${{ secrets.RI_AI_CONVAI_TOKEN }}
-      RI_AI_QUERY_PASS: ${{ secrets.RI_AI_QUERY_PASS }}
-      RI_AI_QUERY_USER: ${{ secrets.RI_AI_QUERY_USER }}
       RI_CLOUD_API_TOKEN: ${{ secrets.RI_CLOUD_API_TOKEN }}
       RI_CLOUD_API_URL: ${{ secrets.RI_CLOUD_API_URL }}
       RI_CLOUD_CAPI_URL: ${{ secrets.RI_CLOUD_CAPI_URL }}
