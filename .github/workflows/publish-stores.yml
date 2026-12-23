@@ -34,7 +34,7 @@ jobs:
           appVersion=$(jq -r '.version' redisinsight/package.json)
 
           # Publish desktop image
-          docker login -u $DOCKER_USER -p $DOCKER_PASS
+          printf '%s' "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
 
           ./.github/build/release-docker.sh \
           -d redisinsight \
@@ -42,7 +42,7 @@ jobs:
           -v $appVersion
 
           # Publish cloud image
-          docker login -u $DOCKER_V1_USER -p $DOCKER_V1_PASS
+          printf '%s' "$DOCKER_V1_PASS" | docker login -u "$DOCKER_V1_USER" --password-stdin
 
           ./.github/build/release-docker.sh \
           -d redisinsight \

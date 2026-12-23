@@ -113,12 +113,12 @@ jobs:
           echo "File to upload: ${uploadZipFile} ($(du -h "${uploadZipFile}" | cut -f1))"
 
           # Generate url to download zip file
-          uploadUrl=$(curl -sq -XGET https://www.virustotal.com/api/v3/files/upload_url -H "x-apikey: $VIRUSTOTAL_API_KEY" | jq -r '.data')
+          uploadUrl=$(printf 'header = "x-apikey: %s"\n' "$VIRUSTOTAL_API_KEY" | curl -K - -sq -XGET https://www.virustotal.com/api/v3/files/upload_url | jq -r '.data')
 
           # Upload zip file to VirusTotal. Capture the raw response so a non-JSON
           # error (e.g. payload too large) produces a readable log instead of a
           # cryptic "jq: parse error".
-          uploadResponse=$(curl -sq -XPOST "${uploadUrl}" -H "x-apikey: $VIRUSTOTAL_API_KEY" --form file=@"${uploadZipFile}")
+          uploadResponse=$(printf 'header = "x-apikey: %s"\n' "$VIRUSTOTAL_API_KEY" | curl -K - -sq -XPOST "${uploadUrl}" --form file=@"${uploadZipFile}")
           analysedId=$(echo "$uploadResponse" | jq -r '.data.id' 2>/dev/null || true)
 
           if [ -z "$analysedId" ] || [ "$analysedId" == "null" ]; then
@@ -139,7 +139,7 @@ jobs:
           echo "Url to check: ${url}"
 
           # Upload Url to VirusTotal
-          analysedId=$(curl -sq -XPOST https://www.virustotal.com/api/v3/urls -H "x-apikey: $VIRUSTOTAL_API_KEY" --form url=${url} | jq -r '.data.id')
+          analysedId=$(printf 'header = "x-apikey: %s"\n' "$VIRUSTOTAL_API_KEY" | curl -K - -sq -XPOST https://www.virustotal.com/api/v3/urls --form url=${url} | jq -r '.data.id')
 
           if [ $analysedId == "null" ]; then
             echo 'Status is null, something went wrong';
@@ -160,7 +160,7 @@ jobs:
               echo "Current status: ${analyzeStatus}"; break;
             else
               echo "Current status: ${analyzeStatus}, retries left: ${countOperations} ";
-              analyzeStatus=$(curl -sq -XGET https://www.virustotal.com/api/v3/analyses/${ANALYZED_ID} -H "x-apikey: $VIRUSTOTAL_API_KEY" | jq -r '.data.attributes.status');
+              analyzeStatus=$(printf 'header = "x-apikey: %s"\n' "$VIRUSTOTAL_API_KEY" | curl -K - -sq -XGET https://www.virustotal.com/api/v3/analyses/${ANALYZED_ID} | jq -r '.data.attributes.status');
 
               sleep $intervalTime;
               countOperations=$[$countOperations - 1];
@@ -175,7 +175,7 @@ jobs:
       - name: Validate analyze
         id: validate
         run: |
-          analyzeStats=$(curl -sq -XGET https://www.virustotal.com/api/v3/analyses/${ANALYZED_ID} -H "x-apikey: $VIRUSTOTAL_API_KEY" | jq -r '.data.attributes.stats')
+          analyzeStats=$(printf 'header = "x-apikey: %s"\n' "$VIRUSTOTAL_API_KEY" | curl -K - -sq -XGET https://www.virustotal.com/api/v3/analyses/${ANALYZED_ID} | jq -r '.data.attributes.stats')
           analazedHarmless=$(echo ${analyzeStats} | jq '.harmless')
           analazedMalicious=$(echo ${analyzeStats} | jq '.malicious')
           analazedSuspicious=$(echo ${analyzeStats} | jq '.suspicious')
@@ -199,7 +199,7 @@ jobs:
           BUILD_NAME=$BUILD_NAME FILE_NAME=$FILE_NAME VIRUS_CHECK_FAILED=$FAILED node .github/virustotal-report.js
 
           BUILD_NAME=$BUILD_NAME FILE_NAME=$FILE_NAME VIRUS_CHECK_FAILED=$FAILED node .github/virustotal-report.js &&
-          curl -H "Content-type: application/json" --data @$FILE_NAME -H "Authorization: Bearer ${SLACK_TEST_REPORT_KEY}" -X POST https://slack.com/api/chat.postMessage
+          printf 'header = "Authorization: Bearer %s"\n' "$SLACK_TEST_REPORT_KEY" | curl -K - -H "Content-type: application/json" --data @$FILE_NAME -X POST https://slack.com/api/chat.postMessage
 
           if [ "$FAILED" == "true" ]; then
             echo 'Found dangers';

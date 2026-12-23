@@ -24,8 +24,13 @@ jobs:
           GOOGLE_SPREADSHEET_DEPENDENCIES_ID: ${{ secrets.GOOGLE_SPREADSHEET_DEPENDENCIES_ID }}
         run: |
           npm i -g license-checker
+          umask 077
           echo "$GOOGLE_ACCOUNT_SERVICE_KEY_BASE64" | base64 -id > gasKey.json
           SPREADSHEET_ID=$GOOGLE_SPREADSHEET_DEPENDENCIES_ID node .github/deps-licenses-report.js
+
+      - name: Remove Google service account key
+        if: always()
+        run: rm -f gasKey.json
 
       - uses: actions/upload-artifact@v7
         with:
