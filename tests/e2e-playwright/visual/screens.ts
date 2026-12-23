@@ -1,4 +1,5 @@
 import { Locator, Page } from '@playwright/test';
+import { PLUGIN_STATES } from './plugins';
 import {
   BROWSER_OVERLAYS,
   DATABASES_LIST_OVERLAYS,
@@ -38,6 +39,8 @@ export interface Screen {
   open: (ctx: ScreenContext) => Promise<void>;
   /** Undoes state that `open` changed outside the page (settings, seeded data), so later screens are unaffected. */
   cleanup?: (ctx: ScreenContext) => Promise<void>;
+  /** Set when `open` changes keys, so the browser database is seeded again afterwards. */
+  mutatesData?: boolean;
   /** Extra elements to hide on this screen, on top of the values every screen masks. */
   mask?: (page: Page) => Locator[];
   /** `allow` keeps CSS animations running. Toasts close from an animation, so they need it. */
@@ -81,6 +84,7 @@ export const SCREENS: Screen[] = [
   // Workbench
   { name: 'workbench', routes: ['workbench'], open: ({ workbenchPage, databaseId }) => workbenchPage.goto(databaseId) },
   ...WORKBENCH_STATES,
+  ...PLUGIN_STATES,
 
   // Pub/Sub
   { name: 'pubsub', routes: ['pubSub'], open: ({ pubSubPage, databaseId }) => pubSubPage.goto(databaseId) },
