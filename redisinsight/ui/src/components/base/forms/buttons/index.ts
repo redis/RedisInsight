@@ -10,4 +10,8 @@ export { ToggleButton } from 'uiSrc/components/base/forms/buttons/ToggleButton'
 
 export type { IconType } from 'uiSrc/components/base/forms/buttons/IconButton'
 
-export { Button as RedisUIButton, TextButton } from '@redis-ui/components'
+export {
+  Button as RedisUIButton,
+  IconButton as RedisUIIconButton,
+  TextButton,
+} from '@redis-ui/components'

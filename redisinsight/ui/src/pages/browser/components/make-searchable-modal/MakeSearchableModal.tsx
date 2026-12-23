@@ -1,5 +1,5 @@
 import React from 'react'
-import { useTheme } from '@redis-ui/styles'
+import { useAppTheme } from 'uiSrc/theme'
 
 import { Modal } from 'uiSrc/components/base/display'
 import { Text } from 'uiSrc/components/base/text'
@@ -27,7 +27,7 @@ export const MakeSearchableModal = ({
   onCancel,
 }: MakeSearchableModalProps) => {
   const { t } = useTranslation()
-  const theme = useTheme()
+  const theme = useAppTheme()
   const Illustration =
     theme.name === 'dark' ? MakeSearchableImgDark : MakeSearchableImg
 

@@ -11,8 +11,8 @@
   text-align: left;
   letter-spacing: 0;
   white-space: pre-line;
-  color: var(--euiTextSubduedColor) !important;
-  border-top: 1px solid var(--euiColorLightShade);
+  color: var(--riColorTextSubdued) !important;
+  border-top: 1px solid var(--riColorLightShade);
 
   font: normal normal normal 14px/17px Inconsolata;
 
@@ -152,13 +152,13 @@
 .itemArgs {
   word-break: break-word;
   padding-right: 10px;
-  color: var(--euiTextSubduedColorHover);
+  color: var(--riColorTextSubduedHover);
 }
 
 .itemArgs__compressed {
   max-width: 330px;
   width: max-content;
-  color: var(--euiTextSubduedColorHover);
+  color: var(--riColorTextSubduedHover);
 }
 
 .item {
@@ -178,9 +178,9 @@
 .monitorWrapper {
   height: 100%;
   white-space: pre-line;
-  border-top: 1px solid var(--euiColorLightShade);
-  border-left: 1px solid var(--euiColorLightShade);
-  border-right: 1px solid var(--euiColorLightShade);
+  border-top: 1px solid var(--riColorLightShade);
+  border-left: 1px solid var(--riColorLightShade);
+  border-right: 1px solid var(--riColorLightShade);
 }
 
 .scrollDivRef {

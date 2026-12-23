@@ -39,7 +39,7 @@ import { Text, Title } from 'uiSrc/components/base/text'
 
 import { Loader } from 'uiSrc/components/base/display'
 import { Col, FlexItem, Row } from 'uiSrc/components/base/layout/flex'
-import { Link } from '@redis-ui/components'
+import { RedisUILink as Link } from 'uiSrc/components/base/link'
 import { Trans, useTranslation } from 'uiSrc/i18n'
 import { StyledRdiDatabaseConfigContainer } from 'uiSrc/pages/rdi/pipeline-management/pages/config/styles'
 

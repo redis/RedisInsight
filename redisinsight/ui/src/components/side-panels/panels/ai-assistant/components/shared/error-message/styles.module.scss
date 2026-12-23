@@ -1,5 +1,5 @@
 .errorMessage {
-  color: var(--euiColorMediumShade);
+  color: var(--riColorMediumShade);
   font-size: 11px;
   font-style: italic;
   max-width: 80%;
@@ -7,7 +7,7 @@
   align-self: flex-end;
 
   :global(a) {
-    color: var(--euiColorMediumShade) !important;
+    color: var(--riColorMediumShade) !important;
   }
 }
 

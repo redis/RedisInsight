@@ -16,7 +16,7 @@
   margin: 0 !important;
 
   .listItem::marker {
-    color: var(--euiTextSubduedColor);
+    color: var(--riColorTextSubdued);
   }
 
   .listItem.insights::marker {
@@ -30,7 +30,7 @@
   padding: 3px 6px;
 
   &.insights {
-    background-color: var(--euiColorLightestShade) !important;
+    background-color: var(--riColorLightestShade) !important;
   }
 
   code {

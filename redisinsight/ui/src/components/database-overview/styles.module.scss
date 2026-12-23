@@ -31,7 +31,7 @@
   min-width: 58px;
 
   padding: 0 14px;
-  color: var(--euiTextSubduedColor);
+  color: var(--riColorTextSubdued);
 
   &:not(:last-child) {
     border-right: 1px solid var(--separatorColor);
@@ -39,7 +39,7 @@
 }
 
 .icon {
-  color: var(--euiColorMediumShade);
+  color: var(--riColorMediumShade);
   margin-right: 6px;
   width: auto !important;
   height: 14px !important;

@@ -34,7 +34,7 @@
   text-align: center;
   font-size: 14px !important;
   line-height: 16.8px !important;
-  color: var(--euiTextSubduedColor) !important;
+  color: var(--riColorTextSubdued) !important;
 }
 
 .listContainer {
@@ -45,13 +45,13 @@
     padding-left:10px !important;
     font-size: 14px !important;
     line-height: 16.8px !important;
-    color: var(--euiTextSubduedColor) !important;
+    color: var(--riColorTextSubdued) !important;
   }
 
   .loading {
     margin-right: 8px;
     border-color: var(--separatorDropdownColor) !important;
-    border-top-color: var(--euiColorGhost) !important;
+    border-top-color: var(--riColorGhost) !important;
   }
 }
 
@@ -59,7 +59,7 @@
   :global(.euiListGroupItem-isActive), :global(.euiListGroupItem:hover),
   :global(.RI-list-group-item.isActive), :global(.RI-list-group-item:hover) {
     background-color: var(--hoverInListColorDarken) !important;
-    color: var(--euiTextSubduedColorHover) !important;
+    color: var(--riColorTextSubduedHover) !important;
     border-left-color: var(--externalLinkColor) !important;
     border-left-width: 3px !important;
     border-left-style: solid !important;
@@ -70,7 +70,7 @@
 .footerContainer {
   padding: 12px 16px;
   .homePageLink {
-    color: var(--euiTextSubduedColor) !important;
+    color: var(--riColorTextSubdued) !important;
     font-size: 14px !important;
     cursor: pointer;
     &:hover {

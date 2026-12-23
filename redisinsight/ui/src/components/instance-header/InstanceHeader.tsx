@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useAppDispatch, useAppSelector } from 'uiSrc/slices/hooks'
 import { useHistory } from 'react-router-dom'
 import cx from 'classnames'
-import { useTheme } from '@redis-ui/styles'
+import { useAppTheme } from 'uiSrc/theme'
 import { Environment } from 'apiClient'
 
 import { FeatureFlags, Pages } from 'uiSrc/constants'
@@ -64,7 +64,7 @@ export interface Props {
 
 const InstanceHeader = ({ onChangeDbIndex }: Props) => {
   const { t } = useTranslation()
-  const theme = useTheme()
+  const theme = useAppTheme()
   const {
     name = '',
     host = '',

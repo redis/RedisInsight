@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { useAppDispatch, useAppSelector } from 'uiSrc/slices/hooks'
-import { ToastVariant } from '@redis-ui/components'
-import { riToast } from 'uiSrc/components/base/display/toast'
+import { ToastVariant, riToast } from 'uiSrc/components/base/display/toast'
 import { messagesSelector, removeMessage } from 'uiSrc/slices/app/notifications'
 import { IMessage } from 'uiSrc/slices/interfaces'
 import { setReleaseNotesViewed } from 'uiSrc/slices/app/info'

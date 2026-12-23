@@ -3,7 +3,7 @@
   line-height: 34px;
   width: 100%;
   overflow: hidden;
-  background-color: var(--euiPageBackgroundColor);
+  background-color: var(--riColorPageBackground);
 
   padding: 0 10px 0 16px;
   z-index: 10;
@@ -36,7 +36,7 @@
   align-items: center;
   :global {
     .euiIcon {
-      color: var(--euiColorPrimary);
+      color: var(--riColorPrimary);
       margin-right: 8px;
     }
   }

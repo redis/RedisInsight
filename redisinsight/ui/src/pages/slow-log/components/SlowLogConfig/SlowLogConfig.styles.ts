@@ -1,7 +1,10 @@
 import styled from 'styled-components'
 import { Col } from 'uiSrc/components/base/layout/flex'
 import { TextInput } from 'uiSrc/components/base/inputs'
-import { theme } from '@redis-ui/styles'
+import { appThemes } from 'uiSrc/theme'
+
+// Spacing tokens are the same in every mode.
+const theme = appThemes.light
 
 export const StyledContainer = styled(Col)<{ $isCluster?: boolean }>`
   width: ${({ $isCluster }) => ($isCluster ? '394px' : '550px')};

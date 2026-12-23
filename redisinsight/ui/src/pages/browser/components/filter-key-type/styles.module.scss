@@ -10,7 +10,7 @@
         display: flex;
         align-items: center;
         height: 36px !important;
-        background-color: var(--euiColorEmptyShade) !important;
+        background-color: var(--riColorEmptyShade) !important;
         box-shadow: none !important;
         border: 1px solid var(--controlsBorderColor) !important;
         border-left: 0 !important;
@@ -20,7 +20,7 @@
         &.euiSuperSelect--isOpen__button,
         &:focus,
         &:not(:disabled):hover {
-          background-color: var(--euiColorEmptyShade) !important;
+          background-color: var(--riColorEmptyShade) !important;
         }
       }
     }
@@ -32,7 +32,7 @@
     }
     .euiPopover.euiPopover-isOpen {
       .euiIcon {
-        color: var(--euiTextSubduedColorHover);
+        color: var(--riColorTextSubduedHover);
       }
     }
     .euiFormControlLayoutIcons {
@@ -55,7 +55,7 @@
   height: 30px;
   line-height: 14px !important;
   padding: 4px !important;
-  background-color: var(--euiColorEmptyShade);
+  background-color: var(--riColorEmptyShade);
 
   &:hover,
   &:focus {
@@ -88,7 +88,7 @@
   }
   .allTypesIcon {
     cursor: not-allowed;
-    color: var(--euiTextSubduedColor);
+    color: var(--riColorTextSubdued);
   }
 
   :global(.euiFormControlLayoutIcons) {

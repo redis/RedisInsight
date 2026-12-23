@@ -13,7 +13,7 @@ import {
 import { ConfigDBStorageItem } from 'uiSrc/constants/storage'
 import { GetServerInfoResponse } from 'apiClient'
 import { RiToastType } from 'uiSrc/components/base/display/toast/RiToast'
-import { ToastVariant } from '@redis-ui/components'
+import { ToastVariant } from 'uiSrc/components/base/display/toast'
 
 export interface CustomError {
   details?: any[]

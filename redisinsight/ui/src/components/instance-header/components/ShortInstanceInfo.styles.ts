@@ -13,7 +13,7 @@ export const SeparatorLine = styled.div`
   width: 100%;
   height: 1px;
   background-color: var(
-    --euiToastSuccessBorderColor
+    --riColorToastSuccessBorder
   ); // TODO: use theme color when designs are available
 `
 

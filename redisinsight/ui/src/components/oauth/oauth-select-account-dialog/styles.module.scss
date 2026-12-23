@@ -2,7 +2,7 @@
   width: 612px !important;
   min-width: 612px !important;
   padding: 40px;
-  background-color: var(--euiColorLightestShade);
+  background-color: var(--riColorLightestShade);
 }
 
 .content {
@@ -31,7 +31,7 @@
   color: var(--htmlColor) !important;
   span {
     padding-left: 6px;
-    color: var(--euiTextSubduedColor) !important;
+    color: var(--riColorTextSubdued) !important;
   }
 }
 

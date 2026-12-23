@@ -22,7 +22,7 @@
     font-size: 13px !important;
     line-height: 18px !important;
     padding-top: 6px;
-    color: var(--euiColorMediumShade) !important;
+    color: var(--riColorMediumShade) !important;
   }
 }
 
@@ -36,7 +36,7 @@
   display: flex;
   flex-grow: 1;
   width: 100%;
-  border: 1px solid var(--euiColorLightestShade);
+  border: 1px solid var(--riColorLightestShade);
   padding-top: 4px;
   padding-left: 12px;
   position: relative;
@@ -54,11 +54,11 @@
 
 .key {
   padding-right: 12px;
-  color: var(--euiTextSubduedColor);
+  color: var(--riColorTextSubdued);
 }
 
 .error {
-  color: var(--euiColorColorDanger) !important;
+  color: var(--riColorDanger) !important;
   word-break: break-word;
 }
 

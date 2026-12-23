@@ -84,11 +84,11 @@
 }
 
 .declineBtn:hover {
-  color: var(--euiColorColorDanger) !important;
+  color: var(--riColorDanger) !important;
 }
 
 .applyBtn:hover:not([class*="isDisabled"]) {
-  color: var(--euiColorPrimary) !important;
+  color: var(--riColorPrimary) !important;
 }
 
 .keyHiddenText {
@@ -110,14 +110,14 @@
 .popoverPanel:global(.euiPanel--paddingMedium) {
   width: 296px !important;
   padding: 24px 30px !important;
-  border: 1px solid var(--euiColorPrimary) !important;
+  border: 1px solid var(--riColorPrimary) !important;
   background-color: var(--browserTableRowEven) !important;
 
   :global(.euiPopover__panelArrow:after) {
     border-left-color: var(--browserTableRowEven) !important;
   }
   :global(.euiPopover__panelArrow:before) {
-    border-left-color: var(--euiColorPrimary) !important;
+    border-left-color: var(--riColorPrimary) !important;
   }
 }
 

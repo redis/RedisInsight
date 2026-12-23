@@ -1,8 +1,10 @@
 import React, { useCallback } from 'react'
-import { IconButton } from '@redis-ui/components'
+import {
+  Button,
+  RedisUIIconButton as IconButton,
+} from 'uiSrc/components/base/forms/buttons'
 
 import { useTranslation } from 'uiSrc/i18n'
-import { Button } from 'uiSrc/components/base/forms/buttons'
 
 import { ActionsCellProps } from '../../IndexList.types'
 import {

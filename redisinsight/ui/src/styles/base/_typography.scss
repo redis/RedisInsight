@@ -66,25 +66,25 @@ body {
 
 .euiText h4,
 .euiText dt {
-  color: var(--euiTextSubduedColor) !important;
+  color: var(--riColorTextSubdued) !important;
 }
 
 .euiTextColor--danger {
-  color: var(--euiColorDangerText) !important;
+  color: var(--riColorDangerText) !important;
 }
 
 .euiTextColor--warning,
 .euiTextColor--warning.warning--light,
 .euiIcon--warning.warning--light {
-  color: var(--euiColorWarningLight) !important;
+  color: var(--riColorWarningLight) !important;
 }
 
 .euiTextColor--subdued {
-  color: var(--euiTextSubduedColor) !important;
+  color: var(--riColorTextSubdued) !important;
 }
 
 .euiIcon--ghost {
-  color: var(--euiColorGhost) !important;
+  color: var(--riColorGhost) !important;
 }
 
 .euiContextMenuItem,
@@ -101,5 +101,5 @@ body {
 }
 
 .euiButtonIcon--success {
-  color: var(--euiColorSuccess) !important;
+  color: var(--riColorSuccess) !important;
 }

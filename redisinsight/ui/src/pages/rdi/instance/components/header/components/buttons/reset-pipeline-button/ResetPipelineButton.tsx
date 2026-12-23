@@ -4,8 +4,11 @@ import { Spacer } from 'uiSrc/components/base/layout/spacer'
 import { RiTooltip } from 'uiSrc/components'
 import { useTranslation } from 'uiSrc/i18n'
 import styles from '../styles.module.scss'
-import { Button, TextButton } from '@redis-ui/components'
-import { ResetIcon } from '@redis-ui/icons'
+import {
+  RedisUIButton as Button,
+  TextButton,
+} from 'uiSrc/components/base/forms/buttons'
+import { ResetIcon } from 'uiSrc/components/base/icons'
 
 export interface PipelineButtonProps {
   onClick: () => void

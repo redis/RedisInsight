@@ -57,7 +57,7 @@ $paddingCell: 12px;
   text-transform: none;
   z-index: 5;
   padding: $paddingCell;
-  background-color: var(--euiColorEmptyShade);
+  background-color: var(--riColorEmptyShade);
 
   &Sortable {
     &:hover {
@@ -71,7 +71,7 @@ $paddingCell: 12px;
   background-color: var(--browserTableRowEven);
 }
 .gridItemEven {
-  background-color: var(--euiColorEmptyShade);
+  background-color: var(--riColorEmptyShade);
 }
 
 .disableScroll {

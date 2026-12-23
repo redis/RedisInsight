@@ -4,7 +4,7 @@
   max-height: 184px;
   width: 100%;
   border: none !important;
-  border-top: 1px solid var(--euiColorPrimary);
+  border-top: 1px solid var(--riColorPrimary);
   padding: 12px 20px;
   scroll-padding-bottom: 72px;
 
@@ -26,7 +26,7 @@
 }
 
 .appendInfo {
-  color: var(--euiTextSubduedColor);
+  color: var(--riColorTextSubdued);
   font-size: 12px !important;
 
   display: flex;

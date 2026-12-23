@@ -38,7 +38,8 @@ import {
   StyledRegionSelectDescription,
   StyledSubTitle,
 } from './OAuthSelectPlan.styles'
-import { BoxSelectionGroupBox, CountryFlag } from '@redis-ui/components'
+import type { BoxSelectionGroupBox } from 'uiSrc/components/base/forms/box-selection-group'
+import { CountryFlag } from 'uiSrc/components/base/display/country-flag'
 
 export const DEFAULT_REGIONS = ['us-east-2', 'asia-northeast1']
 export const DEFAULT_PROVIDER = OAuthProvider.AWS

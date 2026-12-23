@@ -4,7 +4,7 @@
 }
 
 .error {
-  color: var(--euiColorDangerText) !important;
+  color: var(--riColorDangerText) !important;
 }
 
 :global(body .footerAddDatabase .empty-btn) {
@@ -12,12 +12,12 @@
 
   &:hover,
   &:active {
-    background-color: var(--euiTooltipBackgroundColor);
+    background-color: var(--riColorTooltipBackground);
   }
 }
 
 .errorForm {
-  color: var(--euiColorDangerText) !important;
+  color: var(--riColorDangerText) !important;
   padding-top: 25px;
   display: inline-block;
 }
@@ -73,13 +73,13 @@
 }
 
 #dbAliasInputIcon {
-  color: var(--euiTextSubduedColor) !important;
+  color: var(--riColorTextSubdued) !important;
   width: 32px !important;
 }
 
 .message {
   font-family: 'Graphik', sans-serif;
-  color: var(--euiTextSubduedColor) !important;
+  color: var(--riColorTextSubdued) !important;
 }
 
 .link {

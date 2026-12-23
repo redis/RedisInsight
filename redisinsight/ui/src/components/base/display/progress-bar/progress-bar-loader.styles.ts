@@ -1,4 +1,4 @@
-import { Theme, theme } from '@redis-ui/styles'
+import type { AppTheme } from 'uiSrc/theme'
 import { ReactNode } from 'react'
 import styled, { css, keyframes } from 'styled-components'
 
@@ -10,7 +10,7 @@ interface LoaderBarProps {
 }
 
 export type ColorType = EuiColorNames | (string & {})
-type ThemeColors = typeof theme.semantic.color
+type ThemeColors = AppTheme['semantic']['color']
 
 export const getBarBackgroundColor = (
   themeColors: ThemeColors,
@@ -34,7 +34,7 @@ export const getBarBackgroundColor = (
 
 export interface MapProps extends LoaderBarProps {
   $color?: ColorType
-  theme: Theme
+  theme: AppTheme
 }
 
 export const getColorBackgroundStyles = ({ $color, theme }: MapProps) => {

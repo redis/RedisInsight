@@ -13,7 +13,7 @@
   }
 
   .breadCrumbLink {
-    color: var(--euiColorPrimary) !important;
+    color: var(--riColorPrimary) !important;
     font-size: 14px !important;
     line-height: 20px;
     font-weight: 400;
@@ -57,7 +57,7 @@
 }
 
 .infoIcon {
-  color: var(--euiColorMediumShade);
+  color: var(--riColorMediumShade);
 }
 
 .buttonDbIndex {
@@ -77,7 +77,7 @@
 }
 
 .divider {
-  color: var(--euiTextSubduedColor);
+  color: var(--riColorTextSubdued);
   font-size: 14px;
   line-height: 20px;
   font-weight: 400;

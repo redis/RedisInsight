@@ -1,4 +1,4 @@
-import { Table } from '@redis-ui/table'
+import { Table } from 'uiSrc/components/base/layout/table'
 import styled from 'styled-components'
 import { Col } from 'uiSrc/components/base/layout/flex'
 

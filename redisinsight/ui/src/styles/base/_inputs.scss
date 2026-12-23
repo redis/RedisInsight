@@ -23,7 +23,7 @@ input[name='sshPassphrase'] ~ .euiFormControlLayoutIcons {
 
 .euiComboBox.euiComboBox-isOpen .euiComboBox__inputWrap {
   background-image: none !important;
-  border-bottom: solid 2px var(--euiColorPrimary) !important;
+  border-bottom: solid 2px var(--riColorPrimary) !important;
 }
 .euiComboBox .euiComboBox__inputWrap {
   .euiComboBoxPill {
@@ -34,7 +34,7 @@ input[name='sshPassphrase'] ~ .euiFormControlLayoutIcons {
     margin-left: 8px;
     margin-right: 3px;
     border-radius: 50%;
-    background-color: var(--euiColorPrimary);
+    background-color: var(--riColorPrimary);
     color: var(--rdiSecondaryBgColor);
     width: 13px;
     height: 13px;

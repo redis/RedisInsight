@@ -2,7 +2,7 @@ import React from 'react'
 
 import { Tag } from 'uiSrc/slices/interfaces/tag'
 import { RiTooltip } from 'uiSrc/components'
-import { Chip } from '@redis-ui/components'
+import { Chip } from 'uiSrc/components/base/display/chip'
 import { Col, Row } from 'uiSrc/components/base/layout/flex'
 import { Text } from 'uiSrc/components/base/text'
 

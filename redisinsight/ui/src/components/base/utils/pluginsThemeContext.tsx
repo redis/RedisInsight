@@ -1,16 +1,13 @@
 import React, { useLayoutEffect, useState } from 'react'
 import { ThemeProvider as StyledThemeProvider } from 'styled-components'
-import { CommonStyles, themesDefault } from '@redis-ui/styles'
-import 'modern-normalize/modern-normalize.css'
-import '@redis-ui/styles/normalized-styles.css'
-import '@redis-ui/styles/fonts.css'
 import { GlobalStyles } from 'uiSrc/styles/globalStyles'
+import { appThemes, AppColorVariables, CommonStyles } from 'uiSrc/theme'
 
 interface Props {
   children: React.ReactNode
 }
 
-const { light: themeLight, dark: themeDark } = themesDefault
+const { light: themeLight, dark: themeDark } = appThemes
 export const defaultState = {
   theme: themeLight,
 }
@@ -33,6 +30,7 @@ export const ThemeProvider = ({ children }: Props) => {
     <PluginsThemeContext.Provider value={{ theme }}>
       <StyledThemeProvider theme={theme}>
         <CommonStyles />
+        <AppColorVariables $mode={theme === themeDark ? 'dark' : 'light'} />
         <GlobalStyles />
         {children}
       </StyledThemeProvider>

@@ -3,13 +3,13 @@
   position: absolute;
   right: 14px;
   top: calc(50% - 11px);
-  color: var(--euiTextColor);
+  color: var(--riColorText);
   width: 20px;
   height: 20px;
 }
 
 .link {
-  border: 1px solid var(--euiColorSecondary);
+  border: 1px solid var(--riColorSecondary);
   padding: 6px 16px;
   letter-spacing: normal;
   border-radius: 4px;
@@ -53,14 +53,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: 1;
-    color: var(--euiTextSubduedColor) !important;
+    color: var(--riColorTextSubdued) !important;
   }
 
   .icon {
     position: absolute;
     right: 14px;
     top: calc(50% - 11px);
-    color: var(--euiTextColor);
+    color: var(--riColorText);
     width: 20px;
     height: 20px;
   }

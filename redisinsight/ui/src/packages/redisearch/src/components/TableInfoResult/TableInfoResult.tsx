@@ -83,7 +83,7 @@ const TableInfoResult = React.memo((props: Props) => {
           <Text className="row" size="s">
             Options:{' '}
             {result?.index_options?.length ? (
-              <ColorText style={{ color: 'var(--euiColorFullShade)' }}>
+              <ColorText style={{ color: 'var(--riColorFullShade)' }}>
                 {result?.index_options?.join(', ')}
               </ColorText>
             ) : (

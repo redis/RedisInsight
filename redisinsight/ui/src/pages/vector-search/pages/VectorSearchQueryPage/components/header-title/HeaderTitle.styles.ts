@@ -17,7 +17,6 @@ export const BreadcrumbLink = styled.button`
 
 export const SlashSeparator = styled.span`
   color: ${({ theme }) => theme.semantic.color.text.neutral500};
-  font-size: ${({ theme }) => theme.core.font.fontSize200};
   font-weight: 400;
   line-height: 1;
 `

@@ -4,9 +4,9 @@ import {
   IndicatorSyncedIcon,
   IndicatorSyncstoppedIcon,
   IndicatorSyncerrorIcon,
-} from '@redis-ui/icons'
+  IconProps,
+} from 'uiSrc/components/base/icons'
 import { PipelineState, PipelineStatus } from 'uiSrc/slices/interfaces'
-import { IconProps } from 'uiSrc/components/base/icons'
 import { IconType } from 'uiSrc/components/base/forms/buttons'
 import { Maybe } from 'uiSrc/utils'
 import i18n from 'uiSrc/i18n'

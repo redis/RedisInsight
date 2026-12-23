@@ -6,7 +6,7 @@ $outer-height-mobile: 340px;
   max-height: calc(100vh - #{$outer-height});
 
   overflow: hidden;
-  color: var(--euiTextSubduedColor);
+  color: var(--riColorTextSubdued);
   flex: 1;
   position: relative;
 
@@ -48,7 +48,7 @@ $outer-height-mobile: 340px;
 
 .stringFooterBtn {
   &:global(.euiButton) {
-    color: var(--euiTextSubduedColor) !important;
+    color: var(--riColorTextSubdued) !important;
     font-size: 13px;
     height: auto !important;
     padding: 4px 8px;

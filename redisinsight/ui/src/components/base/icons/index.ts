@@ -6,3 +6,5 @@ export * from './RiIcon'
 export * from './RiHighlightedIcon'
 // Export all individual icons from the registry
 export * from './iconRegistry'
+// Icons that are exposed by the component library under their own names
+export * from './libraryIcons'

@@ -29,10 +29,10 @@ $cellPaddingWidth: 12px;
       }
 
       & > div:hover {
-        background: var(--euiColorLightestShade);
+        background: var(--riColorLightestShade);
 
         .value-table-actions {
-          background-color: var(--euiColorLightestShade) !important;
+          background-color: var(--riColorLightestShade) !important;
         }
 
         .streamItem {
@@ -40,7 +40,7 @@ $cellPaddingWidth: 12px;
         }
 
         .streamItemId {
-          color: var(--euiTextSubduedColor) !important;
+          color: var(--riColorTextSubdued) !important;
         }
       }
     }
@@ -88,7 +88,7 @@ $cellPaddingWidth: 12px;
 }
 
 :global(.streamItemId) {
-  color: var(--euiColorMediumShade) !important;
+  color: var(--riColorMediumShade) !important;
   display: flex;
 }
 

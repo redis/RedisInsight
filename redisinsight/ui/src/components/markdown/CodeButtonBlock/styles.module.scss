@@ -61,11 +61,11 @@
 
 .copyBtn {
   &:global(.euiButton) {
-    color: var(--euiTextSubduedColor) !important;
+    color: var(--riColorTextSubdued) !important;
 
     :global(.euiButton__text) {
       margin-inline-start: 4px !important;
-      color: var(--euiTextSubduedColor) !important;
+      color: var(--riColorTextSubdued) !important;
     }
   }
 }

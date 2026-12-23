@@ -20,7 +20,11 @@ import { addErrorNotification } from 'uiSrc/slices/app/notifications'
 
 import { Text, Title } from 'uiSrc/components/base/text'
 import { Col, FlexItem, Row } from 'uiSrc/components/base/layout/flex'
-import { IconButton } from 'uiSrc/components/base/forms/buttons'
+import {
+  IconButton,
+  RedisUIButton as Button,
+  TextButton,
+} from 'uiSrc/components/base/forms/buttons'
 import {
   PlayFilledIcon,
   CancelSlimIcon,
@@ -35,7 +39,6 @@ import {
   defaultValueRender,
 } from 'uiSrc/components/base/forms/select/RiSelect'
 import { DryRunPanelContainer } from 'uiSrc/pages/rdi/pipeline-management/components/jobs-panel/styles'
-import { Button, TextButton } from '@redis-ui/components'
 import { Trans, useTranslation } from 'uiSrc/i18n'
 
 export interface Props {

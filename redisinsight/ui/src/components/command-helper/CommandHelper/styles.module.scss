@@ -6,8 +6,8 @@
   background-color: var(--browserTableRowEven);
   text-align: left;
   letter-spacing: 0;
-  color: var(--euiTextSubduedColor) !important;
-  border-top: 1px solid var(--euiColorLightShade);
+  color: var(--riColorTextSubdued) !important;
+  border-top: 1px solid var(--riColorLightShade);
 
   z-index: 10;
   overflow: hidden;
@@ -61,7 +61,7 @@
     normal normal 500 14px/17px Graphik,
     sans-serif !important;
   letter-spacing: -0.14px;
-  color: var(--euiTextSubduedColorHover);
+  color: var(--riColorTextSubduedHover);
   padding-bottom: 3px;
 }
 
@@ -69,7 +69,7 @@
   padding: 3px 10px;
   margin: 0 -10px;
   &:nth-child(2n) {
-    background-color: var(--euiColorEmptyShade);
+    background-color: var(--riColorEmptyShade);
   }
 }
 .badge {
@@ -81,7 +81,7 @@
 
 .commandHelperWrapper {
   height: 100%;
-  border-top: 1px solid var(--euiColorLightShade);
-  border-left: 1px solid var(--euiColorLightShade);
-  border-right: 1px solid var(--euiColorLightShade);
+  border-top: 1px solid var(--riColorLightShade);
+  border-left: 1px solid var(--riColorLightShade);
+  border-right: 1px solid var(--riColorLightShade);
 }

@@ -1,7 +1,7 @@
 import React, { Ref, useEffect, useRef, useState } from 'react'
 import cx from 'classnames'
 
-import { useTheme } from '@redis-ui/styles'
+import { useAppTheme } from 'uiSrc/theme'
 
 import * as keys from 'uiSrc/constants/keys'
 import { RiTooltip } from 'uiSrc/components/base'
@@ -113,7 +113,7 @@ const InlineItemEditor = (props: Props) => {
   const [value, setValue] = useState<string>(initialValue)
   const [isError, setIsError] = useState<boolean>(false)
   const [isShowApprovePopover, setIsShowApprovePopover] = useState(false)
-  const theme = useTheme()
+  const theme = useAppTheme()
 
   const size = theme.components.iconButton.sizes[iconSize ?? 'M']
 

@@ -7,7 +7,7 @@ $breakpoint-m: 1050px;
     min-width: 762px;
   }
   &:nth-of-type(even) {
-    background-color: var(--euiColorEmptyShade) !important;
+    background-color: var(--riColorEmptyShade) !important;
   }
   &:nth-of-type(odd) {
     background-color: var(--browserTableRowEven) !important;
@@ -28,7 +28,7 @@ $breakpoint-m: 1050px;
     width: 100%;
     height: 100%;
     z-index: 110;
-    background-color: var(--euiColorEmptyShade);
+    background-color: var(--riColorEmptyShade);
 
     :global(.queryResultsContainer) {
       max-height: calc(100% - 45px);

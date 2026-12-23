@@ -55,7 +55,7 @@ $footerHeight: 38px;
   :global {
     .ReactVirtualized__Table__headerRow {
       cursor: initial !important;
-      border-bottom: 1px solid var(--euiColorLightShade);
+      border-bottom: 1px solid var(--riColorLightShade);
     }
     .ReactVirtualized__Grid__innerScrollContainer {
       & > div:hover {
@@ -105,7 +105,7 @@ $footerHeight: 38px;
 
     & > div:first-of-type {
       border-left: 3px solid transparent;
-      border-left-color: var(--euiColorPrimary) !important;
+      border-left-color: var(--riColorPrimary) !important;
     }
   }
 
@@ -151,8 +151,8 @@ $footerHeight: 38px;
   padding: 8px;
   display: flex;
   align-items: center;
-  border-top: 1px solid var(--euiColorLightShade);
-  background-color: var(--euiColorEmptyShade);
+  border-top: 1px solid var(--riColorLightShade);
+  background-color: var(--riColorEmptyShade);
   & > div {
     min-width: 100px;
     margin-right: 8px;

@@ -5,7 +5,7 @@ import { expect, fn, screen } from 'storybook/test'
 import { SentinelMasterFactory } from 'uiSrc/mocks/factories/sentinel/SentinelMaster.factory'
 import SentinelDatabases from './SentinelDatabases'
 import type { ModifiedSentinelMaster } from 'uiSrc/slices/interfaces'
-import { RowSelectionState } from '@redis-ui/table'
+import { RowSelectionState } from 'uiSrc/components/base/layout/table'
 import { colFactory, getRowId } from '../../useSentinelDatabasesConfig'
 
 const emptyColumnsMock = colFactory([], () => {})

@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { Col, FlexItem, Row } from 'uiSrc/components/base/layout/flex'
-import { Section } from '@redis-ui/components'
+import { Section } from 'uiSrc/components/base/display/section'
 import { Text } from 'uiSrc/components/base/text'
 import { IStatisticsBlocksSection } from 'uiSrc/slices/interfaces'
 import VerticalDivider from '../../components/vertical-divider'

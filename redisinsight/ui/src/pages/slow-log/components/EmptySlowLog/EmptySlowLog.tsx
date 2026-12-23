@@ -1,5 +1,5 @@
 import React from 'react'
-import { useTheme } from '@redis-ui/styles'
+import { useAppTheme } from 'uiSrc/theme'
 import { useTranslation } from 'uiSrc/i18n'
 import { DurationUnits } from 'uiSrc/constants'
 import { Title } from 'uiSrc/components/base/text/Title'
@@ -20,7 +20,7 @@ export interface Props {
 const EmptySlowLog = (props: Props) => {
   const { durationUnit, slowlogLogSlowerThan } = props
   const { t } = useTranslation()
-  const theme = useTheme()
+  const theme = useAppTheme()
   const icon =
     theme.name === 'dark' ? NoQueryResultsIconDark : NoQueryResultsIcon
 

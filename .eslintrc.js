@@ -9,6 +9,21 @@ const noUnusedVarsConfig = [
   },
 ];
 
+// Force every UI callsite onto the typed Redux hooks so the `AppDispatch`
+// (incl. thunk overload) and `RootState` types are never accidentally dropped.
+const REACT_REDUX_HOOKS_PATH = {
+  name: 'react-redux',
+  importNames: ['useDispatch', 'useSelector'],
+  message:
+    'Use useAppDispatch / useAppSelector from uiSrc/slices/hooks instead.',
+};
+
+const REDIS_UI_IMPORT_PATTERN = {
+  group: ['@redis-ui/*'],
+  message:
+    'Import from uiSrc/components/base (components) or uiSrc/theme (theme) instead.',
+};
+
 module.exports = {
   root: true,
   env: {
@@ -202,14 +217,8 @@ module.exports = {
         'no-restricted-imports': [
           'error',
           {
-            paths: [
-              {
-                name: 'react-redux',
-                importNames: ['useDispatch', 'useSelector'],
-                message:
-                  'Use useAppDispatch / useAppSelector from uiSrc/slices/hooks instead.',
-              },
-            ],
+            paths: [REACT_REDUX_HOOKS_PATH],
+            patterns: [REDIS_UI_IMPORT_PATTERN],
           },
         ],
         'import/order': [
@@ -247,6 +256,22 @@ module.exports = {
       files: ['redisinsight/ui/src/slices/hooks.ts'],
       rules: {
         'no-restricted-imports': 'off',
+      },
+    },
+    // Component library wrappers and the theme module are the only places
+    // that may import `@redis-ui/*` directly.
+    {
+      files: [
+        'redisinsight/ui/src/components/base/**',
+        'redisinsight/ui/src/theme/**',
+      ],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [REACT_REDUX_HOOKS_PATH],
+          },
+        ],
       },
     },
     // UI test files

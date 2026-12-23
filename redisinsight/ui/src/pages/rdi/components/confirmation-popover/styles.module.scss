@@ -6,9 +6,9 @@
 .panelPopover {
   width: 493px;
   padding: 16px 30px !important;
-  border: 1px solid var(--euiColorPrimary) !important;
+  border: 1px solid var(--riColorPrimary) !important;
   :global(.euiPopover__panelArrow:before) {
-    border-bottom-color: var(--euiColorPrimary) !important;
+    border-bottom-color: var(--riColorPrimary) !important;
   }
 }
 

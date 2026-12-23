@@ -3,7 +3,12 @@ import React from 'react'
 import { Text } from 'uiSrc/components/base/text'
 import { FlexItem, Row } from 'uiSrc/components/base/layout/flex'
 import { RiTooltip } from 'uiSrc/components'
-import { DeleteIcon, EditIcon, Icon } from 'uiSrc/components/base/icons'
+import {
+  DeleteIcon,
+  EditIcon,
+  Icon,
+  ToastNotificationIcon,
+} from 'uiSrc/components/base/icons'
 import {
   DestructiveButton,
   IconButton,
@@ -11,7 +16,6 @@ import {
 import ConfirmationPopover from 'uiSrc/pages/rdi/components/confirmation-popover/ConfirmationPopover'
 import ValidationErrorsList from 'uiSrc/pages/rdi/pipeline-management/components/validation-errors-list/ValidationErrorsList'
 import { Indicator } from 'uiSrc/components/base/text/text.styles'
-import { ToastNotificationIcon } from '@redis-ui/icons'
 import { truncateText } from 'uiSrc/utils'
 import { useTranslation } from 'uiSrc/i18n'
 

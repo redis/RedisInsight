@@ -10,7 +10,7 @@
 .content {
   width: 100%;
   height: 100%;
-  background-color: var(--euiColorEmptyShade);
+  background-color: var(--riColorEmptyShade);
 }
 
 .deletePopover {
@@ -60,7 +60,7 @@
 }
 
 :global(.show-cli) .table {
-  border-bottom: 1px solid var(--euiColorLightShade);
+  border-bottom: 1px solid var(--riColorLightShade);
 }
 
 .filter {

@@ -1,10 +1,10 @@
 import styled, { css } from 'styled-components'
 import { Link as RedisUiLink } from '@redis-ui/components'
-import { useTheme } from '@redis-ui/styles'
+import { useAppTheme } from 'uiSrc/theme'
 import { ColorType, MapProps } from './link.types'
 
 const useColorTextStyles = ({ $color }: MapProps = {}) => {
-  const theme = useTheme()
+  const theme = useAppTheme()
   const colors = theme.semantic.color
   const textColors = theme.components.typography.colors
 

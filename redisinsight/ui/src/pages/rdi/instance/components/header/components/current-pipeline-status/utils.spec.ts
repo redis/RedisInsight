@@ -3,7 +3,7 @@ import {
   IndicatorSyncedIcon,
   IndicatorSyncstoppedIcon,
   IndicatorSyncerrorIcon,
-} from '@redis-ui/icons'
+} from 'uiSrc/components/base/icons'
 import { PipelineState, PipelineStatus } from 'uiSrc/slices/interfaces'
 import {
   getStatusToShowFromState,
