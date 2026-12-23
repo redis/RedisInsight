@@ -69,6 +69,10 @@ describe('colorPalette', () => {
     expect(getAppPalette(overridden, 'light').EmptyShade).toBe('#fafafa')
   })
 
+  it('should keep the dark panel lighter than the striped table rows', () => {
+    expect(getAppPalette(appThemes.dark, 'dark').EmptyShade).toBe('#202020')
+  })
+
   it('should build the variable name from the palette key', () => {
     expect(getColorVarName('Primary')).toBe('--riColorPrimary')
   })
