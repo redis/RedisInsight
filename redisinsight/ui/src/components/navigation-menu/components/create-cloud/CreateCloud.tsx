@@ -12,6 +12,7 @@ import { FeatureFlags } from 'uiSrc/constants'
 import { SideBarItem } from 'uiSrc/components/base/layout/sidebar'
 import { SideBarItemIcon } from 'uiSrc/components/base/layout/sidebar/SideBarItemIcon'
 import { Link } from 'uiSrc/components/base/link/Link'
+import type { IconType } from 'uiSrc/components/base/forms/buttons'
 
 const CreateCloud = () => {
   const onCLickLink = (isSSOEnabled: boolean) => {
@@ -54,7 +55,7 @@ const CreateCloud = () => {
               <SideBarItemIcon
                 width="20px"
                 height="20px"
-                icon={CloudIcon}
+                icon={CloudIcon as unknown as IconType}
                 aria-label="cloud-db-icon"
                 data-testid="cloud-db-icon"
               />

@@ -5,7 +5,7 @@ export const Panel = styled(Col)`
   width: 100%;
   height: 100%;
   border: 1px solid ${({ theme }) => theme.semantic.color.border.neutral500};
-  border-radius: ${({ theme }) => theme.components.card.borderRadius};
+  border-radius: ${({ theme }) => theme.core.space.space100};
   background-color: ${({ theme }) =>
     theme.semantic?.color.background.neutral100};
   overflow: auto;

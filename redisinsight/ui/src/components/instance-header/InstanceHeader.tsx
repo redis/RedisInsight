@@ -142,7 +142,7 @@ const InstanceHeader = ({ onChangeDbIndex }: Props) => {
     <InstanceHeaderContainer
       className={cx(styles.container)}
       style={{
-        borderBottom: theme.components.sideBar.collapsed.borderRight,
+        borderBottom: theme.components.sideBar.borderRight,
       }}
       data-testid="instance-header"
       data-environment={environment}

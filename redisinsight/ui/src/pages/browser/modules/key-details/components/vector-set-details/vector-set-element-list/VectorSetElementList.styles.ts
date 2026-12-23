@@ -10,6 +10,7 @@ export const Container = styled(FlexItem)`
   padding: ${({ theme }) => theme.core?.space.space200};
 `
 
+// `styled(Table)` widens the row generic to `object`; the cast keeps it generic.
 export const StyledTable = styled(Table)`
   scrollbar-width: thin;
   max-height: 100%;
@@ -25,4 +26,4 @@ export const StyledTable = styled(Table)`
     border-top: 1px solid
       ${({ theme }) => theme.semantic.color.border.neutral500};
   }
-`
+` as unknown as typeof Table

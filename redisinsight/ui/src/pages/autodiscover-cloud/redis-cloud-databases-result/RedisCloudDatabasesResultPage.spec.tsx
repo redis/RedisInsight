@@ -2,6 +2,7 @@ import React from 'react'
 
 import { render, fireEvent, screen } from 'uiSrc/utils/test-utils'
 import { Table } from 'uiSrc/components/base/layout/table'
+import { InstanceRedisCloud } from 'uiSrc/slices/interfaces'
 
 import RedisCloudDatabasesResultPage from './RedisCloudDatabasesResultPage'
 import RedisCloudDatabasesResult, {
@@ -27,7 +28,7 @@ const mockRedisCloudDatabasesResult = (
     <div className="itemList">
       <Table
         columns={props.columns}
-        data={[]}
+        data={[] as InstanceRedisCloud[]}
         defaultSorting={[{ id: 'name', desc: false }]}
       />
     </div>

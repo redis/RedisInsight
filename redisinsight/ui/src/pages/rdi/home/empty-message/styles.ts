@@ -6,6 +6,5 @@ export const EmptyPageContainer = styled(FlexItem)`
   padding: ${({ theme }: { theme: Theme }) => theme.core.space.space300};
   border: 1px solid
     ${({ theme }: { theme: Theme }) => theme.semantic.color.border.neutral500};
-  border-radius: ${({ theme }: { theme: Theme }) =>
-    theme.components.card.borderRadius};
+  border-radius: ${({ theme }: { theme: Theme }) => theme.core.space.space100};
 `

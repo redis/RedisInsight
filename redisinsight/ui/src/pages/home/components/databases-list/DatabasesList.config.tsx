@@ -5,6 +5,7 @@ import {
   ColumnDef,
   SortingState,
   Table,
+  rowSelectionClickGuard,
 } from 'uiSrc/components/base/layout/table'
 import {
   BrowserStorageItem,
@@ -51,10 +52,7 @@ export const BASE_COLUMNS: ColumnDef<Instance>[] = [
     enableResizing: false,
     header: Table.HeaderMultiRowSelectionButton,
     cell: ({ row }) => (
-      <Table.RowSelectionButton
-        row={row}
-        onClick={(e: any) => e.stopPropagation()}
-      />
+      <Table.RowSelectionButton row={row} {...rowSelectionClickGuard} />
     ),
   },
   {

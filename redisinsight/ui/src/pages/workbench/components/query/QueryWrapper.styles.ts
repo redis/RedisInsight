@@ -4,7 +4,7 @@ import { Col } from 'uiSrc/components/base/layout/flex'
 export const ContainerPlaceholder = styled(Col)`
   width: 100%;
   height: 100%;
-  background-color: ${({ theme }) => theme.components.card.bgColor};
+  background-color: ${({ theme }) => theme.semantic.color.background.neutral100};
   border: 1px solid ${({ theme }) => theme.semantic.color.border.neutral500};
-  border-radius: ${({ theme }) => theme.components.card.borderRadius};
+  border-radius: ${({ theme }) => theme.core.space.space100};
 `

@@ -23,9 +23,9 @@ export const Container = styled(Col)<{
   word-break: break-word;
   text-align: left;
   letter-spacing: 0;
-  background-color: ${({ theme }) => theme.components.card.bgColor};
+  background-color: ${({ theme }) => theme.semantic.color.background.neutral100};
   border: 1px solid ${({ theme }) => theme.semantic.color.border.neutral500};
-  border-radius: ${({ theme }) => theme.components.card.borderRadius};
+  border-radius: ${({ theme }) => theme.core.space.space100};
 
   ${({ $disabled }) =>
     $disabled &&

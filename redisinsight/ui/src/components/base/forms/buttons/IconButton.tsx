@@ -16,7 +16,7 @@ export const IconButton = ({
 }: IconButtonProps) => {
   let buttonIcon: IconType
   if (typeof icon === 'string') {
-    buttonIcon = Icons[icon as AllIconsType]
+    buttonIcon = Icons[icon as AllIconsType] as IconType
   } else {
     buttonIcon = icon
   }

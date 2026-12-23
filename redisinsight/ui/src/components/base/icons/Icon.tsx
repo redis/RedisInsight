@@ -39,7 +39,6 @@ export const Icon = ({
   icon: IconComponent,
   isSvg = false,
   customSize,
-  customColor,
   color = 'primary600',
   size,
   className,
@@ -56,8 +55,8 @@ export const Icon = ({
     sizeValue = customSize
   }
   const theme = useAppTheme()
-  let colorValue = customColor
-  if (!colorValue && isValidIconColor(theme, color)) {
+  let colorValue: string | undefined
+  if (isValidIconColor(theme, color)) {
     colorValue = theme.semantic.color.icon[color]
   } else if (color === 'currentColor') {
     colorValue = 'currentColor'
@@ -70,9 +69,7 @@ export const Icon = ({
     ...rest,
   }
 
-  const props = isSvg
-    ? svgProps
-    : { color, customColor, size, customSize, ...rest }
+  const props = isSvg ? svgProps : { color, size, customSize, ...rest }
 
   return (
     <IconComponent

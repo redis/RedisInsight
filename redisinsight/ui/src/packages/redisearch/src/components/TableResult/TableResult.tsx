@@ -150,7 +150,11 @@ const TableResult = React.memo((props: Props) => {
       </div>
       {isDataArr && (
         <TableWrapper data-testid={`query-table-result-${query}`}>
-          <Table columns={columns} data={result ?? []} minWidth={tableMinWidth} />
+          <Table
+            columns={columns as ColumnDef<object>[]}
+            data={result ?? []}
+            minWidth={tableMinWidth}
+          />
         </TableWrapper>
       )}
       {isDataEl && <div className={cx('resultEl')}>{result}</div>}
