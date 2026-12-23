@@ -118,4 +118,16 @@ describe('appTheme', () => {
     expect(getAppTheme('light').components.section.borderColor).toBe('#bcbec0')
     expect(getAppTheme('dark').components.section.borderColor).toBe('#5a5a5a')
   })
+
+  it.each(['light', 'dark'] as const)(
+    'keeps the compact toggle control sizes in %s mode',
+    (mode) => {
+      const { buttonGroup, toggleButton } = getAppTheme(mode).components
+
+      expect(buttonGroup.padding).toBe('0.1rem')
+      expect(buttonGroup.button.borderWidth).toBe('0px')
+      expect(toggleButton.height).toBe('2.7rem')
+      expect(toggleButton.padding).toBe('0.4rem 0.6rem')
+    },
+  )
 })

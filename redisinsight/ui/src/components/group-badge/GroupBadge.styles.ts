@@ -45,6 +45,7 @@ export const StyledGroupBadge = styled(RiBadge)<StyledGroupBadgeProps>`
   ${({ $color }) =>
     `
       background-color: ${$color};
+      border-color: transparent;
     `}
 
   ${({ $withDeleteBtn }) => $withDeleteBtn && 'padding-right: 0 !important;'}

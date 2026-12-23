@@ -59,6 +59,11 @@
   padding: 4px 6px 4px 4px;
   border-color: transparent !important;
   box-shadow: none !important;
+
+  // A line box taller than the font size pushes the label above the icon centre.
+  p {
+    line-height: 1;
+  }
 }
 
 .checkbox {

@@ -444,7 +444,7 @@ const QueryCardHeader = (props: Props) => {
                 )}
               </FlexItem>
               <FlexItem
-                className={styles.buttonIcon}
+                className={cx(styles.buttonIcon, styles.fullScreenIcon)}
                 onClick={onDropDownViewClick}
               >
                 {(isOpen || isFullScreen) && (

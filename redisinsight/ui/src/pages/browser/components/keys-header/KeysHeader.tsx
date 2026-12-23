@@ -372,7 +372,7 @@ const KeysHeader = (props: Props) => {
               />
             </FlexItem>
             <FlexItem>
-              <Row gap="l">
+              <Row gap="l" align="center">
                 <FlexItem>
                   <AutoRefresh
                     disabled={

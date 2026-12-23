@@ -75,7 +75,7 @@ const LIGHT_PALETTE: Palette = {
 
 const DARK_PALETTE: Palette = {
   PageBackground: (t) => bg(t).neutral100,
-  EmptyShade: (t) => bg(t).neutral200,
+  EmptyShade: '#202020',
   LightestShade: (t) => bg(t).primary50,
   LightShade: (t) => bg(t).neutral400,
   MediumShade: (t) => bg(t).secondary400,
