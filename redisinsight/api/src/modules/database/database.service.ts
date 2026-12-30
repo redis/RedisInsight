@@ -103,6 +103,22 @@ export class DatabaseService {
   }
 
   /**
+   * Checks whether the SSH host or port in the dto differs from the stored one.
+   */
+  static isSshEndpointChanged(
+    dto: UpdateDatabaseDto,
+    oldDatabase: Database,
+  ): boolean {
+    const { host, port } = dto.sshOptions ?? {};
+    const oldSsh = oldDatabase.sshOptions;
+
+    return (
+      (host !== undefined && host !== oldSsh?.host) ||
+      (port !== undefined && port !== oldSsh?.port)
+    );
+  }
+
+  /**
    * A database is considered managed when its endpoint is owned by a cloud
    * provider (Redis Cloud subscription or Azure). For such databases the
    * host/port are tied to provider metadata (cloudDetails/providerDetails) that
@@ -301,9 +317,23 @@ export class DatabaseService {
         ? `${dto.host ?? oldDatabase.host}:${dto.port ?? oldDatabase.port}`
         : undefined;
 
+    const sshEndpointChanged = DatabaseService.isSshEndpointChanged(
+      dto,
+      oldDatabase,
+    );
+
     let database: Database;
     try {
       database = await this.merge(oldDatabase, dto);
+
+      // A new SSH server must be trusted again unless the caller sets a key.
+      if (
+        sshEndpointChanged &&
+        dto.sshOptions?.hostKeyFingerprint === undefined &&
+        database.sshOptions?.hostKeyFingerprint
+      ) {
+        database.sshOptions.hostKeyFingerprint = null;
+      }
 
       if (syncedName !== undefined) {
         database.name = syncedName;

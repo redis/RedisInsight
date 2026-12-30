@@ -13,6 +13,7 @@ import { RedisClientStorage } from 'src/modules/redis/redis.client.storage';
 import { RedisConnectionFailedException } from 'src/modules/redis/exceptions/connection';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DatabaseConnectionEvent } from 'src/modules/database/constants/events';
+import { SshOptions } from 'src/modules/ssh/models/ssh-options';
 import { CredentialStrategyProvider } from 'src/modules/database/credentials/credential-strategy.provider';
 
 type IsClientConnectingMap = {
@@ -140,6 +141,7 @@ export class DatabaseClientFactory {
     );
 
     database = await this.credentialProvider.resolve(database);
+    const initialHostKeyFingerprint = database.sshOptions?.hostKeyFingerprint;
 
     try {
       const client = await this.redisClientFactory.createClient(
@@ -156,6 +158,16 @@ export class DatabaseClientFactory {
             connectionType:
               client.getConnectionType() as unknown as ConnectionType,
           },
+        );
+      }
+
+      // The tunnel records a newly accepted SSH host key on the model.
+      const hostKeyFingerprint = database.sshOptions?.hostKeyFingerprint;
+      if (database.ssh && hostKeyFingerprint !== initialHostKeyFingerprint) {
+        await this.repository.update(
+          clientMetadata.sessionMetadata,
+          database.id,
+          { sshOptions: { hostKeyFingerprint } as SshOptions },
         );
       }
 
