@@ -85,6 +85,7 @@ export class SshOptions {
   @Transform(({ value }) =>
     typeof value === 'string' ? normalizeHostKeyFingerprint(value) : value,
   )
+  @IsString({ always: true })
   @Matches(/^SHA256:[A-Za-z0-9+/]{43}$/, { always: true })
   hostKeyFingerprint?: string | null;
 
