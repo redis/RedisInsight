@@ -6,10 +6,10 @@ const PARAMS_SEPARATOR = ':'
 
 export interface RemarkRedisCodeBlockOptions {
   // Converts every non-Redis fence (languaged or not) into a `codeblock`
-  // node, so consumers that render `codeblock` via an interactive leaf (e.g.
-  // Copilot chat's copy/run code block) get that behavior for all fences.
-  // Tutorials omit this option so non-Redis fences (e.g. bash/json) are left
-  // untouched and render as plain `<pre><code>`, with no Run button.
+  // node, so consumers that render `codeblock` via an interactive leaf get
+  // that behavior for all fences. When omitted, non-Redis fences (e.g.
+  // bash/json) are left untouched and render as plain `<pre><code>`, with no
+  // Run button.
   allLangs?: boolean
 }
 

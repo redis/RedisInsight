@@ -36,15 +36,6 @@ import {
 import { connectedInstanceSelector } from 'uiSrc/slices/instances/instances'
 import { resetBrowserTree } from 'uiSrc/slices/app/context'
 
-import { changeSidePanel } from 'uiSrc/slices/panels/sidePanels'
-import { AiChatType } from 'uiSrc/slices/interfaces/aiAssistant'
-import { setSelectedTab } from 'uiSrc/slices/panels/aiAssistant'
-import { SidePanels } from 'uiSrc/slices/interfaces/insights'
-
-import { FeatureFlags } from 'uiSrc/constants'
-import { FeatureFlagComponent } from 'uiSrc/components'
-import { EmptyButton } from 'uiSrc/components/base/forms/buttons'
-import { RiIcon } from 'uiSrc/components/base/icons/RiIcon'
 import { useTranslation } from 'uiSrc/i18n'
 import styles from './styles.module.scss'
 
@@ -173,11 +164,6 @@ const SearchKeyList = () => {
     handleApply('', {}, null)
   }
 
-  const handleClickAskCopilot = () => {
-    dispatch(setSelectedTab(AiChatType.Query))
-    dispatch(changeSidePanel(SidePanels.AiAssistant))
-  }
-
   return (
     <div
       className={cx(styles.container, {
@@ -205,20 +191,6 @@ const SearchKeyList = () => {
           onApply: handleApplySuggestion,
           onDelete: handleDeleteSuggestions,
         }}
-        appendRight={
-          searchMode === SearchMode.Redisearch ? (
-            <FeatureFlagComponent name={FeatureFlags.databaseChat}>
-              <EmptyButton
-                className={styles.askCopilotBtn}
-                size="small"
-                onClick={handleClickAskCopilot}
-                data-testid="ask-redis-copilot-btn"
-              >
-                <RiIcon className={styles.cloudIcon} type="StarsIcon" />
-              </EmptyButton>
-            </FeatureFlagComponent>
-          ) : undefined
-        }
         disableSubmit={disableSubmit}
         placeholder={placeholders[searchMode]}
         className={styles.input}

@@ -1,7 +1,4 @@
-import { some } from 'lodash'
 import { BUILD_FEATURES } from 'uiSrc/constants/featuresHighlighting'
-import { FeatureFlagComponent } from 'uiSrc/slices/interfaces'
-import { Maybe } from 'uiSrc/utils/types'
 
 export const getPagesForFeatures = (features: string[] = []) => {
   const result: { [key: string]: string[] } = {}
@@ -25,6 +22,3 @@ export const getHighlightingFeatures = (
   features: string[],
 ): { [key: string]: boolean } =>
   features.reduce((prev, next) => ({ ...prev, [next]: true }), {})
-
-export const isAnyFeatureEnabled = (features: Maybe<FeatureFlagComponent>[]) =>
-  some(features, (feature) => feature?.flag)

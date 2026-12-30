@@ -165,12 +165,6 @@
     "TS2305": 1,
     "TS7031": 1
   },
-  "src/components/side-panels/panels/ai-assistant/components/expert-chat/components/expert-chat-header/ExpertChatHeader.spec.tsx": {
-    "TS2741": 3
-  },
-  "src/components/side-panels/panels/ai-assistant/components/expert-chat/components/no-indexes-initial-message/NoIndexesInitialMessage.spec.tsx": {
-    "TS2741": 3
-  },
   "src/components/side-panels/panels/enablement-area/EnablementArea/components/InternalLink/InternalLink.tsx": {
     "TS2322": 1
   },

@@ -6,7 +6,7 @@ import InsightsPanel, { Props } from './InsightsPanel'
 
 const mockedProps = mock<Props>()
 
-describe('CopilotPanel', () => {
+describe('InsightsPanel', () => {
   it('should render', () => {
     expect(render(<InsightsPanel {...mockedProps} />)).toBeTruthy()
   })

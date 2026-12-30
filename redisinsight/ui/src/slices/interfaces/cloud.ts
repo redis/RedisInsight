@@ -105,7 +105,6 @@ export enum OAuthSocialSource {
   DatabasesList = 'db_list',
   DiscoveryForm = 'discovery form',
   UserProfile = 'user profile',
-  AiChat = 'ai chat',
   NavigationMenu = 'navigation menu',
   AddDbForm = 'add db form',
 }
@@ -131,7 +130,6 @@ export enum CloudSsoUtmCampaign {
   BrowserFilter = 'browser_filter',
   Tutorial = 'tutorial',
   AutoDiscovery = 'auto_discovery',
-  Copilot = 'copilot',
   UserProfile = 'user_account',
   Settings = 'settings',
   NavigationMenu = 'navigation_menu',

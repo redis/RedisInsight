@@ -53,7 +53,6 @@ import {
   setPipelineInitialState,
   setPipelineJobs,
 } from 'uiSrc/slices/rdi/pipeline'
-import { clearExpertChatHistory } from 'uiSrc/slices/panels/aiAssistant'
 
 import InstancePage, { Props } from './InstancePage'
 
@@ -125,7 +124,6 @@ describe('InstancePage', () => {
       setInitialAnalyticsSettings(),
       setRedisearchInitialState(),
       setInitialRecommendationsState(),
-      clearExpertChatHistory(),
     ]
 
     const expectedActions = [

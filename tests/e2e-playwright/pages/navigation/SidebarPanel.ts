@@ -20,17 +20,6 @@ export class SidebarPanel extends BasePage {
   // Notification center component
   readonly notificationCenter: NotificationCenter;
 
-  // Copilot panel
-  readonly copilotTrigger: Locator;
-  readonly copilotPanel: Locator;
-  readonly copilotTitle: Locator;
-  readonly copilotCloseButton: Locator;
-  readonly copilotFullScreenButton: Locator;
-  readonly copilotGoogleSignIn: Locator;
-  readonly copilotGithubSignIn: Locator;
-  readonly copilotSsoSignIn: Locator;
-  readonly copilotTermsCheckbox: Locator;
-
   constructor(page: Page) {
     super(page);
 
@@ -47,17 +36,6 @@ export class SidebarPanel extends BasePage {
 
     // Notification center component
     this.notificationCenter = new NotificationCenter(page);
-
-    // Copilot panel
-    this.copilotTrigger = page.getByTestId('copilot-trigger');
-    this.copilotPanel = page.locator('[class*="copilot"]').filter({ hasText: 'Redis Copilot' });
-    this.copilotTitle = page.getByText('Redis Copilot', { exact: true });
-    this.copilotCloseButton = page.getByTestId('close-copilot-btn');
-    this.copilotFullScreenButton = page.getByRole('button', { name: 'Open full screen' });
-    this.copilotGoogleSignIn = page.getByRole('button', { name: /Google Signin/i });
-    this.copilotGithubSignIn = page.getByRole('button', { name: /Github Github/i });
-    this.copilotSsoSignIn = page.getByRole('button', { name: /Sso SSO/i });
-    this.copilotTermsCheckbox = page.getByRole('checkbox', { name: /By signing up/i });
   }
 
   /**

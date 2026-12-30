@@ -75,7 +75,6 @@ import { initialState as initialStateRdi } from 'uiSrc/slices/rdi/instances'
 import { initialState as initialStateRdiDryRunJob } from 'uiSrc/slices/rdi/dryRun'
 import { initialState as initialStateRdiStatistics } from 'uiSrc/slices/rdi/statistics'
 import { initialState as initialStateRdiTestConnections } from 'uiSrc/slices/rdi/testConnections'
-import { initialState as initialStateAiAssistant } from 'uiSrc/slices/panels/aiAssistant'
 import { RESOURCES_BASE_URL } from 'uiSrc/services/resourcesService'
 import { apiService } from 'uiSrc/services'
 import { initialState as initialStateAppConnectivity } from 'uiSrc/slices/app/connectivity'
@@ -172,7 +171,6 @@ const initialStateDefault: RootState = {
   },
   panels: {
     sidePanels: cloneDeep(initialStateSidePanels),
-    aiAssistant: cloneDeep(initialStateAiAssistant),
   },
   rdi: {
     pipeline: cloneDeep(initialStateRdiPipeline),
