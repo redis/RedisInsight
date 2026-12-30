@@ -292,11 +292,7 @@ describe('ONBOARDING_FEATURES', () => {
       )
       fireEvent.click(screen.getByTestId('next-btn'))
 
-      const expectedActions = [
-        setOnboardNextStep(),
-        openCli(),
-        setOnboardNextStep(),
-      ]
+      const expectedActions = [openCli(), setOnboardNextStep()]
       expect(clearStoreActions(store.getActions())).toEqual(
         clearStoreActions(expectedActions),
       )
@@ -364,7 +360,7 @@ describe('ONBOARDING_FEATURES', () => {
       )
       fireEvent.click(screen.getByTestId('back-btn'))
 
-      const expectedActions = [setOnboardPrevStep(), setOnboardPrevStep()]
+      const expectedActions = [setOnboardPrevStep()]
       expect(clearStoreActions(store.getActions())).toEqual(
         clearStoreActions(expectedActions),
       )

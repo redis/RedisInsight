@@ -20,8 +20,15 @@ const getInsightsTabSelected = (tab?: string): InsightsPanelTabs => {
   return InsightsPanelTabs.Explore
 }
 
+export const getOpenedPanel = (panel?: string): Nullable<SidePanels> =>
+  Object.values(SidePanels).includes(panel as SidePanels)
+    ? (panel as SidePanels)
+    : null
+
 export const initialState: SidePanelsState = {
-  openedPanel: sessionStorageService.get(BrowserStorageItem.sidePanel) ?? null,
+  openedPanel: getOpenedPanel(
+    sessionStorageService.get(BrowserStorageItem.sidePanel),
+  ),
   insights: {
     tabSelected: getInsightsTabSelected(
       sessionStorageService.get(BrowserStorageItem.insightsPanel),

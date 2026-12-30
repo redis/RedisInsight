@@ -132,7 +132,6 @@ const ONBOARDING_FEATURES = {
         onSkip: () => sendClosedTelemetryEvent(...telemetryArgs),
         onBack: () => sendBackTelemetryEvent(...telemetryArgs),
         onNext: () => {
-          dispatch(setOnboardNextStep())
           dispatch(openCli())
 
           sendNextTelemetryEvent(...telemetryArgs)
@@ -156,10 +155,7 @@ const ONBOARDING_FEATURES = {
       return {
         content: 'Use CLI to run Redis commands.',
         onSkip: () => sendClosedTelemetryEvent(...telemetryArgs),
-        onBack: () => {
-          dispatch(setOnboardPrevStep())
-          sendBackTelemetryEvent(...telemetryArgs)
-        },
+        onBack: () => sendBackTelemetryEvent(...telemetryArgs),
         onNext: () => {
           dispatch(openCliHelper())
           sendNextTelemetryEvent(...telemetryArgs)
