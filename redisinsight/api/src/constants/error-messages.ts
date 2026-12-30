@@ -52,6 +52,10 @@ export default {
   INVALID_SSH_PRIVATE_KEY_BODY: 'Invalid SSH private key body',
   SSH_AGENTS_ARE_NOT_SUPPORTED: 'SSH Agents are not supported',
   INVALID_SSH_BODY: 'Invalid SSH body',
+  SSH_HOST_KEY_UNKNOWN: (host, port, fingerprint) =>
+    `The authenticity of the SSH server ${host}:${port} cannot be established. Its host key fingerprint is ${fingerprint}. Verify it with the server administrator before trusting it.`,
+  SSH_HOST_KEY_CHANGED: (host, port) =>
+    `The host key of the SSH server ${host}:${port} has changed. This could mean a man-in-the-middle attack or that the server was reinstalled. The connection was refused.`,
   INVALID_CERTIFICATE_BODY: 'Invalid certificate body',
   INVALID_PRIVATE_KEY: 'Invalid private key',
   INVALID_COMPRESSOR: 'Invalid compressor',
