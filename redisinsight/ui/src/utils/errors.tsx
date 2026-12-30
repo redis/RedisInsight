@@ -159,7 +159,6 @@ export const parseCustomError = (
 
     case CustomErrorCodes.CloudCapiUnauthorized:
     case CustomErrorCodes.CloudApiUnauthorized:
-    case CustomErrorCodes.QueryAiUnauthorized:
       title = i18n.t('api.error.code.11001.title')
       message = (
         <>

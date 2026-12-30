@@ -1,6 +1,6 @@
 {
   "config/default.ts": {
-    "TS2345": 38,
+    "TS2345": 35,
     "TS7053": 6
   },
   "config/production.ts": {
@@ -11,9 +11,6 @@
   },
   "scripts/default-commands.ts": {
     "TS7031": 3
-  },
-  "src/__mocks__/ai.ts": {
-    "TS7016": 1
   },
   "src/__mocks__/cloud-job.ts": {
     "TS7053": 6
@@ -136,41 +133,6 @@
   },
   "src/middleware/subpath-proxy.middleware.ts": {
     "TS2322": 1
-  },
-  "src/modules/ai/query/ai-query.service.spec.ts": {
-    "TS7005": 35,
-    "TS7006": 35,
-    "TS7034": 5
-  },
-  "src/modules/ai/query/ai-query.service.ts": {
-    "TS18048": 4,
-    "TS2454": 1,
-    "TS7005": 2,
-    "TS7006": 1,
-    "TS7034": 2,
-    "TS7053": 1
-  },
-  "src/modules/ai/query/providers/ai-query.provider.spec.ts": {
-    "TS2345": 2,
-    "TS7016": 1
-  },
-  "src/modules/ai/query/providers/auth/local.ai-query-auth.provider.ts": {
-    "TS18048": 1,
-    "TS2322": 2,
-    "TS7023": 1
-  },
-  "src/modules/ai/query/repositories/in-memory.ai-query.context.repository.ts": {
-    "TS2322": 2
-  },
-  "src/modules/ai/query/repositories/local.ai-query.message.repository.ts": {
-    "TS2345": 1
-  },
-  "src/modules/ai/query/utils/context.util.spec.ts": {
-    "TS2345": 1
-  },
-  "src/modules/ai/query/utils/context.util.ts": {
-    "TS7006": 3,
-    "TS7053": 15
   },
   "src/modules/analytics/analytics.service.spec.ts": {
     "TS7005": 18,

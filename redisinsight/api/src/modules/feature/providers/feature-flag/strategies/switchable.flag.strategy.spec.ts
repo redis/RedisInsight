@@ -64,11 +64,11 @@ describe('SwitchableFlagStrategy', () => {
       expect(
         await service.calculate(
           mockSessionMetadata,
-          knownFeatures[KnownFeatures.DatabaseChat],
+          knownFeatures[KnownFeatures.VectorSearchEnhancements],
           null,
         ),
       ).toEqual({
-        name: KnownFeatures.DatabaseChat,
+        name: KnownFeatures.VectorSearchEnhancements,
         flag: expect.any(Boolean),
       });
 
@@ -83,7 +83,7 @@ describe('SwitchableFlagStrategy', () => {
       expect(
         await service.calculate(
           mockSessionMetadata,
-          knownFeatures[KnownFeatures.DatabaseChat],
+          knownFeatures[KnownFeatures.VectorSearchEnhancements],
           {
             perc: [[0, 10]],
             flag: true,
@@ -91,7 +91,7 @@ describe('SwitchableFlagStrategy', () => {
           },
         ),
       ).toEqual({
-        name: KnownFeatures.DatabaseChat,
+        name: KnownFeatures.VectorSearchEnhancements,
         flag: true,
       });
 
@@ -104,7 +104,7 @@ describe('SwitchableFlagStrategy', () => {
       mockedFs.readFile.mockResolvedValueOnce(
         JSON.stringify({
           features: {
-            [KnownFeatures.DatabaseChat]: 'something',
+            [KnownFeatures.VectorSearchEnhancements]: 'something',
           },
         }) as any,
       );
@@ -112,7 +112,7 @@ describe('SwitchableFlagStrategy', () => {
       expect(
         await service.calculate(
           mockSessionMetadata,
-          knownFeatures[KnownFeatures.DatabaseChat],
+          knownFeatures[KnownFeatures.VectorSearchEnhancements],
           {
             perc: [[0, 10]],
             flag: true,
@@ -120,7 +120,7 @@ describe('SwitchableFlagStrategy', () => {
           },
         ),
       ).toEqual({
-        name: KnownFeatures.DatabaseChat,
+        name: KnownFeatures.VectorSearchEnhancements,
         flag: true,
       });
 
@@ -133,7 +133,7 @@ describe('SwitchableFlagStrategy', () => {
       mockedFs.readFile.mockResolvedValueOnce(
         JSON.stringify({
           features: {
-            [KnownFeatures.DatabaseChat]: false,
+            [KnownFeatures.VectorSearchEnhancements]: false,
           },
         }) as any,
       );
@@ -141,7 +141,7 @@ describe('SwitchableFlagStrategy', () => {
       expect(
         await service.calculate(
           mockSessionMetadata,
-          knownFeatures[KnownFeatures.DatabaseChat],
+          knownFeatures[KnownFeatures.VectorSearchEnhancements],
           {
             perc: [[0, 10]],
             flag: true,
@@ -149,7 +149,7 @@ describe('SwitchableFlagStrategy', () => {
           },
         ),
       ).toEqual({
-        name: KnownFeatures.DatabaseChat,
+        name: KnownFeatures.VectorSearchEnhancements,
         flag: false,
       });
 
@@ -164,7 +164,7 @@ describe('SwitchableFlagStrategy', () => {
       expect(
         await service.calculate(
           mockSessionMetadata,
-          knownFeatures[KnownFeatures.DatabaseChat],
+          knownFeatures[KnownFeatures.VectorSearchEnhancements],
           {
             perc: [[0, 10]],
             flag: true,
@@ -172,7 +172,7 @@ describe('SwitchableFlagStrategy', () => {
           },
         ),
       ).toEqual({
-        name: KnownFeatures.DatabaseChat,
+        name: KnownFeatures.VectorSearchEnhancements,
         flag: false,
       });
 
@@ -185,7 +185,7 @@ describe('SwitchableFlagStrategy', () => {
       mockedFs.readFile.mockResolvedValueOnce(
         JSON.stringify({
           feature: {
-            [KnownFeatures.DatabaseChat]: 'unexpected value',
+            [KnownFeatures.VectorSearchEnhancements]: 'unexpected value',
           },
         }) as any,
       );
@@ -193,7 +193,7 @@ describe('SwitchableFlagStrategy', () => {
       expect(
         await service.calculate(
           mockSessionMetadata,
-          knownFeatures[KnownFeatures.DatabaseChat],
+          knownFeatures[KnownFeatures.VectorSearchEnhancements],
           {
             perc: [[0, 10]],
             flag: true,
@@ -201,7 +201,7 @@ describe('SwitchableFlagStrategy', () => {
           },
         ),
       ).toEqual({
-        name: KnownFeatures.DatabaseChat,
+        name: KnownFeatures.VectorSearchEnhancements,
         flag: false,
       });
 
@@ -214,7 +214,7 @@ describe('SwitchableFlagStrategy', () => {
       mockedFs.readFile.mockResolvedValueOnce(
         JSON.stringify({
           features: {
-            [KnownFeatures.DatabaseChat]: true,
+            [KnownFeatures.VectorSearchEnhancements]: true,
           },
         }) as any,
       );
@@ -222,7 +222,7 @@ describe('SwitchableFlagStrategy', () => {
       expect(
         await service.calculate(
           mockSessionMetadata,
-          knownFeatures[KnownFeatures.DatabaseChat],
+          knownFeatures[KnownFeatures.VectorSearchEnhancements],
           {
             perc: [[0, 10]],
             flag: true,
@@ -230,7 +230,7 @@ describe('SwitchableFlagStrategy', () => {
           },
         ),
       ).toEqual({
-        name: KnownFeatures.DatabaseChat,
+        name: KnownFeatures.VectorSearchEnhancements,
         flag: true,
       });
 
@@ -244,7 +244,7 @@ describe('SwitchableFlagStrategy', () => {
       mockedFs.readFile.mockResolvedValueOnce(
         JSON.stringify({
           features: {
-            [KnownFeatures.DatabaseChat]: true,
+            [KnownFeatures.VectorSearchEnhancements]: true,
           },
         }) as any,
       );
@@ -252,7 +252,7 @@ describe('SwitchableFlagStrategy', () => {
       expect(
         await service.calculate(
           mockSessionMetadata,
-          knownFeatures[KnownFeatures.DatabaseChat],
+          knownFeatures[KnownFeatures.VectorSearchEnhancements],
           {
             perc: [[0, 10]],
             flag: true,
@@ -260,7 +260,7 @@ describe('SwitchableFlagStrategy', () => {
           },
         ),
       ).toEqual({
-        name: KnownFeatures.DatabaseChat,
+        name: KnownFeatures.VectorSearchEnhancements,
         flag: false,
       });
 
@@ -274,7 +274,7 @@ describe('SwitchableFlagStrategy', () => {
       mockedFs.readFile.mockResolvedValueOnce(
         JSON.stringify({
           features: {
-            [KnownFeatures.DatabaseChat]: true,
+            [KnownFeatures.VectorSearchEnhancements]: true,
           },
         }) as any,
       );
@@ -282,14 +282,14 @@ describe('SwitchableFlagStrategy', () => {
       expect(
         await service.calculate(
           mockSessionMetadata,
-          knownFeatures[KnownFeatures.DatabaseChat],
+          knownFeatures[KnownFeatures.VectorSearchEnhancements],
           {
             perc: [[0, 100]],
             flag: false,
           },
         ),
       ).toEqual({
-        name: KnownFeatures.DatabaseChat,
+        name: KnownFeatures.VectorSearchEnhancements,
         flag: false,
       });
 

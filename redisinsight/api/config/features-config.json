@@ -1,5 +1,5 @@
 {
-  "version": 14,
+  "version": 15,
   "features": {
     "redisTools": {
       "flag": true,
@@ -44,14 +44,6 @@
     },
     "hashFieldExpiration": {
       "flag": true,
-      "perc": [[0, 100]]
-    },
-    "documentationChat": {
-      "flag": false,
-      "perc": [[0, 100]]
-    },
-    "databaseChat": {
-      "flag": false,
       "perc": [[0, 100]]
     },
     "cloudSso": {

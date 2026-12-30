@@ -19,7 +19,6 @@ import { CloudDatabaseDetailsEntity } from 'src/modules/cloud/database/entities/
 import { CloudCapiKeyEntity } from 'src/modules/cloud/capi-key/entity/cloud-capi-key.entity';
 import { RdiEntity } from 'src/modules/rdi/entities/rdi.entity';
 import { PipelineDraftEntity } from 'src/modules/rdi/entities/pipeline-draft.entity';
-import { AiQueryMessageEntity } from 'src/modules/ai/query/entities/ai-query.message.entity';
 import { CloudSessionEntity } from 'src/modules/cloud/session/entities/cloud.session.entity';
 import { DatabaseSettingsEntity } from 'src/modules/database-settings/entities/database-setting.entity';
 import migrations from '../migration';
@@ -54,7 +53,6 @@ const ormConfig = {
     CloudCapiKeyEntity,
     RdiEntity,
     PipelineDraftEntity,
-    AiQueryMessageEntity,
     CloudSessionEntity,
     DatabaseSettingsEntity,
     TagEntity,

@@ -57,20 +57,6 @@ export class FeatureFlagProvider {
       ),
     );
     this.strategies.set(
-      KnownFeatures.DocumentationChat,
-      new SwitchableFlagStrategy(
-        this.featuresConfigService,
-        this.settingsService,
-      ),
-    );
-    this.strategies.set(
-      KnownFeatures.DatabaseChat,
-      new SwitchableFlagStrategy(
-        this.featuresConfigService,
-        this.settingsService,
-      ),
-    );
-    this.strategies.set(
       KnownFeatures.HashFieldExpiration,
       new WithDataFlagStrategy(
         this.featuresConfigService,
