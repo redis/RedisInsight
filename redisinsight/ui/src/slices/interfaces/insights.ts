@@ -2,7 +2,6 @@ import { Nullable } from 'uiSrc/utils'
 import { IEnablementAreaItem } from 'uiSrc/slices/interfaces/workbench'
 
 export enum SidePanels {
-  AiAssistant = 'ai',
   Insights = 'insights',
   RedisTools = 'redisTools',
 }

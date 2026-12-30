@@ -21,8 +21,6 @@ import { INFINITE_MESSAGES } from 'uiSrc/components/notifications/components'
 import { Pages } from 'uiSrc/constants'
 import { ADD_NEW, ADD_NEW_CA_CERT } from 'uiSrc/pages/home/constants'
 import { UrlHandlingActions } from 'uiSrc/slices/interfaces/urlHandling'
-import { changeSidePanel } from 'uiSrc/slices/panels/sidePanels'
-import { SidePanels } from 'uiSrc/slices/interfaces/insights'
 import { setOnboarding } from 'uiSrc/slices/app/features'
 import { ONBOARDING_FEATURES } from 'uiSrc/components/onboarding-features'
 import GlobalUrlHandler from './GlobalUrlHandler'
@@ -122,9 +120,8 @@ describe('GlobalUrlHandler', () => {
     expect(pushMock).toBeCalledWith(Pages.rdi)
   })
 
-  it('should call proper actions to open page and copilot, onboarding', async () => {
-    const fromUrl =
-      'redisinsight://open?redirect=/integrate&copilot=true&onboarding=true'
+  it('should call proper actions to open page and onboarding', async () => {
+    const fromUrl = 'redisinsight://open?redirect=/integrate&onboarding=true'
 
     const pushMock = jest.fn()
     reactRouterDom.useHistory = jest
@@ -149,7 +146,6 @@ describe('GlobalUrlHandler', () => {
     expect(store.getActions()).toEqual([
       setUrlProperties(urlProperties),
       setFromUrl(null),
-      changeSidePanel(SidePanels.AiAssistant),
       setOnboarding({ currentStep: 0, totalSteps: onboardingTotalSteps }),
     ])
 

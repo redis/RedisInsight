@@ -11,7 +11,6 @@ import ChampagneSvg from 'uiSrc/assets/img/icons/champagne.svg?react'
 import CloudLinkSvg from 'uiSrc/assets/img/oauth/cloud_link.svg?react'
 import CloudSvg from 'uiSrc/assets/img/oauth/cloud.svg?react'
 import ConnectionSvg from 'uiSrc/assets/img/icons/connection.svg?react'
-import CopilotSvg from 'uiSrc/assets/img/icons/copilot.svg?react'
 import DefaultPluginDarkSvg from 'uiSrc/assets/img/workbench/default_view_dark.svg?react'
 import DefaultPluginLightSvg from 'uiSrc/assets/img/workbench/default_view_light.svg?react'
 import DislikeSvg from 'uiSrc/assets/img/icons/dislike.svg?react'
@@ -172,7 +171,6 @@ export const ChampagneIcon = createIconComponent(ChampagneSvg)
 export const CloudIcon = createIconComponent(CloudSvg)
 export const CloudLinkIcon = createIconComponent(CloudLinkSvg)
 export const ConnectionIcon = createIconComponent(ConnectionSvg)
-export const CopilotIcon = createIconComponent(CopilotSvg)
 export const DefaultPluginDarkIcon = createIconComponent(DefaultPluginDarkSvg)
 export const DefaultPluginLightIcon = createIconComponent(DefaultPluginLightSvg)
 export const DislikeIcon = createIconComponent(DislikeSvg)

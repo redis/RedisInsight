@@ -27,8 +27,6 @@ export const getCloudSsoUtmCampaign = (
     case OAuthSocialSource.Autodiscovery:
     case OAuthSocialSource.DiscoveryForm:
       return CloudSsoUtmCampaign.AutoDiscovery
-    case OAuthSocialSource.AiChat:
-      return CloudSsoUtmCampaign.Copilot
     case OAuthSocialSource.UserProfile:
       return CloudSsoUtmCampaign.UserProfile
     case OAuthSocialSource.SettingsPage:

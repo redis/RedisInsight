@@ -38,12 +38,6 @@ jest.mock('uiSrc/slices/app/features', () => ({
     insightsRecommendations: {
       flag: true,
     },
-    documentationChat: {
-      flag: true,
-    },
-    databaseChat: {
-      flag: true,
-    },
   }),
 }))
 
@@ -270,60 +264,6 @@ describe('SidePanels', () => {
       },
     })
     ;(sendEventTelemetry as jest.Mock).mockRestore()
-  })
-
-  it('should render copilot if any chat is available', () => {
-    ;(sidePanelsSelector as jest.Mock).mockReturnValue({
-      openedPanel: ISidePanels.AiAssistant,
-    })
-    ;(appFeatureFlagsFeaturesSelector as jest.Mock).mockReturnValue({
-      documentationChat: {
-        flag: true,
-      },
-      databaseChat: {
-        flag: false,
-      },
-    })
-
-    render(<SidePanels />)
-    expect(screen.getByTestId('redis-copilot')).toBeInTheDocument()
-  })
-
-  it('should not render copilot tab if not any chats available', () => {
-    ;(sidePanelsSelector as jest.Mock).mockReturnValue({
-      openedPanel: ISidePanels.Insights,
-    })
-    ;(insightsPanelSelector as jest.Mock).mockReturnValue({
-      tabSelected: 'recommendations',
-    })
-    ;(appFeatureFlagsFeaturesSelector as jest.Mock).mockReturnValue({
-      documentationChat: {
-        flag: false,
-      },
-      databaseChat: {
-        flag: false,
-      },
-    })
-
-    render(<SidePanels />)
-    expect(screen.queryByTestId('ai-assistant-tab')).not.toBeInTheDocument()
-  })
-
-  it('should close insights if no any chats available', () => {
-    ;(sidePanelsSelector as jest.Mock).mockReturnValue({
-      openedPanel: ISidePanels.AiAssistant,
-    })
-    ;(appFeatureFlagsFeaturesSelector as jest.Mock).mockReturnValue({
-      documentationChat: {
-        flag: false,
-      },
-      databaseChat: {
-        flag: false,
-      },
-    })
-
-    render(<SidePanels />)
-    expect(store.getActions()).toEqual([changeSidePanel(null)])
   })
 
   it('should render the Redis tools panel when the redisTools flag is on', () => {

@@ -4,11 +4,7 @@ import { useHistory } from 'react-router-dom'
 import NoDataImg from 'uiSrc/assets/img/no-data.svg'
 
 import { findTutorialPath } from 'uiSrc/utils'
-import {
-  openTutorialByPath,
-  sidePanelsSelector,
-} from 'uiSrc/slices/panels/sidePanels'
-import { SidePanels } from 'uiSrc/slices/interfaces/insights'
+import { openTutorialByPath } from 'uiSrc/slices/panels/sidePanels'
 import { KeyViewType, SearchMode } from 'uiSrc/slices/interfaces/keys'
 import {
   changeKeyViewType,
@@ -34,17 +30,14 @@ export interface Props {
 const NoKeysFound = (props: Props) => {
   const { onAddKeyPanel } = props
   const { t } = useTranslation()
-  const { openedPanel } = useAppSelector(sidePanelsSelector)
   const { viewType } = useAppSelector(keysSelector)
 
   const dispatch = useAppDispatch()
   const history = useHistory()
 
   const onSuccessLoadData = () => {
-    if (openedPanel !== SidePanels.AiAssistant) {
-      const tutorialPath = findTutorialPath({ id: TutorialsIds.RedisUseCases })
-      dispatch(openTutorialByPath(tutorialPath, history, true))
-    }
+    const tutorialPath = findTutorialPath({ id: TutorialsIds.RedisUseCases })
+    dispatch(openTutorialByPath(tutorialPath, history, true))
 
     if (viewType === KeyViewType.Browser) {
       dispatch(changeKeyViewType(KeyViewType.Tree))

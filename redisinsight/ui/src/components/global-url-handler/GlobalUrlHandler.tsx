@@ -22,8 +22,6 @@ import {
   parseRedisUrl,
   Maybe,
 } from 'uiSrc/utils'
-import { changeSidePanel } from 'uiSrc/slices/panels/sidePanels'
-import { SidePanels } from 'uiSrc/slices/interfaces/insights'
 import { setOnboarding } from 'uiSrc/slices/app/features'
 import { ONBOARDING_FEATURES } from 'uiSrc/components/onboarding-features'
 import { localStorageService } from 'uiSrc/services'
@@ -201,10 +199,6 @@ const GlobalUrlHandler = () => {
   }
 
   const handleCommonProperties = (properties: Record<string, any>) => {
-    if (properties.copilot) {
-      dispatch(changeSidePanel(SidePanels.AiAssistant))
-    }
-
     if (properties.onboarding) {
       const totalSteps = Object.keys(ONBOARDING_FEATURES || {}).length
       dispatch(setOnboarding({ currentStep: 0, totalSteps }))

@@ -55,7 +55,6 @@ import {
 import * as rdiInstanceSlice from 'uiSrc/slices/rdi/instances'
 import { loadInstances as loadRdiInstances } from 'uiSrc/slices/rdi/instances'
 
-import { clearExpertChatHistory } from 'uiSrc/slices/panels/aiAssistant'
 import { setConnectivityError } from 'uiSrc/slices/app/connectivity'
 import { getAllPlugins } from 'uiSrc/slices/app/plugins'
 import {
@@ -197,7 +196,6 @@ describe('InstancePage', () => {
       setDefaultInstance(),
       resetConnectedInstance(),
       ...resetContextActions,
-      clearExpertChatHistory(),
       setConnectivityError(null),
       setAppContextConnectedInstanceId(INSTANCE_ID_MOCK),
       setDbConfig(undefined),

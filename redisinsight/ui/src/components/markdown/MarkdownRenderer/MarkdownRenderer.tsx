@@ -47,8 +47,8 @@ export const makeRedisCodeElement = (
     )
   }
 
-// Renders a non-Redis code fence via the caller's CodeBlock leaf (Copilot
-// only; tutorials leave these as plain code), falling back to plain code.
+// Renders a non-Redis code fence via the caller's CodeBlock leaf, falling back
+// to plain code.
 export const makeCodeBlockElement = (
   CodeBlock: MarkdownLeafComponents['CodeBlock'] | undefined,
 ) =>
@@ -163,7 +163,7 @@ export const makeImageElement = (
   }
 
 /**
- * Shared markdown renderer for the tutorial pane and Copilot chat. Wraps
+ * Shared markdown renderer for the tutorial pane. Wraps
  * react-markdown with remark-gfm, remarkRedisCodeBlock (structured Redis code
  * fences), and remarkRedisInsightLink (structured redisinsight: links), plus
  * safeUrl (drops unsafe link/image schemes) and element overrides that

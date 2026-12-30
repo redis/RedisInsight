@@ -2,6 +2,7 @@ import { cloneDeep } from 'lodash'
 import reducer, {
   changeSelectedTab,
   explorePanelSelector,
+  getOpenedPanel,
   initialState,
   insightsPanelSelector,
   resetExplorePanelSearch,
@@ -285,4 +286,17 @@ describe('sidePanels slice', () => {
       })
     })
   })
+})
+
+describe('getOpenedPanel', () => {
+  it('should keep a known panel', () => {
+    expect(getOpenedPanel(SidePanels.Insights)).toBe(SidePanels.Insights)
+  })
+
+  it.each([['ai'], [undefined], [null]])(
+    'should return null for %p',
+    (panel) => {
+      expect(getOpenedPanel(panel as string)).toBeNull()
+    },
+  )
 })

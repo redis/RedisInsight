@@ -17,7 +17,6 @@ import {
   setDatabaseAnalysisViewTab,
 } from 'uiSrc/slices/analytics/dbAnalysis'
 import {
-  appFeatureFlagsFeaturesSelector,
   incrementOnboardStepAction,
   setOnboardNextStep,
   setOnboardPrevStep,
@@ -40,8 +39,6 @@ import {
 } from 'uiSrc/slices/panels/sidePanels'
 import { InsightsPanelTabs, SidePanels } from 'uiSrc/slices/interfaces/insights'
 import { EXTERNAL_LINKS } from 'uiSrc/constants/links'
-import { FeatureFlags } from 'uiSrc/constants'
-import { isAnyFeatureEnabled } from 'uiSrc/utils/features'
 import { Link } from 'uiSrc/components/base/link/Link'
 import { Spacer } from 'uiSrc/components/base/layout/spacer'
 import styles from './styles.module.scss'
@@ -123,15 +120,6 @@ const ONBOARDING_FEATURES = {
       const { id: connectedInstanceId = '' } = useAppSelector(
         connectedInstanceSelector,
       )
-      const {
-        [FeatureFlags.databaseChat]: databaseChatFeature,
-        [FeatureFlags.documentationChat]: documentationChatFeature,
-      } = useAppSelector(appFeatureFlagsFeaturesSelector)
-      const isAnyChatAvailable = isAnyFeatureEnabled([
-        databaseChatFeature,
-        documentationChatFeature,
-      ])
-
       const dispatch = useAppDispatch()
       const telemetryArgs: TelemetryArgs = [
         connectedInstanceId,
@@ -144,42 +132,8 @@ const ONBOARDING_FEATURES = {
         onSkip: () => sendClosedTelemetryEvent(...telemetryArgs),
         onBack: () => sendBackTelemetryEvent(...telemetryArgs),
         onNext: () => {
-          if (isAnyChatAvailable) {
-            dispatch(changeSidePanel(SidePanels.AiAssistant))
-            sendNextTelemetryEvent(...telemetryArgs)
-            return
-          }
-
-          dispatch(setOnboardNextStep())
           dispatch(openCli())
 
-          sendNextTelemetryEvent(...telemetryArgs)
-        },
-      }
-    },
-  },
-  BROWSER_COPILOT: {
-    step: OnboardingSteps.BrowserCopilot,
-    title: 'Try Redis Copilot',
-    Inner: () => {
-      const { id: connectedInstanceId = '' } = useAppSelector(
-        connectedInstanceSelector,
-      )
-
-      const dispatch = useAppDispatch()
-      const telemetryArgs: TelemetryArgs = [
-        connectedInstanceId,
-        OnboardingStepName.BrowserCopilot,
-      ]
-
-      return {
-        content:
-          'Redis Copilot is an AI-powered companion that lets you learn about Redis and explore your data, in a conversational manner, while also providing context-aware assistance to build search queries.',
-        onSkip: () => sendClosedTelemetryEvent(...telemetryArgs),
-        onBack: () => sendBackTelemetryEvent(...telemetryArgs),
-        onNext: () => {
-          dispatch(openCli())
-          dispatch(changeSidePanel(null))
           sendNextTelemetryEvent(...telemetryArgs)
         },
       }
@@ -192,15 +146,6 @@ const ONBOARDING_FEATURES = {
       const { id: connectedInstanceId = '' } = useAppSelector(
         connectedInstanceSelector,
       )
-      const {
-        [FeatureFlags.databaseChat]: databaseChatFeature,
-        [FeatureFlags.documentationChat]: documentationChatFeature,
-      } = useAppSelector(appFeatureFlagsFeaturesSelector)
-      const isAnyChatAvailable = isAnyFeatureEnabled([
-        databaseChatFeature,
-        documentationChatFeature,
-      ])
-
       const dispatch = useAppDispatch()
       const telemetryArgs: TelemetryArgs = [
         connectedInstanceId,
@@ -210,16 +155,7 @@ const ONBOARDING_FEATURES = {
       return {
         content: 'Use CLI to run Redis commands.',
         onSkip: () => sendClosedTelemetryEvent(...telemetryArgs),
-        onBack: () => {
-          if (isAnyChatAvailable) {
-            dispatch(changeSidePanel(SidePanels.AiAssistant))
-            sendNextTelemetryEvent(...telemetryArgs)
-            return
-          }
-
-          dispatch(setOnboardPrevStep())
-          sendBackTelemetryEvent(...telemetryArgs)
-        },
+        onBack: () => sendBackTelemetryEvent(...telemetryArgs),
         onNext: () => {
           dispatch(openCliHelper())
           sendNextTelemetryEvent(...telemetryArgs)

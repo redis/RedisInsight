@@ -44,16 +44,7 @@ The test plan is organized by feature area. Tests are grouped for parallel execu
 | ✅ | main | should display notification links that are clickable |
 | ✅ | main | should show unread badge when there are unread notifications |
 
-### 0.4 Copilot Panel
-| Status | Group | Test Case |
-|--------|-------|-----------|
-| 🔲 | main | Open Copilot panel |
-| 🔲 | main | Close Copilot panel |
-| 🔲 | main | Open full screen mode |
-| 🔲 | main | View sign-in options (Google, GitHub, SSO) |
-| 🔲 | main | Accept terms checkbox |
-
-### 0.5 Insights Panel ✅
+### 0.4 Insights Panel ✅
 | Status | Group | Test Case |
 |--------|-------|-----------|
 | ✅ | main | Open Insights panel |
@@ -1124,7 +1115,6 @@ The test plan is organized by feature area. Tests are grouped for parallel execu
 | 🔲 | main | Open specific tutorial via tutorial parameter |
 | 🔲 | main | Cloud parameters (cloudBdbId, subscriptionType, planMemoryLimit, memoryLimitMeasurementUnit) |
 | 🔲 | main | Onboarding parameter opens onboarding flow |
-| 🔲 | main | Copilot parameter opens AI assistant |
 | 🔲 | main | Invalid URL shows error message |
 | 🔲 | main | URL with missing required parameters shows validation error |
 

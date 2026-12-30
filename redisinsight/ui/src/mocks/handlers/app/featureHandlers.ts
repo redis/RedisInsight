@@ -81,14 +81,6 @@ export const FEATURES_DATA_MOCK = {
         strategy: 'ioredis',
       },
     },
-    documentationChat: {
-      name: 'documentationChat',
-      flag: true,
-    },
-    databaseChat: {
-      name: 'databaseChat',
-      flag: true,
-    },
   },
 }
 

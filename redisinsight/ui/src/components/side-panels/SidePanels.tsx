@@ -19,9 +19,8 @@ import {
 import { connectedInstanceSelector } from 'uiSrc/slices/instances/instances'
 import { FeatureFlags } from 'uiSrc/constants'
 import { appFeatureFlagsFeaturesSelector } from 'uiSrc/slices/app/features'
-import { isAnyFeatureEnabled } from 'uiSrc/utils/features'
 
-import { CopilotPanel, RedisToolsPanel, InsightsPanel } from './components'
+import { RedisToolsPanel, InsightsPanel } from './components'
 
 import { StyledInnerSidePanel, StyledSidePanel } from './SidePanels.styles'
 
@@ -34,16 +33,10 @@ const SidePanelsWrapper = (props: Props) => {
   const { openedPanel } = useAppSelector(sidePanelsSelector)
   const { tabSelected } = useAppSelector(insightsPanelSelector)
   const { provider } = useAppSelector(connectedInstanceSelector)
-  const {
-    [FeatureFlags.databaseChat]: databaseChatFeature,
-    [FeatureFlags.documentationChat]: documentationChatFeature,
-    [FeatureFlags.redisTools]: redisToolsFeature,
-  } = useAppSelector(appFeatureFlagsFeaturesSelector)
+  const { [FeatureFlags.redisTools]: redisToolsFeature } = useAppSelector(
+    appFeatureFlagsFeaturesSelector,
+  )
   const isRedisToolsAvailable = !!redisToolsFeature?.flag
-  const isAnyChatAvailable = isAnyFeatureEnabled([
-    databaseChatFeature,
-    documentationChatFeature,
-  ])
 
   const [isFullScreen, setIsFullScreen] = useState<boolean>(false)
 
@@ -53,12 +46,6 @@ const SidePanelsWrapper = (props: Props) => {
   const pathnameRef = useRef<string>(pathname)
 
   const page = pathname.replace(instanceId, '').replace(/^\//g, '')
-
-  useEffect(() => {
-    if (openedPanel === SidePanels.AiAssistant && !isAnyChatAvailable) {
-      dispatch(changeSidePanel(null))
-    }
-  }, [isAnyChatAvailable, tabSelected])
 
   useEffect(() => {
     if (openedPanel === SidePanels.RedisTools && !isRedisToolsAvailable) {
@@ -124,13 +111,6 @@ const SidePanelsWrapper = (props: Props) => {
           data-testid={`side-panels-${openedPanel}`}
         >
           <StyledInnerSidePanel>
-            {openedPanel === SidePanels.AiAssistant && (
-              <CopilotPanel
-                isFullScreen={isFullScreen}
-                onToggleFullScreen={handleFullScreen}
-                onClose={handleClose}
-              />
-            )}
             {openedPanel === SidePanels.RedisTools && isRedisToolsAvailable && (
               <RedisToolsPanel
                 isFullScreen={isFullScreen}
