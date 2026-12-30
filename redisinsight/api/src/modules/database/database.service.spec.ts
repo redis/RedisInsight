@@ -357,6 +357,75 @@ describe('DatabaseService', () => {
         );
       });
 
+      it('should clear the fingerprint when testing a connection with a new SSH host', async () => {
+        databaseRepository.get.mockResolvedValueOnce(sshDatabase());
+
+        await service.testConnection(
+          mockSessionMetadata,
+          classToClass(UpdateDatabaseDto, {
+            sshOptions: { host: 'other.host' },
+          }),
+          mockDatabase.id,
+        );
+
+        expect(
+          databaseFactory.createDatabaseModel.mock.calls[0][1].sshOptions
+            .hostKeyFingerprint,
+        ).toBe(null);
+      });
+
+      it('should clear the fingerprint when cloning with a new SSH host', async () => {
+        databaseRepository.get.mockResolvedValueOnce(sshDatabase());
+
+        await service.clone(
+          mockSessionMetadata,
+          mockDatabase.id,
+          classToClass(UpdateDatabaseDto, {
+            sshOptions: { host: 'other.host' },
+          }),
+        );
+
+        expect(
+          databaseFactory.createDatabaseModel.mock.calls[0][1].sshOptions
+            .hostKeyFingerprint,
+        ).toBe(null);
+      });
+
+      it('should drop hostKeyPrompt when the SSH endpoint is unchanged', async () => {
+        databaseRepository.get.mockResolvedValueOnce(sshDatabase());
+
+        await service.update(
+          mockSessionMetadata,
+          mockDatabase.id,
+          classToClass(UpdateDatabaseDto, {
+            sshOptions: { password: 'new', hostKeyPrompt: true },
+          }),
+          true,
+        );
+
+        const model = databaseFactory.createDatabaseModel.mock.calls[0][1];
+        expect(model.sshOptions).not.toHaveProperty('hostKeyPrompt');
+        expect(model.sshOptions.hostKeyFingerprint).toBe(storedFingerprint);
+      });
+
+      it('should keep hostKeyPrompt when the SSH endpoint changes', async () => {
+        databaseRepository.get.mockResolvedValueOnce(sshDatabase());
+
+        await service.update(
+          mockSessionMetadata,
+          mockDatabase.id,
+          classToClass(UpdateDatabaseDto, {
+            sshOptions: { host: 'other.host', hostKeyPrompt: true },
+          }),
+          true,
+        );
+
+        expect(
+          databaseFactory.createDatabaseModel.mock.calls[0][1].sshOptions
+            .hostKeyPrompt,
+        ).toBe(true);
+      });
+
       it('should keep an explicitly sent fingerprint with a new host', async () => {
         expect(
           await updateWith({

@@ -249,6 +249,9 @@ describe('DatabaseClientFactory', () => {
         sshOptions: { host: 'ssh.host', port: 22, hostKeyFingerprint: null },
       });
       databaseService.get.mockResolvedValueOnce(database);
+      databaseRepository.get.mockResolvedValueOnce(
+        classToClass(Database, database),
+      );
       jest
         .spyOn(redisClientFactory, 'createClient')
         .mockImplementationOnce(async (_, db) => {
@@ -272,6 +275,9 @@ describe('DatabaseClientFactory', () => {
         sshOptions: { host: 'ssh.host', port: 22, hostKeyFingerprint: null },
       });
       databaseService.get.mockResolvedValueOnce(database);
+      databaseRepository.get.mockResolvedValueOnce(
+        classToClass(Database, database),
+      );
       jest
         .spyOn(redisClientFactory, 'createClient')
         .mockImplementationOnce(async (_, db) => {
@@ -289,6 +295,30 @@ describe('DatabaseClientFactory', () => {
         expect.any(Error),
       );
       expect(analytics.sendConnectionFailedEvent).not.toHaveBeenCalled();
+    });
+    it('should not save the SSH host key when the stored SSH host differs', async () => {
+      const database = classToClass(Database, {
+        ...mockDatabase,
+        ssh: true,
+        sshOptions: { host: 'ssh.host', port: 22, hostKeyFingerprint: null },
+      });
+      databaseService.get.mockResolvedValueOnce(database);
+      databaseRepository.get.mockResolvedValueOnce(
+        classToClass(Database, {
+          ...database,
+          sshOptions: { host: 'other.host', port: 22 },
+        }),
+      );
+      jest
+        .spyOn(redisClientFactory, 'createClient')
+        .mockImplementationOnce(async (_, db) => {
+          db.sshOptions!.hostKeyFingerprint = 'SHA256:learned';
+          return mockStandaloneRedisClient;
+        });
+
+      await service.createClient(mockCommonClientMetadata);
+
+      expect(databaseRepository.update).not.toHaveBeenCalled();
     });
     it('should not write when the SSH host key is unchanged', async () => {
       const database = classToClass(Database, {

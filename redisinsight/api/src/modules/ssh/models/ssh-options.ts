@@ -8,7 +8,10 @@ import {
   IsString,
   Matches,
 } from 'class-validator';
-import { normalizeHostKeyFingerprint } from 'src/modules/ssh/utils/host-key';
+import {
+  normalizeHostKeyFingerprint,
+  SSH_HOST_KEY_FINGERPRINT_REGEX,
+} from 'src/modules/ssh/utils/host-key';
 
 export class SshOptions {
   @Expose()
@@ -78,6 +81,7 @@ export class SshOptions {
     description:
       'Trusted SSH host key fingerprint (SHA256:<base64>), as shown by ssh-keygen -lf',
     type: String,
+    nullable: true,
     example: 'SHA256:uJySugzbcmm5WvIXs7PguyLTFSLNXrHu9tjILL3gKAQ',
   })
   @Expose()
@@ -86,7 +90,7 @@ export class SshOptions {
     typeof value === 'string' ? normalizeHostKeyFingerprint(value) : value,
   )
   @IsString({ always: true })
-  @Matches(/^SHA256:[A-Za-z0-9+/]{43}$/, { always: true })
+  @Matches(SSH_HOST_KEY_FINGERPRINT_REGEX, { always: true })
   hostKeyFingerprint?: string | null;
 
   @ApiPropertyOptional({

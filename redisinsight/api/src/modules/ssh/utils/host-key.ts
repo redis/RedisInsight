@@ -19,6 +19,9 @@ export interface SshHostKeyDetails {
 const FINGERPRINT_PREFIX = 'SHA256:';
 const UINT32_BYTES = 4;
 
+// SHA-256 digest as unpadded base64 is 43 characters
+export const SSH_HOST_KEY_FINGERPRINT_REGEX = /^SHA256:[A-Za-z0-9+/]{43}$/;
+
 const findSshHostKeyPolicy = (value?: string) =>
   Object.values(SshHostKeyPolicy).find(
     (item) => item === value?.trim().toLowerCase(),

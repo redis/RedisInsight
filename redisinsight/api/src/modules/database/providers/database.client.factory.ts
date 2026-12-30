@@ -166,11 +166,21 @@ export class DatabaseClientFactory {
       const hostKeyFingerprint = database.sshOptions?.hostKeyFingerprint;
       if (database.ssh && hostKeyFingerprint !== initialHostKeyFingerprint) {
         try {
-          await this.repository.update(
+          // An update may have moved the database to another SSH server.
+          const stored = await this.repository.get(
             clientMetadata.sessionMetadata,
             database.id,
-            { sshOptions: { hostKeyFingerprint } as SshOptions },
           );
+          if (
+            stored?.sshOptions?.host === database.sshOptions?.host &&
+            stored?.sshOptions?.port === database.sshOptions?.port
+          ) {
+            await this.repository.update(
+              clientMetadata.sessionMetadata,
+              database.id,
+              { sshOptions: { hostKeyFingerprint } as SshOptions },
+            );
+          }
         } catch (error) {
           this.logger.warn('Failed to save the SSH host key', error);
         }

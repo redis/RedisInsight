@@ -152,6 +152,32 @@ export class DatabaseService {
   }
 
   /**
+   * Merges the dto into the stored database. A new SSH server must be trusted
+   * again, so the stored host key is dropped when the SSH host or port changes
+   * and the dto does not set a key.
+   */
+  private async mergeResettingSshHostKey(
+    database: Database,
+    dto: UpdateDatabaseDto,
+  ): Promise<Database> {
+    const sshEndpointChanged = DatabaseService.isSshEndpointChanged(
+      dto,
+      database,
+    );
+    const merged = await this.merge(database, dto);
+
+    if (
+      sshEndpointChanged &&
+      dto.sshOptions?.hostKeyFingerprint === undefined &&
+      merged.sshOptions?.hostKeyFingerprint
+    ) {
+      merged.sshOptions.hostKeyFingerprint = null;
+    }
+
+    return merged;
+  }
+
+  /**
    * Simply checks if database exists
    * @param sessionMetadata
    * @param id
@@ -324,15 +350,11 @@ export class DatabaseService {
 
     let database: Database;
     try {
-      database = await this.merge(oldDatabase, dto);
+      database = await this.mergeResettingSshHostKey(oldDatabase, dto);
 
-      // A new SSH server must be trusted again unless the caller sets a key.
-      if (
-        sshEndpointChanged &&
-        dto.sshOptions?.hostKeyFingerprint === undefined &&
-        database.sshOptions?.hostKeyFingerprint
-      ) {
-        database.sshOptions.hostKeyFingerprint = null;
+      // Prompt mode applies only when the request changes the SSH endpoint.
+      if (!sshEndpointChanged && database.sshOptions) {
+        delete database.sshOptions.hostKeyPrompt;
       }
 
       if (syncedName !== undefined) {
@@ -393,7 +415,7 @@ export class DatabaseService {
         sessionMetadata,
       );
 
-      database = await this.merge(
+      database = await this.mergeResettingSshHostKey(
         await this.get(sessionMetadata, id, false),
         dto,
       );
@@ -430,7 +452,7 @@ export class DatabaseService {
     dto: UpdateDatabaseDto,
   ): Promise<Database> {
     this.logger.debug('Clone existing database', sessionMetadata);
-    const database = await this.merge(
+    const database = await this.mergeResettingSshHostKey(
       await this.get(sessionMetadata, id, false, [
         'id',
         'sshOptions.id',
