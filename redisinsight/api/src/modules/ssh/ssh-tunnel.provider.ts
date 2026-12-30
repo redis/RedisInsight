@@ -16,6 +16,7 @@ import {
   getHostKeyFingerprint,
   getHostKeyType,
   HostKeyDecision,
+  isInvalidSshHostKeyPolicy,
   SshHostKeyDetails,
 } from 'src/modules/ssh/utils/host-key';
 
@@ -25,7 +26,14 @@ const SSH_CONFIG = config.get('ssh') as Config['ssh'];
 export class SshTunnelProvider {
   private logger = new Logger('SshTunnelProvider');
 
-  constructor(private readonly settingsRepository: SettingsRepository) {}
+  constructor(private readonly settingsRepository: SettingsRepository) {
+    const policy = process.env.RI_SSH_HOST_KEY_POLICY;
+    if (isInvalidSshHostKeyPolicy(policy)) {
+      this.logger.warn(
+        `Invalid RI_SSH_HOST_KEY_POLICY "${policy}", using "${SSH_CONFIG.hostKeyPolicy}". Expected accept-new, strict or off.`,
+      );
+    }
+  }
 
   public async createTunnel(
     target: Endpoint,

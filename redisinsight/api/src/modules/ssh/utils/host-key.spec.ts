@@ -3,6 +3,7 @@ import {
   decideHostKey,
   getHostKeyFingerprint,
   getHostKeyType,
+  isInvalidSshHostKeyPolicy,
   HostKeyDecision,
   normalizeHostKeyFingerprint,
   parseSshHostKeyPolicy,
@@ -47,6 +48,17 @@ describe('ssh host key utils', () => {
       ['accept-new', SshHostKeyPolicy.AcceptNew],
     ])('should parse %p as %p', (value, expected) => {
       expect(parseSshHostKeyPolicy(value)).toEqual(expected);
+    });
+  });
+
+  describe('isInvalidSshHostKeyPolicy', () => {
+    it.each([
+      [undefined, false],
+      ['', false],
+      ['strict', false],
+      ['stirct', true],
+    ])('should report %p as invalid: %p', (value, expected) => {
+      expect(isInvalidSshHostKeyPolicy(value)).toEqual(expected);
     });
   });
 

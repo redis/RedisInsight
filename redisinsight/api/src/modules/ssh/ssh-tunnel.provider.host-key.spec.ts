@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { faker } from '@faker-js/faker';
 import * as net from 'net';
 import { Connection, Server as SshServer, utils } from 'ssh2';
@@ -93,6 +94,24 @@ describe('SshTunnelProvider host key verification', () => {
   };
 
   afterEach(() => setPolicy(defaultPolicy));
+
+  it('warns when RI_SSH_HOST_KEY_POLICY is invalid', () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+    const previous = process.env.RI_SSH_HOST_KEY_POLICY;
+    process.env.RI_SSH_HOST_KEY_POLICY = 'stirct';
+
+    try {
+      new SshTunnelProvider({} as SettingsRepository);
+
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('RI_SSH_HOST_KEY_POLICY'),
+      );
+    } finally {
+      process.env.RI_SSH_HOST_KEY_POLICY = previous;
+      if (previous === undefined) delete process.env.RI_SSH_HOST_KEY_POLICY;
+      warn.mockRestore();
+    }
+  });
 
   it('rejects an unknown host key in prompt mode before authentication', async () => {
     const error = await open(options({ hostKeyPrompt: true })).catch((e) => e);

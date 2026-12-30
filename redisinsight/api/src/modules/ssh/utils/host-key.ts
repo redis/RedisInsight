@@ -19,13 +19,17 @@ export interface SshHostKeyDetails {
 const FINGERPRINT_PREFIX = 'SHA256:';
 const UINT32_BYTES = 4;
 
-export const parseSshHostKeyPolicy = (value?: string): SshHostKeyPolicy => {
-  const policy = Object.values(SshHostKeyPolicy).find(
+const findSshHostKeyPolicy = (value?: string) =>
+  Object.values(SshHostKeyPolicy).find(
     (item) => item === value?.trim().toLowerCase(),
   );
 
-  return policy ?? SshHostKeyPolicy.AcceptNew;
-};
+export const parseSshHostKeyPolicy = (value?: string): SshHostKeyPolicy =>
+  findSshHostKeyPolicy(value) ?? SshHostKeyPolicy.AcceptNew;
+
+// A non-empty value that names no policy falls back to accept-new
+export const isInvalidSshHostKeyPolicy = (value?: string): boolean =>
+  !!value?.trim() && !findSshHostKeyPolicy(value);
 
 // Same format as `ssh-keygen -lf`: SHA-256 of the raw key blob, unpadded base64
 export const getHostKeyFingerprint = (key: Buffer): string =>
