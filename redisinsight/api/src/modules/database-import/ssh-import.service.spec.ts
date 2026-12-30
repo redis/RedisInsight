@@ -70,6 +70,16 @@ describe('SshImportService', () => {
       });
     });
 
+    it('should pass the host key fingerprint through', async () => {
+      const hostKeyFingerprint = `SHA256:${'A'.repeat(43)}`;
+      const response = await service.processSshOptions({
+        ...mockSshImportDataBasic,
+        sshHostKeyFingerprint: hostKeyFingerprint,
+      });
+
+      expect(response.hostKeyFingerprint).toEqual(hostKeyFingerprint);
+    });
+
     it('should successfully process ssh PKP', async () => {
       const response = await service.processSshOptions({
         ...mockSshImportDataPK,

@@ -565,9 +565,14 @@ export class DatabaseService {
         paths = !withSecrets ? this.exportSecurityFields : [];
       }
 
-      return classToClass(ExportDatabase, omit(database, paths), {
-        groups: ['security'],
-      });
+      // The host key prompt flag is request-only and never exported.
+      return classToClass(
+        ExportDatabase,
+        omit(database, [...paths, 'sshOptions.hostKeyPrompt']),
+        {
+          groups: ['security'],
+        },
+      );
     });
   }
 }

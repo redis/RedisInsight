@@ -823,6 +823,29 @@ describe('DatabaseService', () => {
       ]);
     });
 
+    it('should export sshOptions.hostKeyFingerprint and never hostKeyPrompt', async () => {
+      const hostKeyFingerprint = `SHA256:${'A'.repeat(43)}`;
+      databaseRepository.get.mockResolvedValueOnce({
+        ...mockDatabaseWithSshPrivateKey,
+        sshOptions: {
+          ...mockDatabaseWithSshPrivateKey.sshOptions,
+          hostKeyFingerprint,
+          hostKeyPrompt: true,
+        },
+      });
+
+      const [exported] = await service.export(
+        mockSessionMetadata,
+        [mockDatabaseWithSshPrivateKey.id],
+        false,
+      );
+
+      expect(exported.sshOptions.hostKeyFingerprint).toEqual(
+        hostKeyFingerprint,
+      );
+      expect(exported.sshOptions.hostKeyPrompt).toBeUndefined();
+    });
+
     it('should return multiple databases without Sentinel secrets', async () => {
       // remove secrets
       const mockSentinelDatabaseWithTlsAuthTemp = {
