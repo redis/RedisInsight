@@ -1,5 +1,5 @@
 import { when } from 'jest-when';
-import { pick, omit } from 'lodash';
+import { pick, omit, omitBy, isUndefined } from 'lodash';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { In, Not, Repository } from 'typeorm';
@@ -561,6 +561,48 @@ describe('LocalDatabaseRepository', () => {
       expect(result).toEqual(mockDatabaseWithSshPrivateKey);
       expect(caCertRepository.create).not.toHaveBeenCalled();
       expect(clientCertRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('should keep other ssh options when only the host key fingerprint is updated', async () => {
+      const hostKeyFingerprint = 'SHA256:learned';
+      repository.findOne.mockResolvedValue(
+        Object.assign(new DatabaseEntity(), {
+          ...mockDatabaseWithSshPrivateKeyEntity,
+          sshOptions: { ...mockSshOptionsPrivateKeyEntity },
+        }),
+      );
+      // Mirrors TypeORM merge: undefined values never overwrite stored ones.
+      repository.merge.mockImplementation((oldEntity, newEntity) => ({
+        ...oldEntity,
+        ...newEntity,
+        sshOptions: {
+          ...oldEntity.sshOptions,
+          ...omitBy(newEntity.sshOptions, isUndefined),
+        },
+      }));
+
+      await service.update(mockSessionMetadata, mockDatabaseId, {
+        sshOptions: { hostKeyFingerprint },
+      } as Partial<Database>);
+
+      const [, newEntity] = repository.merge.mock.calls[0];
+      expect(omitBy(newEntity.sshOptions, isUndefined)).toEqual({
+        hostKeyFingerprint,
+      });
+
+      const merged = repository.merge.mock.results[0].value;
+      expect(repository.save).toHaveBeenCalledTimes(1);
+      expect(merged.sshOptions).toEqual(
+        expect.objectContaining({
+          id: mockSshOptionsPrivateKeyEntity.id,
+          host: mockSshOptionsPrivateKeyEntity.host,
+          port: mockSshOptionsPrivateKeyEntity.port,
+          username: mockSshOptionsUsernamePlain,
+          privateKey: mockSshOptionsPrivateKeyPlain,
+          passphrase: mockSshOptionsPassphrasePlain,
+          hostKeyFingerprint,
+        }),
+      );
     });
 
     it('should update standalone database (with existing certificates)', async () => {

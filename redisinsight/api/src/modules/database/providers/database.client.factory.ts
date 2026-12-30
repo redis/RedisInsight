@@ -161,14 +161,19 @@ export class DatabaseClientFactory {
         );
       }
 
-      // The tunnel records a newly accepted SSH host key on the model.
+      // The tunnel records a newly accepted SSH host key on the model. A failed
+      // write only means the key is learned again on the next connection.
       const hostKeyFingerprint = database.sshOptions?.hostKeyFingerprint;
       if (database.ssh && hostKeyFingerprint !== initialHostKeyFingerprint) {
-        await this.repository.update(
-          clientMetadata.sessionMetadata,
-          database.id,
-          { sshOptions: { hostKeyFingerprint } as SshOptions },
-        );
+        try {
+          await this.repository.update(
+            clientMetadata.sessionMetadata,
+            database.id,
+            { sshOptions: { hostKeyFingerprint } as SshOptions },
+          );
+        } catch (error) {
+          this.logger.warn('Failed to save the SSH host key', error);
+        }
       }
 
       return client;

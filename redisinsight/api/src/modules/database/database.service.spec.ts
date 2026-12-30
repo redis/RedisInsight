@@ -630,9 +630,20 @@ describe('DatabaseService', () => {
       });
     });
 
-    it('should never write to the repository', async () => {
-      await service.testConnection(mockSessionMetadata, mockDatabase);
+    it('should never write to the repository, even when an SSH host key is learned', async () => {
+      databaseFactory.createDatabaseModel.mockImplementationOnce(
+        async (_, database) => {
+          database.sshOptions.hostKeyFingerprint = 'SHA256:learned';
+          return database;
+        },
+      );
 
+      await service.testConnection(
+        mockSessionMetadata,
+        classToClass(Database, mockDatabaseWithSshPrivateKey),
+      );
+
+      expect(databaseFactory.createDatabaseModel).toHaveBeenCalledTimes(1);
       expect(databaseRepository.create).not.toHaveBeenCalled();
       expect(databaseRepository.update).not.toHaveBeenCalled();
     });

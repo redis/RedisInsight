@@ -265,6 +265,31 @@ describe('DatabaseClientFactory', () => {
         { sshOptions: { hostKeyFingerprint } },
       );
     });
+    it('should return the client and warn when saving the SSH host key fails', async () => {
+      const database = classToClass(Database, {
+        ...mockDatabase,
+        ssh: true,
+        sshOptions: { host: 'ssh.host', port: 22, hostKeyFingerprint: null },
+      });
+      databaseService.get.mockResolvedValueOnce(database);
+      jest
+        .spyOn(redisClientFactory, 'createClient')
+        .mockImplementationOnce(async (_, db) => {
+          db.sshOptions.hostKeyFingerprint = 'SHA256:learned';
+          return mockStandaloneRedisClient;
+        });
+      databaseRepository.update.mockRejectedValueOnce(new Error('locked'));
+      const warnSpy = jest.spyOn(service['logger'], 'warn');
+
+      expect(await service.createClient(mockCommonClientMetadata)).toEqual(
+        mockStandaloneRedisClient,
+      );
+      expect(warnSpy).toHaveBeenCalledWith(
+        'Failed to save the SSH host key',
+        expect.any(Error),
+      );
+      expect(analytics.sendConnectionFailedEvent).not.toHaveBeenCalled();
+    });
     it('should not write when the SSH host key is unchanged', async () => {
       const database = classToClass(Database, {
         ...mockDatabase,
