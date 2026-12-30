@@ -49,6 +49,7 @@ const responseSchema = Joi.array()
         password: Joi.string().allow(null),
         privateKey: Joi.string().allow(null),
         passphrase: Joi.string().allow(null),
+      hostKeyFingerprint: Joi.string().allow(null),
       }).allow(null),
       caCert: Joi.object({
         id: Joi.string().required(),

@@ -42,6 +42,7 @@ const dataSchema = Joi.object({
     password: Joi.string().allow(null),
     privateKey: Joi.string().allow(null),
     passphrase: Joi.string().allow(null),
+  hostKeyFingerprint: Joi.string().allow(null),
   }).allow(null),
 })
   .messages({

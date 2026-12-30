@@ -32,6 +32,7 @@ import {
   mockSentinelDatabaseWithTlsAuth,
   mockSentinelDatabaseWithTlsAuthEntity,
   mockSessionMetadata,
+  mockSshOptionsBasic,
   mockSshOptionsBasicEntity,
   mockSshOptionsPassphraseEncrypted,
   mockSshOptionsPassphrasePlain,
@@ -48,6 +49,7 @@ import {
 import { EncryptionService } from 'src/modules/encryption/encryption.service';
 import { LocalDatabaseRepository } from 'src/modules/database/repositories/local.database.repository';
 import { DatabaseEntity } from 'src/modules/database/entities/database.entity';
+import { Database } from 'src/modules/database/models/database';
 import { CaCertificateRepository } from 'src/modules/certificate/repositories/ca-certificate.repository';
 import { ClientCertificateRepository } from 'src/modules/certificate/repositories/client-certificate.repository';
 import { cloneClassInstance } from 'src/utils';
@@ -383,6 +385,39 @@ describe('LocalDatabaseRepository', () => {
   });
 
   describe('create', () => {
+    it('should keep sshOptions.hostKeyFingerprint unencrypted', async () => {
+      const hostKeyFingerprint = `SHA256:${'a'.repeat(43)}`;
+
+      await service.create(
+        mockSessionMetadata,
+        Object.assign(new Database(), {
+          ...mockDatabaseWithSshBasic,
+          sshOptions: { ...mockSshOptionsBasic, hostKeyFingerprint },
+        }),
+        false,
+      );
+
+      expect(repository.save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sshOptions: expect.objectContaining({ hostKeyFingerprint }),
+        }),
+      );
+    });
+
+    it('should drop sshOptions.hostKeyPrompt', async () => {
+      await service.create(
+        mockSessionMetadata,
+        Object.assign(new Database(), {
+          ...mockDatabaseWithSshBasic,
+          sshOptions: { ...mockSshOptionsBasic, hostKeyPrompt: true },
+        }),
+        false,
+      );
+
+      const saved = repository.save.mock.calls[0][0];
+      expect(saved.sshOptions).not.toHaveProperty('hostKeyPrompt');
+    });
+
     it('should create standalone database', async () => {
       const result = await service.create(
         mockSessionMetadata,

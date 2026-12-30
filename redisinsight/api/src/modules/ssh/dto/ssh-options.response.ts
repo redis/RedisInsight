@@ -7,6 +7,7 @@ export class SshOptionsResponse extends OmitType(SshOptions, [
   'password',
   'passphrase',
   'privateKey',
+  'hostKeyPrompt',
 ] as const) {
   @ApiPropertyOptional({
     description: 'The SSH password flag (true if password was set)',
