@@ -49,7 +49,7 @@ const dataSchema = Joi.object({
     password: Joi.string().allow(null),
     privateKey: Joi.string().allow(null),
     passphrase: Joi.string().allow(null),
-  hostKeyFingerprint: Joi.string().allow(null),
+    hostKeyFingerprint: Joi.string().allow(null),
   }).allow(null),
   environment: Joi.string()
     .valid('unspecified', 'production', 'development')
@@ -1007,6 +1007,46 @@ describe('POST /databases', () => {
 
       after(localDb.initAgreements);
 
+      it('Should learn and return the SSH host key on create', async () => {
+        const dbName = constants.getRandomString();
+        expect(await localDb.getInstanceByName(dbName)).to.eql(null);
+
+        await validateApiCall({
+          endpoint,
+          statusCode: 201,
+          data: {
+            ...baseDatabaseData,
+            name: dbName,
+            tls: true,
+            verifyServerCert: true,
+            caCert: { id: constants.TEST_CA_ID },
+            clientCert: { id: constants.TEST_USER_CERT_ID },
+            ssh: true,
+            sshOptions: {
+              host: constants.TEST_SSH_HOST,
+              port: constants.TEST_SSH_PORT,
+              username: constants.TEST_SSH_USER,
+              password: constants.TEST_SSH_PASSWORD,
+            },
+          },
+          responseSchema,
+          checkFn: ({
+            body,
+          }: {
+            body: {
+              sshOptions: {
+                hostKeyFingerprint: string;
+                hostKeyPrompt?: boolean;
+              };
+            };
+          }) => {
+            expect(body.sshOptions.hostKeyFingerprint).to.match(/^SHA256:/);
+            expect(body.sshOptions.hostKeyPrompt).to.be.undefined;
+          },
+        });
+
+        expect(await localDb.getInstanceByName(dbName)).to.be.an('object');
+      });
       it('Create standalone instance and verify users certs + ssh (basic)', async () => {
         const dbName = constants.getRandomString();
         const newCaName = constants.getRandomString();
@@ -1152,7 +1192,7 @@ describe('POST /databases', () => {
               host: constants.TEST_SSH_HOST,
               port: constants.TEST_SSH_PORT,
               username: constants.TEST_SSH_USER,
-              privateKey: constants.TEST_SSH_PRIVATE_KEY,
+              privateKey: true,
             },
           },
           checkFn: async ({ body }) => {

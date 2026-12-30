@@ -1508,10 +1508,6 @@
     "TS7031": 1,
     "TS7034": 4
   },
-  "test/api/database/POST-databases-test.test.ts": {
-    "TS7005": 29,
-    "TS7034": 3
-  },
   "test/api/database/POST-databases.test.ts": {
     "TS18047": 14,
     "TS7005": 17,

@@ -81,7 +81,7 @@ export const databaseSchema = Joi.object().keys({
     password: Joi.boolean().allow(null),
     privateKey: Joi.boolean().allow(null),
     passphrase: Joi.boolean().allow(null),
-  hostKeyFingerprint: Joi.string().allow(null),
+    hostKeyFingerprint: Joi.string().allow(null),
   }).allow(null),
   version: Joi.string().allow(null),
   cloudDetails: Joi.object()

@@ -42,7 +42,7 @@ const dataSchema = Joi.object({
     password: Joi.string().allow(null),
     privateKey: Joi.string().allow(null),
     passphrase: Joi.string().allow(null),
-  hostKeyFingerprint: Joi.string().allow(null),
+    hostKeyFingerprint: Joi.string().allow(null),
   }).allow(null),
 })
   .messages({
@@ -70,9 +70,9 @@ const baseSentinelData = {
   password: constants.TEST_SENTINEL_MASTER_PASS || null,
 };
 
-let dbName;
-let newCaName;
-let newClientCertName;
+let dbName: string;
+let newCaName: string;
+let newClientCertName: string;
 describe('POST /databases/test', () => {
   beforeEach(async () => {
     dbName = constants.getRandomString();
@@ -279,6 +279,73 @@ describe('POST /databases/test', () => {
       requirements('rte.tls', 'rte.tlsAuth');
 
       after(localDb.initAgreements);
+
+      describe('host key verification', () => {
+        const hostKeyData = () => ({
+          ...baseDatabaseData,
+          name: dbName,
+          tls: true,
+          verifyServerCert: true,
+          caCert: { id: constants.TEST_CA_ID },
+          clientCert: { id: constants.TEST_USER_CERT_ID },
+          ssh: true,
+          sshOptions: {
+            host: constants.TEST_SSH_HOST,
+            port: constants.TEST_SSH_PORT,
+            username: constants.TEST_SSH_USER,
+            password: constants.TEST_SSH_PASSWORD,
+          },
+        });
+
+        it('Should report the unknown host key when the client asks to confirm it', async () => {
+          await validateApiCall({
+            endpoint,
+            statusCode: 400,
+            data: {
+              ...hostKeyData(),
+              sshOptions: { ...hostKeyData().sshOptions, hostKeyPrompt: true },
+            },
+            checkFn: ({
+              body,
+            }: {
+              body: { errorCode: number; resource: { fingerprint: string } };
+            }) => {
+              expect(body.errorCode).to.eq(11604);
+              expect(body.resource.fingerprint).to.match(/^SHA256:/);
+            },
+          });
+        });
+
+        it('Should connect once the reported host key fingerprint is sent back', async () => {
+          let fingerprint = '';
+          await validateApiCall({
+            endpoint,
+            statusCode: 400,
+            data: {
+              ...hostKeyData(),
+              sshOptions: { ...hostKeyData().sshOptions, hostKeyPrompt: true },
+            },
+            checkFn: ({
+              body,
+            }: {
+              body: { errorCode: number; resource: { fingerprint: string } };
+            }) => {
+              fingerprint = body.resource.fingerprint;
+            },
+          });
+
+          await validateApiCall({
+            endpoint,
+            data: {
+              ...hostKeyData(),
+              sshOptions: {
+                ...hostKeyData().sshOptions,
+                hostKeyFingerprint: fingerprint,
+              },
+            },
+          });
+        });
+      });
 
       it('Test standalone instance and verify users certs + ssh (basic)', async () => {
         await validateApiCall({
