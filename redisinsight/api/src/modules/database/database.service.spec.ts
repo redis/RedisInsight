@@ -840,10 +840,10 @@ describe('DatabaseService', () => {
         false,
       );
 
-      expect(exported.sshOptions.hostKeyFingerprint).toEqual(
+      expect(exported.sshOptions?.hostKeyFingerprint).toEqual(
         hostKeyFingerprint,
       );
-      expect(exported.sshOptions.hostKeyPrompt).toBeUndefined();
+      expect(exported.sshOptions?.hostKeyPrompt).toBeUndefined();
     });
 
     it('should return multiple databases without Sentinel secrets', async () => {

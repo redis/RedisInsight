@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { faker } from '@faker-js/faker';
 import * as net from 'net';
-import { Connection, Server as SshServer, utils } from 'ssh2';
+import { Connection, ParsedKey, Server as SshServer, utils } from 'ssh2';
 import { mockSessionMetadata } from 'src/__mocks__';
 import { Settings } from 'src/modules/settings/models/settings';
 import { SettingsRepository } from 'src/modules/settings/repositories/settings.repository';
@@ -38,7 +38,7 @@ describe('SshTunnelProvider host key verification', () => {
     connections.length = 0;
     const hostKey = utils.generateKeyPairSync('ed25519');
     serverFingerprint = getHostKeyFingerprint(
-      utils.parseKey(hostKey.public)['getPublicSSH'](),
+      (utils.parseKey(hostKey.public) as ParsedKey).getPublicSSH(),
     );
     provider = new SshTunnelProvider({
       getOrCreate: jest.fn().mockResolvedValue(new Settings()),

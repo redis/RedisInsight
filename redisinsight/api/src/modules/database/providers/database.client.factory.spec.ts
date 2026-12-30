@@ -252,7 +252,7 @@ describe('DatabaseClientFactory', () => {
       jest
         .spyOn(redisClientFactory, 'createClient')
         .mockImplementationOnce(async (_, db) => {
-          db.sshOptions.hostKeyFingerprint = hostKeyFingerprint;
+          db.sshOptions!.hostKeyFingerprint = hostKeyFingerprint;
           return mockStandaloneRedisClient;
         });
 
@@ -275,7 +275,7 @@ describe('DatabaseClientFactory', () => {
       jest
         .spyOn(redisClientFactory, 'createClient')
         .mockImplementationOnce(async (_, db) => {
-          db.sshOptions.hostKeyFingerprint = 'SHA256:learned';
+          db.sshOptions!.hostKeyFingerprint = 'SHA256:learned';
           return mockStandaloneRedisClient;
         });
       databaseRepository.update.mockRejectedValueOnce(new Error('locked'));
