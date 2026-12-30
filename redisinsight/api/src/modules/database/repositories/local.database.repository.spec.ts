@@ -2,7 +2,7 @@ import { when } from 'jest-when';
 import { pick, omit, omitBy, isUndefined } from 'lodash';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { In, Not, Repository } from 'typeorm';
+import { DataSource, In, Not, Repository } from 'typeorm';
 import {
   mockCaCertificateRepository,
   mockClientCertificateRepository,
@@ -49,6 +49,11 @@ import {
 import { EncryptionService } from 'src/modules/encryption/encryption.service';
 import { LocalDatabaseRepository } from 'src/modules/database/repositories/local.database.repository';
 import { DatabaseEntity } from 'src/modules/database/entities/database.entity';
+import { CloudDatabaseDetailsEntity } from 'src/modules/cloud/database/entities/cloud-database-details.entity';
+import { DatabaseSettingsEntity } from 'src/modules/database-settings/entities/database-setting.entity';
+import { CaCertificateEntity } from 'src/modules/certificate/entities/ca-certificate.entity';
+import { ClientCertificateEntity } from 'src/modules/certificate/entities/client-certificate.entity';
+import { TagEntity } from 'src/modules/tag/entities/tag.entity';
 import { Database } from 'src/modules/database/models/database';
 import { CaCertificateRepository } from 'src/modules/certificate/repositories/ca-certificate.repository';
 import { ClientCertificateRepository } from 'src/modules/certificate/repositories/client-certificate.repository';
@@ -74,6 +79,7 @@ const listFields = [
 ];
 
 describe('LocalDatabaseRepository', () => {
+  let dataSource: DataSource;
   let service: LocalDatabaseRepository;
   let encryptionService: MockType<EncryptionService>;
   let repository: MockType<Repository<DatabaseEntity>>;
@@ -81,6 +87,27 @@ describe('LocalDatabaseRepository', () => {
   let sshOptionsRepository: MockType<Repository<SshOptionsEntity>>;
   let caCertRepository: MockType<CaCertificateRepository>;
   let clientCertRepository: MockType<ClientCertificateRepository>;
+
+  beforeAll(async () => {
+    dataSource = new DataSource({
+      type: 'better-sqlite3',
+      database: ':memory:',
+      entities: [
+        DatabaseEntity,
+        SshOptionsEntity,
+        CaCertificateEntity,
+        ClientCertificateEntity,
+        TagEntity,
+        CloudDatabaseDetailsEntity,
+        DatabaseSettingsEntity,
+      ],
+    });
+    await dataSource.initialize();
+  });
+
+  afterAll(async () => {
+    await dataSource.destroy();
+  });
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -571,20 +598,16 @@ describe('LocalDatabaseRepository', () => {
           sshOptions: { ...mockSshOptionsPrivateKeyEntity },
         }),
       );
-      // Mirrors TypeORM merge: undefined values never overwrite stored ones.
-      repository.merge.mockImplementation((oldEntity, newEntity) => ({
-        ...oldEntity,
-        ...newEntity,
-        sshOptions: {
-          ...oldEntity.sshOptions,
-          ...omitBy(newEntity.sshOptions, isUndefined),
-        },
-      }));
+      // The real TypeORM merge runs against an in-memory data source.
+      repository.merge.mockImplementation((oldEntity, newEntity) =>
+        dataSource.manager.merge(DatabaseEntity, oldEntity, newEntity),
+      );
 
       await service.update(mockSessionMetadata, mockDatabaseId, {
         sshOptions: { hostKeyFingerprint },
       } as Partial<Database>);
 
+      // TypeORM owns the merge semantics; the new entity must carry only the fingerprint.
       const [, newEntity] = repository.merge.mock.calls[0];
       expect(omitBy(newEntity.sshOptions, isUndefined)).toEqual({
         hostKeyFingerprint,
