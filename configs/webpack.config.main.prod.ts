@@ -135,10 +135,6 @@ export default merge(baseConfig, {
         'RI_CLOUD_API_TOKEN' in process.env
           ? process.env.RI_CLOUD_API_TOKEN
           : '',
-      RI_AI_CONVAI_TOKEN:
-        'RI_AI_CONVAI_TOKEN' in process.env
-          ? process.env.RI_AI_CONVAI_TOKEN
-          : '',
       RI_AI_QUERY_USER:
         'RI_AI_QUERY_USER' in process.env ? process.env.RI_AI_QUERY_USER : '',
       RI_AI_QUERY_PASS:
