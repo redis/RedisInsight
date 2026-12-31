@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
-import { SshHostKeyRejection } from 'uiSrc/utils/ssh-host-key'
-import { RootState } from '../store'
+import type { SshHostKeyRejection } from 'uiSrc/utils/ssh-host-key'
+import type { RootState } from '../store'
 
 export type SshHostKeyRequest = { id: string } & SshHostKeyRejection
 
@@ -30,7 +30,9 @@ const sshHostKeySlice = createSlice({
         state.request = payload
       }
     },
-    closeSshHostKeyDialog: (state) => {
+    closeSshHostKeyDialog: (state, { payload }: PayloadAction<string>) => {
+      if (state.request?.id !== payload) return
+
       state.request = state.queue.shift() ?? null
     },
   },

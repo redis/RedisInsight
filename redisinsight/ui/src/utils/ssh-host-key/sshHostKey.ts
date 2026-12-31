@@ -26,19 +26,46 @@ const KIND_BY_CODE: Partial<Record<number, SshHostKeyRejectionKind>> = {
 
 const pendingRequests = new Map<string, (isTrusted: boolean) => void>()
 
+const isString = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0
+
+const toDetails = (resource: unknown): SshHostKeyDetails | null => {
+  if (!resource || typeof resource !== 'object') return null
+
+  const { host, port, keyType, fingerprint, expectedFingerprint } =
+    resource as Record<string, unknown>
+  const portNumber =
+    typeof port === 'string' && port.trim() ? Number(port) : port
+
+  if (
+    !isString(host) ||
+    !Number.isInteger(portNumber) ||
+    !isString(keyType) ||
+    !isString(fingerprint) ||
+    (expectedFingerprint !== undefined &&
+      typeof expectedFingerprint !== 'string')
+  ) {
+    return null
+  }
+
+  return {
+    host,
+    port: portNumber as number,
+    keyType,
+    fingerprint,
+    ...(expectedFingerprint !== undefined && { expectedFingerprint }),
+  }
+}
+
 export const getSshHostKeyRejection = (
   error: unknown,
 ): SshHostKeyRejection | null => {
   const data = (error as { response?: { data?: Record<string, unknown> } })
     ?.response?.data
   const kind = KIND_BY_CODE[data?.errorCode as number]
-  const details = data?.resource as SshHostKeyDetails | undefined
+  const details = toDetails(data?.resource)
 
-  if (!kind || !details || typeof details !== 'object') {
-    return null
-  }
-
-  return { kind, details }
+  return kind && details ? { kind, details } : null
 }
 
 export const askToTrustSshHostKey = (

@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useRef } from 'react'
 
 import { Modal } from 'uiSrc/components/base/display'
 import { CancelIcon } from 'uiSrc/components/base/icons'
@@ -27,11 +27,14 @@ export const SshHostKeyDialog = () => {
   const dispatch = useAppDispatch()
   const { request } = useAppSelector(sshHostKeySelector)
 
+  const resolvedId = useRef<string | null>(null)
+
   const handleResolve = useCallback(
     (isTrusted: boolean) => {
-      if (!request) return
+      if (!request || resolvedId.current === request.id) return
 
-      dispatch(closeSshHostKeyDialog())
+      resolvedId.current = request.id
+      dispatch(closeSshHostKeyDialog(request.id))
       resolveSshHostKeyRequest(request.id, isTrusted)
     },
     [dispatch, request],
@@ -45,7 +48,7 @@ export const SshHostKeyDialog = () => {
   const TrustButton = isChanged ? DestructiveButton : PrimaryButton
 
   return (
-    <Modal.Compose open>
+    <Modal.Compose open key={request.id}>
       <S.ModalContent
         persistent
         onCancel={() => handleResolve(false)}

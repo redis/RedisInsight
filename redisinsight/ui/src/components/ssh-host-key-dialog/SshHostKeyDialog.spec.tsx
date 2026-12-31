@@ -1,6 +1,7 @@
 import React from 'react'
 import { cloneDeep } from 'lodash'
 import { faker } from '@faker-js/faker'
+import { combineReducers, configureStore } from '@reduxjs/toolkit'
 
 import {
   fireEvent,
@@ -9,7 +10,9 @@ import {
   render,
   screen,
 } from 'uiSrc/utils/test-utils'
-import { closeSshHostKeyDialog } from 'uiSrc/slices/app/ssh-host-key'
+import sshHostKeyReducer, {
+  closeSshHostKeyDialog,
+} from 'uiSrc/slices/app/ssh-host-key'
 import {
   askToTrustSshHostKey,
   SshHostKeyRejection,
@@ -43,7 +46,7 @@ const renderDialog = (rejection: SshHostKeyRejection) => {
 
   render(<SshHostKeyDialog />, { store })
 
-  return { trusted, store }
+  return { trusted, store, request }
 }
 
 describe('SshHostKeyDialog', () => {
@@ -73,30 +76,42 @@ describe('SshHostKeyDialog', () => {
     })
 
     it('resolves true and closes on Trust', async () => {
-      const { trusted, store } = renderDialog(buildRejection('unknown'))
+      const { trusted, store, request } = renderDialog(
+        buildRejection('unknown'),
+      )
 
       fireEvent.click(screen.getByTestId('ssh-host-key-trust-btn'))
 
       await expect(trusted).resolves.toBe(true)
-      expect(store.getActions()).toContainEqual(closeSshHostKeyDialog())
+      expect(store.getActions()).toContainEqual(
+        closeSshHostKeyDialog(request.id),
+      )
     })
 
     it('resolves false and closes on Cancel', async () => {
-      const { trusted, store } = renderDialog(buildRejection('unknown'))
+      const { trusted, store, request } = renderDialog(
+        buildRejection('unknown'),
+      )
 
       fireEvent.click(screen.getByTestId('ssh-host-key-cancel-btn'))
 
       await expect(trusted).resolves.toBe(false)
-      expect(store.getActions()).toContainEqual(closeSshHostKeyDialog())
+      expect(store.getActions()).toContainEqual(
+        closeSshHostKeyDialog(request.id),
+      )
     })
 
     it('treats the close button as Cancel', async () => {
-      const { trusted, store } = renderDialog(buildRejection('unknown'))
+      const { trusted, store, request } = renderDialog(
+        buildRejection('unknown'),
+      )
 
       fireEvent.click(screen.getByTestId('ssh-host-key-close-btn'))
 
       await expect(trusted).resolves.toBe(false)
-      expect(store.getActions()).toContainEqual(closeSshHostKeyDialog())
+      expect(store.getActions()).toContainEqual(
+        closeSshHostKeyDialog(request.id),
+      )
     })
   })
 
@@ -125,5 +140,53 @@ describe('SshHostKeyDialog', () => {
         'Trust new key',
       )
     })
+  })
+})
+
+describe('SshHostKeyDialog with queued requests', () => {
+  const setup = () => {
+    const store = configureStore({
+      reducer: { app: combineReducers({ sshHostKey: sshHostKeyReducer }) },
+    })
+    const first = askToTrustSshHostKey(
+      store.dispatch as never,
+      buildRejection('unknown'),
+    )
+    const second = askToTrustSshHostKey(
+      store.dispatch as never,
+      buildRejection('changed'),
+    )
+    const secondSettled = jest.fn()
+    second.then(secondSettled)
+    render(<SshHostKeyDialog />, { store })
+
+    return { store, first, second, secondSettled }
+  }
+
+  it.each(['trust', 'cancel'])(
+    'keeps the queued request pending after a double %s on the first',
+    async (action) => {
+      const { store, first, secondSettled } = setup()
+      const staleButton = screen.getByTestId(`ssh-host-key-${action}-btn`)
+
+      fireEvent.click(staleButton)
+      fireEvent.click(staleButton)
+
+      await expect(first).resolves.toBe(action === 'trust')
+      expect(secondSettled).not.toHaveBeenCalled()
+      expect(store.getState().app.sshHostKey.request?.kind).toBe('changed')
+      expect(screen.getByText('SSH host key changed')).toBeInTheDocument()
+    },
+  )
+
+  it('shows the queued request next and resolves it on its own action', async () => {
+    const { first, second } = setup()
+
+    fireEvent.click(screen.getByTestId('ssh-host-key-cancel-btn'))
+    await expect(first).resolves.toBe(false)
+
+    fireEvent.click(screen.getByTestId('ssh-host-key-trust-btn'))
+    await expect(second).resolves.toBe(true)
+    expect(screen.queryByTestId('ssh-host-key-dialog')).not.toBeInTheDocument()
   })
 })

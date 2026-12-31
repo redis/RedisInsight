@@ -57,6 +57,37 @@ describe('getSshHostKeyRejection', () => {
     ).toBeNull()
   })
 
+  it.each([
+    ['a non-object resource', 'text'],
+    ['a missing host', { ...buildDetails(), host: undefined }],
+    ['a non-numeric port', { ...buildDetails(), port: 'abc' }],
+    ['a missing keyType', { ...buildDetails(), keyType: undefined }],
+    ['a missing fingerprint', { ...buildDetails(), fingerprint: 1 }],
+    [
+      'a non-string expectedFingerprint',
+      { ...buildDetails(), expectedFingerprint: 5 },
+    ],
+  ])('returns null for %s', (_, resource) => {
+    expect(
+      getSshHostKeyRejection(
+        buildError(CustomErrorCodes.SshHostKeyChanged, resource),
+      ),
+    ).toBeNull()
+  })
+
+  it('accepts a numeric string port', () => {
+    const details = buildDetails()
+
+    expect(
+      getSshHostKeyRejection(
+        buildError(CustomErrorCodes.SshHostKeyUnknown, {
+          ...details,
+          port: '2222',
+        }),
+      ),
+    ).toEqual({ kind: 'unknown', details: { ...details, port: 2222 } })
+  })
+
   it.each([new Error('boom'), null, undefined, 'text'])(
     'returns null for a non-Axios error %p',
     (error) => {
