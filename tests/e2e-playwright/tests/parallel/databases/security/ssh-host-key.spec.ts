@@ -67,7 +67,7 @@ test.describe('SSH host key verification', () => {
     await sshHostKeyDialog.trust();
 
     await expect(sshHostKeyDialog.dialog).toBeHidden();
-    await databasesPage.waitForSuccessToast();
+    await expect(databasesPage.page.getByText(/connection is successful/i)).toBeVisible();
     await expect(addDatabaseDialog.sshHostKeyFingerprintInput).toHaveValue(fingerprint);
 
     await addDatabaseDialog.submit();
@@ -75,7 +75,10 @@ test.describe('SSH host key verification', () => {
     await expect(sshHostKeyDialog.dialog).toBeHidden();
 
     await expect
-      .poll(async () => (await findDatabase(apiHelper, config.name))?.sshOptions?.hostKeyFingerprint)
+      .poll(async () => {
+        const saved = await findDatabase(apiHelper, config.name);
+        return saved && (await apiHelper.getDatabase(saved.id))?.sshOptions?.hostKeyFingerprint;
+      })
       .toBe(fingerprint);
   });
 
@@ -177,7 +180,7 @@ test.describe('SSH host key verification', () => {
       await sshHostKeyDialog.cancel();
 
       await expect(sshHostKeyDialog.dialog).toBeHidden();
-      await expect(databasesPage.databaseList.list).toBeVisible();
+      await databasesPage.databaseList.expectDatabaseVisible(name);
       await expect(page).not.toHaveURL(new RegExp(`/${databaseId}/`));
       await expect(databasesPage.toastError).toBeHidden();
       expect((await apiHelper.getDatabase(databaseId))?.sshOptions?.hostKeyFingerprint).toBe(STALE_FINGERPRINT);
