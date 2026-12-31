@@ -43,6 +43,8 @@ export interface Instance extends Partial<DatabaseInstanceResponse> {
     password?: string | true
     privateKey?: string
     passphrase?: string | true
+    hostKeyFingerprint?: string | null
+    hostKeyPrompt?: boolean
   }
   tlsClientAuthRequired?: boolean
   verifyServerCert?: boolean

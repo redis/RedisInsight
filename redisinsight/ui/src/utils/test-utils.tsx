@@ -80,6 +80,7 @@ import { RESOURCES_BASE_URL } from 'uiSrc/services/resourcesService'
 import { apiService } from 'uiSrc/services'
 import { initialState as initialStateAppConnectivity } from 'uiSrc/slices/app/connectivity'
 import { initialState as initialStateAppDbSettings } from 'uiSrc/slices/app/db-settings'
+import { initialState as initialStateAppSshHostKey } from 'uiSrc/slices/app/ssh-host-key'
 import { initialState as initialStateAppInit } from 'uiSrc/slices/app/init'
 import * as appFeaturesSlice from 'uiSrc/slices/app/features'
 import { setStoreRef } from './test-store'
@@ -112,6 +113,7 @@ const initialStateDefault: RootState = {
     init: cloneDeep(initialStateAppInit),
     connectivity: cloneDeep(initialStateAppConnectivity),
     dbSettings: cloneDeep(initialStateAppDbSettings),
+    sshHostKey: cloneDeep(initialStateAppSshHostKey),
   },
   connections: {
     instances: cloneDeep(initialStateInstances),
