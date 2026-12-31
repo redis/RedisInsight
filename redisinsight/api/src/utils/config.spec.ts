@@ -130,6 +130,7 @@ describe('Config util', () => {
       process.env = { ...OLD_ENV, NODE_ENV: 'test' };
       delete process.env.RI_SSH_KEEPALIVE_INTERVAL;
       delete process.env.RI_SSH_KEEPALIVE_COUNT_MAX;
+      delete process.env.RI_SSH_HOST_KEY_POLICY;
     });
 
     afterAll(() => {
@@ -140,7 +141,20 @@ describe('Config util', () => {
       expect(getSshConfig()).toEqual({
         keepaliveInterval: undefined,
         keepaliveCountMax: undefined,
+        hostKeyPolicy: 'accept-new',
       });
+    });
+
+    it.each([
+      [undefined, 'accept-new'],
+      ['strict', 'strict'],
+      ['bogus', 'accept-new'],
+    ])('should resolve host key policy %p to %p', (value, expected) => {
+      if (value) {
+        process.env.RI_SSH_HOST_KEY_POLICY = value;
+      }
+
+      expect(getSshConfig().hostKeyPolicy).toEqual(expected);
     });
 
     it('should use values from env', () => {

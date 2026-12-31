@@ -42,6 +42,10 @@ export class SshOptionsEntity {
   @Column({ nullable: true })
   passphrase: string;
 
+  @Expose()
+  @Column({ nullable: true })
+  hostKeyFingerprint: string;
+
   @OneToOne(() => DatabaseEntity, (database) => database.sshOptions, {
     nullable: true,
     onDelete: 'CASCADE',

@@ -43,6 +43,7 @@ const dataSchema = Joi.object({
     password: Joi.string().allow(null),
     privateKey: Joi.string().allow(null),
     passphrase: Joi.string().allow(null),
+    hostKeyFingerprint: Joi.string().allow(null),
   }).allow(null),
   caCert: Joi.object({
     name: Joi.string(),
@@ -1213,8 +1214,27 @@ describe(`PATCH /databases/:id`, () => {
         },
         statusCode: 500,
         responseBody: {
-          error: 'Bad Request',
           statusCode: 500,
+          errorCode: 11602,
+        },
+      });
+    });
+    it('Should reject a changed SSH host key fingerprint', async () => {
+      await validateApiCall({
+        endpoint,
+        data: {
+          sshOptions: {
+            hostKeyFingerprint: `SHA256:${'A'.repeat(43)}`,
+          },
+        },
+        statusCode: 400,
+        checkFn: ({
+          body,
+        }: {
+          body: { errorCode: number; resource: { fingerprint: string } };
+        }) => {
+          expect(body.errorCode).to.eq(11605);
+          expect(body.resource.fingerprint).to.match(/^SHA256:/);
         },
       });
     });
@@ -1256,10 +1276,7 @@ describe(`PATCH /databases/:id`, () => {
         });
       });
 
-      it('Should test standalone instance with existing certificates + ssh (pkp)', async () => {
-        const dbName = constants.getRandomString();
-        // preconditions
-        expect(await localDb.getInstanceByName(dbName)).to.eql(null);
+      it('Should update standalone instance with existing certificates + ssh (pkp)', async () => {
         await validateApiCall({
           endpoint,
           data: {
@@ -1281,8 +1298,6 @@ describe(`PATCH /databases/:id`, () => {
             },
           },
         });
-
-        expect(await localDb.getInstanceByName(dbName)).to.be.an('object');
       });
     });
   });

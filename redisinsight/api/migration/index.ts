@@ -62,6 +62,7 @@ import { DropDatabaseIsProduction1779000000001 } from './1779000000001-drop-data
 import { DatabaseConnectionFamily1784000000000 } from './1784000000000-database-connection-family';
 import { PipelineDraft1784100000000 } from './1784100000000-pipeline-draft';
 import { AzureVerifyServerCert1785100000000 } from './1785100000000-azure-verify-server-cert';
+import { SshHostKeyFingerprint1785200000000 } from './1785200000000-ssh-host-key-fingerprint';
 
 export default [
   initialMigration1614164490968,
@@ -128,4 +129,5 @@ export default [
   DatabaseConnectionFamily1784000000000,
   PipelineDraft1784100000000,
   AzureVerifyServerCert1785100000000,
+  SshHostKeyFingerprint1785200000000,
 ];

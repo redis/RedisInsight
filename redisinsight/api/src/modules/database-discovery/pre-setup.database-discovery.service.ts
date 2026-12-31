@@ -2,7 +2,7 @@ import { uniqBy, isNull } from 'lodash';
 import { DatabaseRepository } from 'src/modules/database/repositories/database.repository';
 import { CaCertificateRepository } from 'src/modules/certificate/repositories/ca-certificate.repository';
 import { ClientCertificateRepository } from 'src/modules/certificate/repositories/client-certificate.repository';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import config, { Config } from 'src/utils/config';
 import { SessionMetadata } from 'src/common/models';
 import { Database } from 'src/modules/database/models/database';
@@ -27,6 +27,40 @@ export class PreSetupDatabaseDiscoveryService {
     private readonly clientCertificateRepository: ClientCertificateRepository,
   ) {}
 
+  // Keeps the stored host key fingerprint when the file sets none and the SSH endpoint is unchanged.
+  private async carryOverSshHostKey(
+    sessionMetadata: SessionMetadata,
+    database: Database,
+  ): Promise<void> {
+    if (!database.sshOptions || database.sshOptions.hostKeyFingerprint) {
+      return;
+    }
+
+    let existing: Database | null = null;
+
+    try {
+      existing = await this.databaseRepository.get(
+        sessionMetadata,
+        database.id,
+        true,
+      );
+    } catch (e) {
+      if (!(e instanceof NotFoundException)) {
+        throw e;
+      }
+    }
+
+    const stored = existing?.sshOptions;
+
+    if (
+      stored?.hostKeyFingerprint &&
+      stored.host === database.sshOptions.host &&
+      stored.port === database.sshOptions.port
+    ) {
+      database.sshOptions.hostKeyFingerprint = stored.hostKeyFingerprint;
+    }
+  }
+
   private async addDatabase(
     sessionMetadata: SessionMetadata,
     toAdd: Database,
@@ -48,6 +82,8 @@ export class PreSetupDatabaseDiscoveryService {
           id: database.clientCert.id,
         } as ClientCertificate;
       }
+
+      await this.carryOverSshHostKey(sessionMetadata, database);
 
       await this.databaseRepository.create(sessionMetadata, database, false);
 

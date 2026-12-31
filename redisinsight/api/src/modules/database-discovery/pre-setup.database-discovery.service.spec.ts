@@ -1,4 +1,5 @@
 import { when } from 'jest-when';
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as preSetupDiscoveryUtil from 'src/modules/database-discovery/utils/pre-setup.discovery.util';
 import {
@@ -14,6 +15,7 @@ import {
 } from 'src/__mocks__';
 import config, { Config } from 'src/utils/config';
 import { PreSetupDatabaseDiscoveryService } from 'src/modules/database-discovery/pre-setup.database-discovery.service';
+import { Database } from 'src/modules/database/models/database';
 import { DatabaseRepository } from 'src/modules/database/repositories/database.repository';
 import { CaCertificateRepository } from 'src/modules/certificate/repositories/ca-certificate.repository';
 import { ClientCertificateRepository } from 'src/modules/certificate/repositories/client-certificate.repository';
@@ -111,6 +113,84 @@ describe('PreSetupDatabaseDiscoveryService', () => {
         },
         false,
       );
+    });
+
+    describe('ssh host key fingerprint', () => {
+      const storedFingerprint = `SHA256:${'A'.repeat(43)}`;
+      const fileFingerprint = `SHA256:${'B'.repeat(43)}`;
+      const sshOptions = {
+        host: 'ssh.host.test',
+        port: 22,
+        username: 'user',
+        password: 'pass',
+      };
+      const toAdd = (hostKeyFingerprint?: string, ssh = sshOptions) =>
+        ({
+          ...mockDatabaseToImportFromFilePrepared,
+          ssh: true,
+          sshOptions: { ...ssh, hostKeyFingerprint },
+        }) as unknown as Database;
+      const createdFingerprint = () =>
+        databaseRepository.create.mock.calls[0][1].sshOptions
+          .hostKeyFingerprint;
+
+      beforeEach(() => {
+        databaseRepository.get.mockResolvedValue({
+          ...mockDatabaseToImportFromFilePrepared,
+          ssh: true,
+          sshOptions: { ...sshOptions, hostKeyFingerprint: storedFingerprint },
+        });
+      });
+
+      it('should keep a stored fingerprint when the file has none and the SSH host and port match', async () => {
+        await service['addDatabase'](mockSessionMetadata, toAdd());
+
+        expect(createdFingerprint()).toEqual(storedFingerprint);
+      });
+
+      it("should use the file's fingerprint when given", async () => {
+        await service['addDatabase'](
+          mockSessionMetadata,
+          toAdd(fileFingerprint),
+        );
+
+        expect(createdFingerprint()).toEqual(fileFingerprint);
+      });
+
+      it('should drop the stored one when the SSH host differs', async () => {
+        await service['addDatabase'](
+          mockSessionMetadata,
+          toAdd(undefined, { ...sshOptions, host: 'other.ssh.host' }),
+        );
+
+        expect(createdFingerprint()).toBeUndefined();
+      });
+
+      it('should drop the stored one when the SSH port differs', async () => {
+        await service['addDatabase'](
+          mockSessionMetadata,
+          toAdd(undefined, { ...sshOptions, port: 2222 }),
+        );
+
+        expect(createdFingerprint()).toBeUndefined();
+      });
+
+      it('should add the database when no existing one is found', async () => {
+        databaseRepository.get.mockResolvedValueOnce(null);
+
+        await expect(
+          service['addDatabase'](mockSessionMetadata, toAdd()),
+        ).resolves.toEqual(mockDatabaseToImportFromFilePrepared.id);
+        expect(createdFingerprint()).toBeUndefined();
+      });
+
+      it('should add the database when the lookup throws not found', async () => {
+        databaseRepository.get.mockRejectedValueOnce(new NotFoundException());
+
+        await expect(
+          service['addDatabase'](mockSessionMetadata, toAdd()),
+        ).resolves.toEqual(mockDatabaseToImportFromFilePrepared.id);
+      });
     });
 
     it('should not fail on error', async () => {

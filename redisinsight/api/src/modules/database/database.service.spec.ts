@@ -31,6 +31,7 @@ import {
 } from 'src/__mocks__';
 import { DatabaseAnalytics } from 'src/modules/database/database.analytics';
 import { DatabaseService } from 'src/modules/database/database.service';
+import { Database } from 'src/modules/database/models/database';
 import { DatabaseRepository } from 'src/modules/database/repositories/database.repository';
 import { DatabaseInfoProvider } from 'src/modules/database/providers/database-info.provider';
 import { DatabaseFactory } from 'src/modules/database/providers/database.factory';
@@ -183,6 +184,28 @@ describe('DatabaseService', () => {
       );
       expect(analytics.sendInstanceAddFailedEvent).not.toHaveBeenCalled();
     });
+    it('should persist a fingerprint learned during createDatabaseModel', async () => {
+      const learned = 'SHA256:learned';
+      databaseFactory.createDatabaseModel.mockImplementationOnce(
+        async (_, database) => {
+          database.sshOptions.hostKeyFingerprint = learned;
+          return database;
+        },
+      );
+
+      await service.create(mockSessionMetadata, {
+        ...mockDatabaseWithSshPrivateKey,
+        sshOptions: { ...mockDatabaseWithSshPrivateKey.sshOptions },
+      });
+
+      expect(databaseRepository.create).toHaveBeenCalledWith(
+        mockSessionMetadata,
+        expect.objectContaining({
+          sshOptions: expect.objectContaining({ hostKeyFingerprint: learned }),
+        }),
+        false,
+      );
+    });
     it('should create new database with cloud details and send analytics event', async () => {
       databaseRepository.create.mockResolvedValueOnce(
         mockDatabaseWithCloudDetails,
@@ -294,6 +317,125 @@ describe('DatabaseService', () => {
           password: 'pass',
         },
       );
+    });
+
+    describe('SSH host key', () => {
+      const storedFingerprint = 'SHA256:stored';
+      const sshDatabase = () =>
+        classToClass(Database, {
+          ...mockDatabaseWithSshPrivateKey,
+          sshOptions: {
+            ...mockDatabaseWithSshPrivateKey.sshOptions,
+            hostKeyFingerprint: storedFingerprint,
+          },
+        });
+      const updateWith = async (dto: object) => {
+        databaseRepository.get.mockResolvedValueOnce(sshDatabase());
+        await service.update(
+          mockSessionMetadata,
+          mockDatabase.id,
+          classToClass(UpdateDatabaseDto, dto),
+          true,
+        );
+        return databaseFactory.createDatabaseModel.mock.calls[0][1].sshOptions
+          .hostKeyFingerprint;
+      };
+
+      it('should clear the fingerprint when the SSH host changes', async () => {
+        expect(await updateWith({ sshOptions: { host: 'other.host' } })).toBe(
+          null,
+        );
+      });
+
+      it('should clear the fingerprint when the SSH port changes', async () => {
+        expect(await updateWith({ sshOptions: { port: 2222 } })).toBe(null);
+      });
+
+      it('should keep the fingerprint when only the SSH password changes', async () => {
+        expect(await updateWith({ sshOptions: { password: 'new' } })).toBe(
+          storedFingerprint,
+        );
+      });
+
+      it('should clear the fingerprint when testing a connection with a new SSH host', async () => {
+        databaseRepository.get.mockResolvedValueOnce(sshDatabase());
+
+        await service.testConnection(
+          mockSessionMetadata,
+          classToClass(UpdateDatabaseDto, {
+            sshOptions: { host: 'other.host' },
+          }),
+          mockDatabase.id,
+        );
+
+        expect(
+          databaseFactory.createDatabaseModel.mock.calls[0][1].sshOptions
+            .hostKeyFingerprint,
+        ).toBe(null);
+      });
+
+      it('should clear the fingerprint when cloning with a new SSH host', async () => {
+        databaseRepository.get.mockResolvedValueOnce(sshDatabase());
+
+        await service.clone(
+          mockSessionMetadata,
+          mockDatabase.id,
+          classToClass(UpdateDatabaseDto, {
+            sshOptions: { host: 'other.host' },
+          }),
+        );
+
+        expect(
+          databaseFactory.createDatabaseModel.mock.calls[0][1].sshOptions
+            .hostKeyFingerprint,
+        ).toBe(null);
+      });
+
+      it('should drop hostKeyPrompt when the SSH endpoint is unchanged', async () => {
+        databaseRepository.get.mockResolvedValueOnce(sshDatabase());
+
+        await service.update(
+          mockSessionMetadata,
+          mockDatabase.id,
+          classToClass(UpdateDatabaseDto, {
+            sshOptions: { password: 'new', hostKeyPrompt: true },
+          }),
+          true,
+        );
+
+        const model = databaseFactory.createDatabaseModel.mock.calls[0][1];
+        expect(model.sshOptions).not.toHaveProperty('hostKeyPrompt');
+        expect(model.sshOptions.hostKeyFingerprint).toBe(storedFingerprint);
+      });
+
+      it('should keep hostKeyPrompt when the SSH endpoint changes', async () => {
+        databaseRepository.get.mockResolvedValueOnce(sshDatabase());
+
+        await service.update(
+          mockSessionMetadata,
+          mockDatabase.id,
+          classToClass(UpdateDatabaseDto, {
+            sshOptions: { host: 'other.host', hostKeyPrompt: true },
+          }),
+          true,
+        );
+
+        expect(
+          databaseFactory.createDatabaseModel.mock.calls[0][1].sshOptions
+            .hostKeyPrompt,
+        ).toBe(true);
+      });
+
+      it('should keep an explicitly sent fingerprint with a new host', async () => {
+        expect(
+          await updateWith({
+            sshOptions: {
+              host: 'other.host',
+              hostKeyFingerprint: 'SHA256:new',
+            },
+          }),
+        ).toBe('SHA256:new');
+      });
     });
 
     it('should update existing database with new ssh options', async () => {
@@ -557,6 +699,24 @@ describe('DatabaseService', () => {
       });
     });
 
+    it('should never write to the repository, even when an SSH host key is learned', async () => {
+      databaseFactory.createDatabaseModel.mockImplementationOnce(
+        async (_, database) => {
+          database.sshOptions.hostKeyFingerprint = 'SHA256:learned';
+          return database;
+        },
+      );
+
+      await service.testConnection(
+        mockSessionMetadata,
+        classToClass(Database, mockDatabaseWithSshPrivateKey),
+      );
+
+      expect(databaseFactory.createDatabaseModel).toHaveBeenCalledTimes(1);
+      expect(databaseRepository.create).not.toHaveBeenCalled();
+      expect(databaseRepository.update).not.toHaveBeenCalled();
+    });
+
     describe('exist connection', () => {
       it('should get database by id', async () => {
         const spy = jest
@@ -730,6 +890,29 @@ describe('DatabaseService', () => {
       ).toEqual([
         classToClass(ExportDatabase, mockDatabaseWithSshPrivateKeyTemp),
       ]);
+    });
+
+    it('should export sshOptions.hostKeyFingerprint and never hostKeyPrompt', async () => {
+      const hostKeyFingerprint = `SHA256:${'A'.repeat(43)}`;
+      databaseRepository.get.mockResolvedValueOnce({
+        ...mockDatabaseWithSshPrivateKey,
+        sshOptions: {
+          ...mockDatabaseWithSshPrivateKey.sshOptions,
+          hostKeyFingerprint,
+          hostKeyPrompt: true,
+        },
+      });
+
+      const [exported] = await service.export(
+        mockSessionMetadata,
+        [mockDatabaseWithSshPrivateKey.id],
+        false,
+      );
+
+      expect(exported.sshOptions?.hostKeyFingerprint).toEqual(
+        hostKeyFingerprint,
+      );
+      expect(exported.sshOptions?.hostKeyPrompt).toBeUndefined();
     });
 
     it('should return multiple databases without Sentinel secrets', async () => {

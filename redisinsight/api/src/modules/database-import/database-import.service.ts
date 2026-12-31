@@ -109,6 +109,10 @@ export class DatabaseImportService {
       ],
     ],
     ['sshPassphrase', ['sshOptions.passphrase', 'sshKeyPassphrase']],
+    [
+      'sshHostKeyFingerprint',
+      ['sshOptions.hostKeyFingerprint', 'sshHostKeyFingerprint'],
+    ],
     ['sshAgentPath', ['ssh_agent_path']],
     ['compressor', ['compressor']],
     ['modules', ['modules']],

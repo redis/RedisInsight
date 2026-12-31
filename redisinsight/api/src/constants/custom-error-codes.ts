@@ -90,6 +90,8 @@ export enum CustomErrorCodes {
   TunnelConnectionLost = 11_601,
   UnableToCreateTunnel = 11_602,
   UnableToCreateLocalServer = 11_603,
+  SshHostKeyUnknown = 11_604,
+  SshHostKeyChanged = 11_605,
 
   // Encryption [11800, 11899]
   EncryptionServiceError = 11_800,

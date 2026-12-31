@@ -1,4 +1,5 @@
 import { pick } from 'lodash';
+import { faker } from '@faker-js/faker';
 import { DatabaseImportService } from 'src/modules/database-import/database-import.service';
 import {
   mockCertificateImportService,
@@ -440,6 +441,97 @@ describe('DatabaseImportService', () => {
         false,
       );
     });
+    describe('ssh host key fingerprint', () => {
+      const fingerprint = `SHA256:${faker.string.alphanumeric(43)}`;
+      const sshImportService = () =>
+        service['sshImportService'] as unknown as MockType<SshImportService>;
+
+      beforeEach(() => {
+        sshImportService().processSshOptions.mockImplementation(
+          async (data: Record<string, string>) => ({
+            host: data.sshHost,
+            port: 22,
+            username: 'user',
+            password: 'pass',
+            hostKeyFingerprint: data.sshHostKeyFingerprint,
+          }),
+        );
+      });
+
+      it('should import sshOptions.hostKeyFingerprint', async () => {
+        const result = await service['createDatabase'](
+          mockSessionMetadata,
+          {
+            ...mockDatabase,
+            sshOptions: {
+              host: 'ssh.host.test',
+              port: 22,
+              username: 'user',
+              password: 'pass',
+              hostKeyFingerprint: ` sha256:${fingerprint.slice(7)}= `,
+            },
+          },
+          0,
+        );
+
+        expect(result.status).toBe(DatabaseImportStatus.Success);
+        expect(sshImportService().processSshOptions).toHaveBeenCalledWith(
+          expect.objectContaining({
+            sshHostKeyFingerprint: expect.any(String),
+          }),
+        );
+        expect(databaseRepository.create).toHaveBeenCalledWith(
+          mockSessionMetadata,
+          expect.objectContaining({
+            sshOptions: expect.objectContaining({
+              hostKeyFingerprint: fingerprint,
+            }),
+          }),
+          false,
+        );
+      });
+
+      it('should import an SSH database without a fingerprint', async () => {
+        const result = await service['createDatabase'](
+          mockSessionMetadata,
+          {
+            ...mockDatabase,
+            sshOptions: {
+              host: 'ssh.host.test',
+              port: 22,
+              username: 'user',
+              password: 'pass',
+            },
+          },
+          0,
+        );
+
+        expect(result.status).toBe(DatabaseImportStatus.Success);
+        const [, created] = databaseRepository.create.mock.calls[0];
+        expect(created.sshOptions.hostKeyFingerprint).toBeUndefined();
+      });
+
+      it('should reject an invalid fingerprint as a per-database import error', async () => {
+        const result = await service['createDatabase'](
+          mockSessionMetadata,
+          {
+            ...mockDatabase,
+            sshOptions: {
+              host: 'ssh.host.test',
+              port: 22,
+              username: 'user',
+              password: 'pass',
+              hostKeyFingerprint: 'not-a-fingerprint',
+            },
+          },
+          0,
+        );
+
+        expect(databaseRepository.create).not.toHaveBeenCalled();
+        expect(result.status).toBe(DatabaseImportStatus.Fail);
+      });
+    });
+
     it('should create cluster database', async () => {
       await service['createDatabase'](
         mockSessionMetadata,

@@ -21,6 +21,7 @@ export class SshImportService {
   async processSshOptions(data: any): Promise<Partial<SshOptions>> {
     let sshOptions: Partial<SshOptions> = {
       host: data.sshHost,
+      hostKeyFingerprint: data.sshHostKeyFingerprint,
     };
 
     if (isUndefined(data.sshPort) || isUndefined(data.sshUsername)) {

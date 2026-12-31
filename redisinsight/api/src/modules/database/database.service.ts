@@ -103,6 +103,22 @@ export class DatabaseService {
   }
 
   /**
+   * Checks whether the SSH host or port in the dto differs from the stored one.
+   */
+  static isSshEndpointChanged(
+    dto: UpdateDatabaseDto,
+    oldDatabase: Database,
+  ): boolean {
+    const { host, port } = dto.sshOptions ?? {};
+    const oldSsh = oldDatabase.sshOptions;
+
+    return (
+      (host !== undefined && host !== oldSsh?.host) ||
+      (port !== undefined && port !== oldSsh?.port)
+    );
+  }
+
+  /**
    * A database is considered managed when its endpoint is owned by a cloud
    * provider (Redis Cloud subscription or Azure). For such databases the
    * host/port are tied to provider metadata (cloudDetails/providerDetails) that
@@ -133,6 +149,32 @@ export class DatabaseService {
       updatedDatabase.clientCert = dto.clientCert as ClientCertificate;
     }
     return deepMerge(updatedDatabase, dto) as Database;
+  }
+
+  /**
+   * Merges the dto into the stored database. A new SSH server must be trusted
+   * again, so the stored host key is dropped when the SSH host or port changes
+   * and the dto does not set a key.
+   */
+  private async mergeResettingSshHostKey(
+    database: Database,
+    dto: UpdateDatabaseDto,
+  ): Promise<Database> {
+    const sshEndpointChanged = DatabaseService.isSshEndpointChanged(
+      dto,
+      database,
+    );
+    const merged = await this.merge(database, dto);
+
+    if (
+      sshEndpointChanged &&
+      dto.sshOptions?.hostKeyFingerprint === undefined &&
+      merged.sshOptions?.hostKeyFingerprint
+    ) {
+      merged.sshOptions.hostKeyFingerprint = null;
+    }
+
+    return merged;
   }
 
   /**
@@ -301,9 +343,19 @@ export class DatabaseService {
         ? `${dto.host ?? oldDatabase.host}:${dto.port ?? oldDatabase.port}`
         : undefined;
 
+    const sshEndpointChanged = DatabaseService.isSshEndpointChanged(
+      dto,
+      oldDatabase,
+    );
+
     let database: Database;
     try {
-      database = await this.merge(oldDatabase, dto);
+      database = await this.mergeResettingSshHostKey(oldDatabase, dto);
+
+      // Prompt mode applies only when the request changes the SSH endpoint.
+      if (!sshEndpointChanged && database.sshOptions) {
+        delete database.sshOptions.hostKeyPrompt;
+      }
 
       if (syncedName !== undefined) {
         database.name = syncedName;
@@ -363,7 +415,7 @@ export class DatabaseService {
         sessionMetadata,
       );
 
-      database = await this.merge(
+      database = await this.mergeResettingSshHostKey(
         await this.get(sessionMetadata, id, false),
         dto,
       );
@@ -400,7 +452,7 @@ export class DatabaseService {
     dto: UpdateDatabaseDto,
   ): Promise<Database> {
     this.logger.debug('Clone existing database', sessionMetadata);
-    const database = await this.merge(
+    const database = await this.mergeResettingSshHostKey(
       await this.get(sessionMetadata, id, false, [
         'id',
         'sshOptions.id',
@@ -535,9 +587,14 @@ export class DatabaseService {
         paths = !withSecrets ? this.exportSecurityFields : [];
       }
 
-      return classToClass(ExportDatabase, omit(database, paths), {
-        groups: ['security'],
-      });
+      // The host key prompt flag is request-only and never exported.
+      return classToClass(
+        ExportDatabase,
+        omit(database, [...paths, 'sshOptions.hostKeyPrompt']),
+        {
+          groups: ['security'],
+        },
+      );
     });
   }
 }

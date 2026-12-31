@@ -13,6 +13,7 @@ import { RedisClientStorage } from 'src/modules/redis/redis.client.storage';
 import { RedisConnectionFailedException } from 'src/modules/redis/exceptions/connection';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DatabaseConnectionEvent } from 'src/modules/database/constants/events';
+import { SshOptions } from 'src/modules/ssh/models/ssh-options';
 import { CredentialStrategyProvider } from 'src/modules/database/credentials/credential-strategy.provider';
 
 type IsClientConnectingMap = {
@@ -140,6 +141,7 @@ export class DatabaseClientFactory {
     );
 
     database = await this.credentialProvider.resolve(database);
+    const initialHostKeyFingerprint = database.sshOptions?.hostKeyFingerprint;
 
     try {
       const client = await this.redisClientFactory.createClient(
@@ -157,6 +159,31 @@ export class DatabaseClientFactory {
               client.getConnectionType() as unknown as ConnectionType,
           },
         );
+      }
+
+      // The tunnel records a newly accepted SSH host key on the model. A failed
+      // write only means the key is learned again on the next connection.
+      const hostKeyFingerprint = database.sshOptions?.hostKeyFingerprint;
+      if (database.ssh && hostKeyFingerprint !== initialHostKeyFingerprint) {
+        try {
+          // An update may have moved the database to another SSH server.
+          const stored = await this.repository.get(
+            clientMetadata.sessionMetadata,
+            database.id,
+          );
+          if (
+            stored?.sshOptions?.host === database.sshOptions?.host &&
+            stored?.sshOptions?.port === database.sshOptions?.port
+          ) {
+            await this.repository.update(
+              clientMetadata.sessionMetadata,
+              database.id,
+              { sshOptions: { hostKeyFingerprint } as SshOptions },
+            );
+          }
+        } catch (error) {
+          this.logger.warn('Failed to save the SSH host key', error);
+        }
       }
 
       return client;
