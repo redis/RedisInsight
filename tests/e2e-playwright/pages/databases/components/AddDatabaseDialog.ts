@@ -1,5 +1,6 @@
 import { Page, Locator } from '@playwright/test';
 import { AddDatabaseConfig, Environment, TlsConfig } from '../../../types';
+import { SshHostKeyDialog } from './SshHostKeyDialog';
 
 /**
  * Component Page Object for the Add Database Dialog
@@ -65,6 +66,8 @@ export class AddDatabaseDialog {
   readonly sshPortInput: Locator;
   readonly sshUsernameInput: Locator;
   readonly sshPasswordInput: Locator;
+  readonly sshHostKeyFingerprintInput: Locator;
+  readonly sshHostKeyDialog: SshHostKeyDialog;
 
   // Decompression & Formatters tab
   readonly enableDecompressionCheckbox: Locator;
@@ -134,6 +137,8 @@ export class AddDatabaseDialog {
     this.sshPortInput = page.getByTestId('sshPort');
     this.sshUsernameInput = page.getByTestId('sshUsername');
     this.sshPasswordInput = page.getByTestId('sshPassword');
+    this.sshHostKeyFingerprintInput = page.getByTestId('sshHostKeyFingerprint');
+    this.sshHostKeyDialog = new SshHostKeyDialog(page);
 
     // Decompression & Formatters tab
     this.enableDecompressionCheckbox = page.getByRole('checkbox', { name: /enable automatic data decompression/i });
