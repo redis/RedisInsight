@@ -4,6 +4,7 @@ import { faker } from '@faker-js/faker'
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 
 import {
+  act,
   fireEvent,
   mockedStore,
   mockStore,
@@ -15,10 +16,19 @@ import sshHostKeyReducer, {
 } from 'uiSrc/slices/app/ssh-host-key'
 import {
   askToTrustSshHostKey,
+  resolveSshHostKeyRequest,
   SshHostKeyRejection,
 } from 'uiSrc/utils/ssh-host-key'
 
 import { SshHostKeyDialog } from './SshHostKeyDialog'
+
+jest.mock('uiSrc/utils/ssh-host-key', () => {
+  const actual = jest.requireActual('uiSrc/utils/ssh-host-key')
+  return {
+    ...actual,
+    resolveSshHostKeyRequest: jest.fn(actual.resolveSshHostKeyRequest),
+  }
+})
 
 const buildRejection = (
   kind: SshHostKeyRejection['kind'],
@@ -169,9 +179,15 @@ describe('SshHostKeyDialog with queued requests', () => {
       const { store, first, secondSettled } = setup()
       const staleButton = screen.getByTestId(`ssh-host-key-${action}-btn`)
 
-      fireEvent.click(staleButton)
-      fireEvent.click(staleButton)
+      const resolveSpy = resolveSshHostKeyRequest as jest.Mock
+      resolveSpy.mockClear()
 
+      act(() => {
+        fireEvent.click(staleButton)
+        fireEvent.click(staleButton)
+      })
+
+      expect(resolveSpy).toHaveBeenCalledTimes(1)
       await expect(first).resolves.toBe(action === 'trust')
       expect(secondSettled).not.toHaveBeenCalled()
       expect(store.getState().app.sshHostKey.request?.kind).toBe('changed')

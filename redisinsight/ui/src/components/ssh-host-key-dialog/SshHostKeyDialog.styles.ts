@@ -7,7 +7,8 @@ export const ModalContent = styled(Modal.Content.Compose)`
 `
 
 export const Fingerprint = styled(Text)`
-  font-family: 'Source Code Pro', 'Inconsolata', monospace;
+  font-family: ${({ theme }) =>
+    theme.core.font.fontFamily.sourceCodeProRegular};
   word-break: break-all;
   user-select: text;
 `
