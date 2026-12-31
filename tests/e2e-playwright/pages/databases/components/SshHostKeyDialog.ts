@@ -2,7 +2,7 @@ import { Page, Locator } from '@playwright/test';
 
 /**
  * Component Page Object for the SSH host key trust dialog, shown when the
- * server key is unknown or differs from the saved one.
+ * server key is unknown or differs from the expected one.
  */
 export class SshHostKeyDialog {
   readonly dialog: Locator;

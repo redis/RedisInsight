@@ -181,6 +181,18 @@ test.describe('SSH host key verification', () => {
 
       await expect(sshHostKeyDialog.dialog).toBeHidden();
       await databasesPage.databaseList.expectDatabaseVisible(name);
+
+      // A second connect is prompted again, which shows the first cancel fully
+      // settled before the absence checks below.
+      const retryResponse = page.waitForResponse(
+        (response) => new URL(response.url()).pathname === `/api/databases/${databaseId}/connect`,
+      );
+      await databasesPage.databaseList.connect(name);
+      await retryResponse;
+      await expect(sshHostKeyDialog.dialog).toBeVisible();
+      await sshHostKeyDialog.cancel();
+      await expect(sshHostKeyDialog.dialog).toBeHidden();
+
       await expect(page).not.toHaveURL(new RegExp(`/${databaseId}/`));
       await expect(databasesPage.toastError).toBeHidden();
       expect((await apiHelper.getDatabase(databaseId))?.sshOptions?.hostKeyFingerprint).toBe(STALE_FINGERPRINT);
