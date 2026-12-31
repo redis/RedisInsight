@@ -764,7 +764,12 @@ export function cloneInstanceAction(
     }
 
     try {
-      handleSuccess(await instancesService.cloneInstance(id!, payload))
+      handleSuccess(
+        await instancesService.cloneInstance(
+          id!,
+          withSshHostKeyPrompt(payload),
+        ),
+      )
     } catch (error) {
       const isHandled = await handleSshHostKeyRejection(
         dispatch,

@@ -13,7 +13,7 @@ import {
 const buildDetails = (): SshHostKeyDetails => ({
   host: faker.internet.domainName(),
   port: faker.internet.port(),
-  keyType: 'ssh-ed25519',
+  keyType: faker.helpers.arrayElement(['ssh-ed25519', 'ssh-rsa']),
   fingerprint: `SHA256:${faker.string.alphanumeric(43)}`,
 })
 
@@ -66,6 +66,11 @@ describe('getSshHostKeyRejection', () => {
     [
       'a non-string expectedFingerprint',
       { ...buildDetails(), expectedFingerprint: 5 },
+    ],
+    ['a changed key without an expectedFingerprint', { ...buildDetails() }],
+    [
+      'a changed key with an empty expectedFingerprint',
+      { ...buildDetails(), expectedFingerprint: '' },
     ],
   ])('returns null for %s', (_, resource) => {
     expect(

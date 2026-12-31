@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Modal } from 'uiSrc/components/base/display'
 import { CancelIcon } from 'uiSrc/components/base/icons'
@@ -22,12 +22,26 @@ import * as S from './SshHostKeyDialog.styles'
 
 const TEST_ID = 'ssh-host-key'
 
+// Trust stays disabled briefly after a prompt appears, so a double click on the
+// previous prompt cannot trust the next queued one.
+export const TRUST_CLICK_GUARD_MS = 400
+
 export const SshHostKeyDialog = () => {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
   const { request } = useAppSelector(sshHostKeySelector)
 
   const resolvedId = useRef<string | null>(null)
+  const [armedId, setArmedId] = useState<string | null>(null)
+
+  const requestId = request?.id
+
+  useEffect(() => {
+    if (!requestId) return undefined
+
+    const timer = setTimeout(() => setArmedId(requestId), TRUST_CLICK_GUARD_MS)
+    return () => clearTimeout(timer)
+  }, [requestId])
 
   const handleResolve = useCallback(
     (isTrusted: boolean) => {
@@ -50,7 +64,6 @@ export const SshHostKeyDialog = () => {
   return (
     <Modal.Compose open key={request.id}>
       <S.ModalContent
-        persistent
         onCancel={() => handleResolve(false)}
         data-testid={`${TEST_ID}-dialog`}
       >
@@ -127,6 +140,7 @@ export const SshHostKeyDialog = () => {
           <TrustButton
             size="large"
             onClick={() => handleResolve(true)}
+            disabled={armedId !== request.id}
             data-testid={`${TEST_ID}-trust-btn`}
           >
             {t(isChanged ? 'sshHostKey.trustNew' : 'sshHostKey.trust')}

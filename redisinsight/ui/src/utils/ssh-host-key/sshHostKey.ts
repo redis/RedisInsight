@@ -65,7 +65,10 @@ export const getSshHostKeyRejection = (
   const kind = KIND_BY_CODE[data?.errorCode as number]
   const details = toDetails(data?.resource)
 
-  return kind && details ? { kind, details } : null
+  if (!kind || !details) return null
+  if (kind === 'changed' && !details.expectedFingerprint) return null
+
+  return { kind, details }
 }
 
 export const askToTrustSshHostKey = (

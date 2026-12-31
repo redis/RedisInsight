@@ -1,5 +1,6 @@
 import React from 'react'
 import { instance, mock } from 'ts-mockito'
+import { faker } from '@faker-js/faker'
 import {
   act,
   fireEvent,
@@ -48,6 +49,17 @@ jest.mock('uiSrc/slices/app/features', () => ({
   ...jest.requireActual('uiSrc/slices/app/features'),
   appFeatureFlagsFeaturesSelector: jest.fn().mockReturnValue({}),
 }))
+
+const renderComponent = (props: Partial<Props> = {}) =>
+  render(
+    <div id="footerDatabaseForm">
+      <ManualConnectionForm
+        {...instance(mockedProps)}
+        formFields={formFields}
+        {...props}
+      />
+    </div>,
+  )
 
 describe('InstanceForm', () => {
   it('should render', () => {
@@ -1462,38 +1474,52 @@ describe('InstanceForm', () => {
   })
 
   describe('SSH host key trust', () => {
+    const buildFingerprint = () => `SHA256:${faker.string.alphanumeric(43)}`
+
+    const renderSshForm = (
+      sshValues: Partial<DbConnectionInfo>,
+      props: Partial<Props> = {},
+    ) =>
+      renderComponent({
+        formFields: {
+          ...formFields,
+          ssh: true,
+          sshPassType: SshPassType.Password,
+          sshPort: '22',
+          sshUsername: faker.internet.userName(),
+          sshHostKeyFingerprint: '',
+          ...sshValues,
+        },
+        ...props,
+      })
+
+    const changeSshHost = async (value: string) => {
+      await act(async () => {
+        fireEvent.change(screen.getByTestId('sshHost'), { target: { value } })
+      })
+    }
+
+    const testConnection = async () => {
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(BTN_TEST_CONNECTION))
+      })
+    }
+
     it('should fill the fingerprint field when trusted during test connection and submit it', async () => {
-      const fingerprint = 'SHA256:abc123'
+      const fingerprint = buildFingerprint()
       const handleSubmit = jest.fn()
       const handleTestConnection = jest.fn(
         (_values, onSshHostKeyTrusted?: (fp: string) => void) =>
           onSshHostKeyTrusted?.(fingerprint),
       )
 
-      render(
-        <div id="footerDatabaseForm">
-          <ManualConnectionForm
-            {...instance(mockedProps)}
-            formFields={{
-              ...formFields,
-              ssh: true,
-              sshPassType: SshPassType.Password,
-              sshHost: 'ssh.local',
-              sshPort: '22',
-              sshUsername: 'user',
-              sshHostKeyFingerprint: '',
-            }}
-            onSubmit={handleSubmit}
-            onTestConnection={handleTestConnection}
-          />
-        </div>,
+      renderSshForm(
+        { sshHost: faker.internet.domainName() },
+        { onSubmit: handleSubmit, onTestConnection: handleTestConnection },
       )
 
       fireEvent.mouseDown(screen.getByText('Security'))
-
-      await act(async () => {
-        fireEvent.click(screen.getByTestId(BTN_TEST_CONNECTION))
-      })
+      await testConnection()
 
       expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
         fingerprint,
@@ -1508,58 +1534,63 @@ describe('InstanceForm', () => {
         expect.any(Function),
       )
     })
+
     it('should clear a trusted fingerprint when the endpoint changes and restore it when changed back', async () => {
-      const fingerprint = 'SHA256:abc123'
+      const fingerprint = buildFingerprint()
+      const trustedHost = faker.internet.domainName()
       const handleTestConnection = jest.fn(
         (_values, onSshHostKeyTrusted?: (fp: string) => void) =>
           onSshHostKeyTrusted?.(fingerprint),
       )
 
-      render(
-        <div id="footerDatabaseForm">
-          <ManualConnectionForm
-            {...instance(mockedProps)}
-            formFields={{
-              ...formFields,
-              ssh: true,
-              sshPassType: SshPassType.Password,
-              sshHost: '',
-              sshPort: '22',
-              sshUsername: 'user',
-              sshHostKeyFingerprint: '',
-            }}
-            onTestConnection={handleTestConnection}
-          />
-        </div>,
+      renderSshForm({ sshHost: '' }, { onTestConnection: handleTestConnection })
+
+      fireEvent.mouseDown(screen.getByText('Security'))
+      await changeSshHost(trustedHost)
+      await testConnection()
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        fingerprint,
+      )
+
+      await changeSshHost(faker.internet.domainName())
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue('')
+
+      await changeSshHost(trustedHost)
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        fingerprint,
+      )
+    })
+
+    it('should restore the saved fingerprint after a trust on another host when changed back', async () => {
+      const savedFingerprint = buildFingerprint()
+      const trustedFingerprint = buildFingerprint()
+      const savedHost = faker.internet.domainName()
+      const trustedHost = faker.internet.domainName()
+      const handleTestConnection = jest.fn(
+        (_values, onSshHostKeyTrusted?: (fp: string) => void) =>
+          onSshHostKeyTrusted?.(trustedFingerprint),
+      )
+
+      renderSshForm(
+        { sshHost: savedHost, sshHostKeyFingerprint: savedFingerprint },
+        { isEditMode: true, onTestConnection: handleTestConnection },
       )
 
       fireEvent.mouseDown(screen.getByText('Security'))
-      await act(async () => {
-        fireEvent.change(screen.getByTestId('sshHost'), {
-          target: { value: 'ssh.local' },
-        })
-      })
-      await act(async () => {
-        fireEvent.click(screen.getByTestId(BTN_TEST_CONNECTION))
-      })
+      await changeSshHost(trustedHost)
+      await testConnection()
       expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
-        fingerprint,
+        trustedFingerprint,
       )
 
-      await act(async () => {
-        fireEvent.change(screen.getByTestId('sshHost'), {
-          target: { value: 'other.local' },
-        })
-      })
-      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue('')
-
-      await act(async () => {
-        fireEvent.change(screen.getByTestId('sshHost'), {
-          target: { value: 'ssh.local' },
-        })
-      })
+      await changeSshHost(savedHost)
       expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
-        fingerprint,
+        savedFingerprint,
+      )
+
+      await changeSshHost(trustedHost)
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        trustedFingerprint,
       )
     })
   })

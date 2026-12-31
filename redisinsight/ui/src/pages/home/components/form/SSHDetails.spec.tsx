@@ -30,6 +30,9 @@ const Harness = ({ values = initialValues }: { values?: DbConnectionInfo }) => {
   return <SSHDetails formik={formik} />
 }
 
+const renderComponent = (values?: DbConnectionInfo) =>
+  render(<Harness values={values} />)
+
 const getFingerprint = () =>
   screen.getByTestId(FINGERPRINT_TEST_ID) as HTMLInputElement
 
@@ -41,13 +44,13 @@ const type = async (testId: string, value: string) => {
 
 describe('SSHDetails host key fingerprint', () => {
   it('should show the saved fingerprint', () => {
-    render(<Harness />)
+    renderComponent()
 
     expect(getFingerprint().value).toBe(storedFingerprint)
   })
 
   it('should clear the fingerprint when the SSH host changes', async () => {
-    render(<Harness />)
+    renderComponent()
 
     await type('sshHost', faker.internet.domainName())
 
@@ -55,7 +58,7 @@ describe('SSHDetails host key fingerprint', () => {
   })
 
   it('should clear the fingerprint when the SSH port changes', async () => {
-    render(<Harness />)
+    renderComponent()
 
     await type('sshPort', '2222')
 
@@ -63,7 +66,7 @@ describe('SSHDetails host key fingerprint', () => {
   })
 
   it('should restore the saved fingerprint when the host is changed back', async () => {
-    render(<Harness />)
+    renderComponent()
 
     await type('sshHost', faker.internet.domainName())
     expect(getFingerprint().value).toBe('')
@@ -73,7 +76,7 @@ describe('SSHDetails host key fingerprint', () => {
   })
 
   it('should keep the fingerprint when only the password changes', async () => {
-    render(<Harness />)
+    renderComponent()
 
     await type('sshPassword', faker.internet.password())
 
@@ -81,7 +84,7 @@ describe('SSHDetails host key fingerprint', () => {
   })
 
   it('should trim the typed fingerprint', async () => {
-    render(<Harness values={{ ...initialValues, sshHostKeyFingerprint: '' }} />)
+    renderComponent({ ...initialValues, sshHostKeyFingerprint: '' })
 
     await type(FINGERPRINT_TEST_ID, `  ${storedFingerprint} `)
 
@@ -97,7 +100,7 @@ describe('SSHDetails host key fingerprint', () => {
     } as DbConnectionInfo
 
     it('should keep a typed fingerprint when the host and port change', async () => {
-      render(<Harness values={createValues} />)
+      renderComponent(createValues)
 
       await type(FINGERPRINT_TEST_ID, storedFingerprint)
       await type('sshHost', faker.internet.domainName())

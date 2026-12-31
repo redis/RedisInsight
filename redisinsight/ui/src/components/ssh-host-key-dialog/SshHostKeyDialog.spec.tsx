@@ -20,7 +20,7 @@ import {
   SshHostKeyRejection,
 } from 'uiSrc/utils/ssh-host-key'
 
-import { SshHostKeyDialog } from './SshHostKeyDialog'
+import { SshHostKeyDialog, TRUST_CLICK_GUARD_MS } from './SshHostKeyDialog'
 
 jest.mock('uiSrc/utils/ssh-host-key', () => {
   const actual = jest.requireActual('uiSrc/utils/ssh-host-key')
@@ -37,13 +37,22 @@ const buildRejection = (
   details: {
     host: faker.internet.domainName(),
     port: faker.internet.port(),
-    keyType: 'ssh-ed25519',
+    keyType: faker.helpers.arrayElement(['ssh-ed25519', 'ssh-rsa']),
     fingerprint: `SHA256:${faker.string.alphanumeric(43)}`,
     ...(kind === 'changed' && {
       expectedFingerprint: `SHA256:${faker.string.alphanumeric(43)}`,
     }),
   },
 })
+
+const renderComponent = (store?: ReturnType<typeof mockStore>) =>
+  render(<SshHostKeyDialog />, store ? { store } : undefined)
+
+const armTrust = () => {
+  act(() => {
+    jest.advanceTimersByTime(TRUST_CLICK_GUARD_MS)
+  })
+}
 
 const renderDialog = (rejection: SshHostKeyRejection) => {
   const dispatch = jest.fn()
@@ -54,14 +63,22 @@ const renderDialog = (rejection: SshHostKeyRejection) => {
   state.app.sshHostKey = { request, queue: [] }
   const store = mockStore(state)
 
-  render(<SshHostKeyDialog />, { store })
+  renderComponent(store)
 
   return { trusted, store, request }
 }
 
+beforeEach(() => {
+  jest.useFakeTimers()
+})
+
+afterEach(() => {
+  jest.useRealTimers()
+})
+
 describe('SshHostKeyDialog', () => {
   it('renders nothing without a request', () => {
-    render(<SshHostKeyDialog />)
+    renderComponent()
 
     expect(screen.queryByTestId('ssh-host-key-dialog')).not.toBeInTheDocument()
   })
@@ -90,6 +107,7 @@ describe('SshHostKeyDialog', () => {
         buildRejection('unknown'),
       )
 
+      armTrust()
       fireEvent.click(screen.getByTestId('ssh-host-key-trust-btn'))
 
       await expect(trusted).resolves.toBe(true)
@@ -104,6 +122,22 @@ describe('SshHostKeyDialog', () => {
       )
 
       fireEvent.click(screen.getByTestId('ssh-host-key-cancel-btn'))
+
+      await expect(trusted).resolves.toBe(false)
+      expect(store.getActions()).toContainEqual(
+        closeSshHostKeyDialog(request.id),
+      )
+    })
+
+    it('treats Escape as Cancel', async () => {
+      const { trusted, store, request } = renderDialog(
+        buildRejection('unknown'),
+      )
+
+      fireEvent.keyDown(screen.getByTestId('ssh-host-key-dialog'), {
+        key: 'Escape',
+        code: 'Escape',
+      })
 
       await expect(trusted).resolves.toBe(false)
       expect(store.getActions()).toContainEqual(
@@ -133,7 +167,7 @@ describe('SshHostKeyDialog', () => {
 
       expect(screen.getByText('SSH host key changed')).toBeInTheDocument()
       expect(
-        screen.getByText(/does not match the saved one/),
+        screen.getByText(/does not match the expected one/),
       ).toBeInTheDocument()
       expect(screen.getByTestId('ssh-host-key-fingerprint')).toHaveTextContent(
         fingerprint,
@@ -168,7 +202,7 @@ describe('SshHostKeyDialog with queued requests', () => {
     )
     const secondSettled = jest.fn()
     second.then(secondSettled)
-    render(<SshHostKeyDialog />, { store })
+    renderComponent(store as never)
 
     return { store, first, second, secondSettled }
   }
@@ -182,6 +216,7 @@ describe('SshHostKeyDialog with queued requests', () => {
       const resolveSpy = resolveSshHostKeyRequest as jest.Mock
       resolveSpy.mockClear()
 
+      armTrust()
       act(() => {
         fireEvent.click(staleButton)
         fireEvent.click(staleButton)
@@ -201,8 +236,25 @@ describe('SshHostKeyDialog with queued requests', () => {
     fireEvent.click(screen.getByTestId('ssh-host-key-cancel-btn'))
     await expect(first).resolves.toBe(false)
 
+    armTrust()
     fireEvent.click(screen.getByTestId('ssh-host-key-trust-btn'))
     await expect(second).resolves.toBe(true)
     expect(screen.queryByTestId('ssh-host-key-dialog')).not.toBeInTheDocument()
+  })
+
+  it('ignores a Trust click right after the next request appears', async () => {
+    const { first, second, secondSettled } = setup()
+
+    fireEvent.click(screen.getByTestId('ssh-host-key-cancel-btn'))
+    await expect(first).resolves.toBe(false)
+
+    fireEvent.click(screen.getByTestId('ssh-host-key-trust-btn'))
+
+    expect(secondSettled).not.toHaveBeenCalled()
+    expect(screen.getByText('SSH host key changed')).toBeInTheDocument()
+
+    armTrust()
+    fireEvent.click(screen.getByTestId('ssh-host-key-trust-btn'))
+    await expect(second).resolves.toBe(true)
   })
 })

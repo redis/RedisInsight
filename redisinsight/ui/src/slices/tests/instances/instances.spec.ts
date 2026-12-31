@@ -1,4 +1,5 @@
 import { AxiosError } from 'axios'
+import { faker } from '@faker-js/faker'
 import { cloneDeep, map, omit } from 'lodash'
 
 import {
@@ -10,7 +11,6 @@ import { CustomErrorCodes, apiErrors } from 'uiSrc/constants'
 import { apiService } from 'uiSrc/services'
 import successMessages from 'uiSrc/components/notifications/success-messages'
 import { checkRediStack } from 'uiSrc/utils'
-import { faker } from '@faker-js/faker'
 import * as sshHostKey from 'uiSrc/utils/ssh-host-key/sshHostKey'
 import { INFINITE_MESSAGES } from 'uiSrc/components/notifications/components'
 import { setAppContextInitialState } from 'uiSrc/slices/app/context'
@@ -2217,9 +2217,10 @@ describe('instances slice', () => {
 
     const buildResource = () => ({
       host: faker.internet.ip(),
-      port: 22,
-      keyType: 'ssh-ed25519',
+      port: faker.internet.port(),
+      keyType: faker.helpers.arrayElement(['ssh-ed25519', 'ssh-rsa']),
       fingerprint: `SHA256:${faker.string.alphanumeric(43)}`,
+      expectedFingerprint: `SHA256:${faker.string.alphanumeric(43)}`,
     })
 
     const buildRejection = (
@@ -2229,17 +2230,23 @@ describe('instances slice', () => {
       response: { status: 400, data: { errorCode, resource } },
     })
 
+    const sshOptions = {
+      host: faker.internet.domainName(),
+      port: faker.internet.port(),
+      username: faker.internet.userName(),
+    }
+
     const buildSshInstance = (): Instance =>
       ({
-        name: 'db',
-        host: 'localhost',
-        port: 6379,
+        name: faker.word.noun(),
+        host: faker.internet.domainName(),
+        port: faker.internet.port(),
         ssh: true,
-        sshOptions: { host: 'bastion', port: 22, username: 'root' },
+        sshOptions: { ...sshOptions },
       }) as Instance
 
     const fingerprintOf = (resource: { fingerprint: string }) => ({
-      ...buildSshInstance().sshOptions,
+      ...sshOptions,
       hostKeyFingerprint: resource.fingerprint,
     })
 
@@ -2267,7 +2274,7 @@ describe('instances slice', () => {
       })
 
       it('leaves a payload without sshOptions unchanged', () => {
-        const payload = { name: 'db', sshOptions: undefined }
+        const payload = { name: faker.word.noun(), sshOptions: undefined }
 
         expect(withSshHostKeyPrompt(payload)).toEqual(payload)
       })
@@ -2333,6 +2340,59 @@ describe('instances slice', () => {
         expect(apiService.post).toHaveBeenCalledTimes(2)
         expect(askToTrust).toHaveBeenCalledTimes(1)
         expect(hasNotification()).toBe(true)
+      })
+
+      it('connects to the existing database when the retry hits DatabaseAlreadyExists', async () => {
+        const databaseId = faker.string.uuid()
+        askToTrust.mockResolvedValue(true)
+        apiService.get = jest.fn().mockResolvedValue({ status: 200, data: [] })
+        apiService.post = jest
+          .fn()
+          .mockRejectedValueOnce(buildRejection(code))
+          .mockRejectedValueOnce({
+            response: {
+              status: 409,
+              data: {
+                errorCode: CustomErrorCodes.DatabaseAlreadyExists,
+                resource: { databaseId },
+              },
+            },
+          })
+
+        await store.dispatch<any>(
+          createInstanceStandaloneAction(buildSshInstance()),
+        )
+
+        expect(store.getActions()).toContainEqual(
+          setConnectedInstanceId(databaseId),
+        )
+        expect(hasNotification()).toBe(false)
+      })
+
+      it('redirects to the Sentinel flow when the retry needs Sentinel params', async () => {
+        const onRedirectToSentinel = jest.fn()
+        askToTrust.mockResolvedValue(true)
+        apiService.post = jest
+          .fn()
+          .mockRejectedValueOnce(buildRejection(code))
+          .mockRejectedValueOnce({
+            response: {
+              status: 400,
+              data: { error: apiErrors.SentinelParamsRequired },
+            },
+          })
+          .mockResolvedValueOnce({ status: 200, data: [] })
+
+        await store.dispatch<any>(
+          createInstanceStandaloneAction(
+            buildSshInstance(),
+            onRedirectToSentinel,
+          ),
+        )
+
+        expect(store.getActions()).toContainEqual(loadMastersSentinel())
+        expect(onRedirectToSentinel).toHaveBeenCalled()
+        expect(hasNotification()).toBe(false)
       })
     })
 
@@ -2454,7 +2514,7 @@ describe('instances slice', () => {
     })
 
     describe('cloneInstanceAction', () => {
-      it('does not send hostKeyPrompt and retries with the fingerprint on Trust', async () => {
+      it('sends hostKeyPrompt and retries with the fingerprint on Trust', async () => {
         const resource = buildResource()
         askToTrust.mockResolvedValue(true)
         apiService.post = jest
@@ -2462,14 +2522,17 @@ describe('instances slice', () => {
           .mockRejectedValueOnce(
             buildRejection(CustomErrorCodes.SshHostKeyChanged, resource),
           )
-          .mockResolvedValueOnce({ status: 201, data: { name: 'db' } })
+          .mockResolvedValueOnce({
+            status: 201,
+            data: { name: faker.word.noun() },
+          })
 
         await store.dispatch<any>(
           cloneInstanceAction({ ...buildSshInstance(), id: '1' }),
         )
 
         const calls = (apiService.post as jest.Mock).mock.calls
-        expect(calls[0][1].sshOptions.hostKeyPrompt).toBeUndefined()
+        expect(calls[0][1].sshOptions.hostKeyPrompt).toBe(true)
         expect(calls[1][1].sshOptions.hostKeyFingerprint).toBe(
           resource.fingerprint,
         )
@@ -2535,6 +2598,21 @@ describe('instances slice', () => {
           expect(hasNotification()).toBe(false)
         },
       )
+
+      it('dispatches setDefaultInstanceSuccess after the reconnect on Trust', async () => {
+        askToTrust.mockResolvedValue(true)
+        apiService.get = jest
+          .fn()
+          .mockRejectedValueOnce(
+            buildRejection(CustomErrorCodes.SshHostKeyUnknown),
+          )
+          .mockResolvedValueOnce({ status: 200 })
+        apiService.patch = jest.fn().mockResolvedValue({ status: 200 })
+
+        await store.dispatch<any>(checkConnectToInstanceAction('1', jest.fn()))
+
+        expect(store.getActions()).toContainEqual(setDefaultInstanceSuccess())
+      })
 
       it('calls onFailAction without a notification or loading on Cancel', async () => {
         const onFail = jest.fn()
