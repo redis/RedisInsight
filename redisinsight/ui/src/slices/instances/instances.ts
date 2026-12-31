@@ -29,6 +29,10 @@ import {
   INFINITE_MESSAGES,
   InfiniteMessagesIds,
 } from 'uiSrc/components/notifications/components'
+import {
+  askToTrustSshHostKey,
+  getSshHostKeyRejection,
+} from 'uiSrc/utils/ssh-host-key'
 
 import { fetchMastersSentinelAction } from './sentinel'
 import { fetchTags } from './tags'
@@ -445,18 +449,53 @@ export function fetchInstancesAction(onSuccess?: (data: Instance[]) => void) {
   }
 }
 
+export const withSshHostKeyPrompt = <T extends { sshOptions?: object }>(
+  payload: T,
+): T =>
+  payload.sshOptions
+    ? { ...payload, sshOptions: { ...payload.sshOptions, hostKeyPrompt: true } }
+    : payload
+
+const withSshHostKeyFingerprint = <T extends { sshOptions?: object }>(
+  payload: T,
+  hostKeyFingerprint: string,
+): T => ({
+  ...payload,
+  sshOptions: { ...payload.sshOptions, hostKeyFingerprint },
+})
+
+// Returns true when the error is an SSH host key rejection that was handled:
+// either the user cancelled, or the retry callback ran with the trusted fingerprint.
+const handleSshHostKeyRejection = async (
+  dispatch: AppDispatch,
+  error: unknown,
+  onCancel: () => void,
+  onTrust: (fingerprint: string) => Promise<void>,
+): Promise<boolean> => {
+  const rejection = getSshHostKeyRejection(error)
+  if (!rejection) return false
+
+  if (await askToTrustSshHostKey(dispatch, rejection)) {
+    await onTrust(rejection.details.fingerprint)
+  } else {
+    onCancel()
+  }
+  return true
+}
+
 // Asynchronous thunk action
 export function createInstanceStandaloneAction(
   payload: Instance,
   onRedirectToSentinel?: () => void,
   onSuccess?: (id: string) => void,
+  onSshHostKeyTrusted?: (fingerprint: string) => void,
 ) {
   return async (dispatch: AppDispatch) => {
     dispatch(defaultInstanceChanging())
 
-    try {
-      const data = await instancesService.createInstance(payload)
-
+    const handleSuccess = (
+      data: Awaited<ReturnType<typeof instancesService.createInstance>>,
+    ) => {
       if (data !== null) {
         dispatch(defaultInstanceChangingSuccess())
         dispatch<any>(fetchInstancesAction())
@@ -468,7 +507,9 @@ export function createInstanceStandaloneAction(
         )
         onSuccess?.(data.id)
       }
-    } catch (_error) {
+    }
+
+    const handleFailure = (_error: unknown) => {
       const error = _error as AxiosError
       const errorMessage = getApiErrorMessage(error)
       const errorCode = get(
@@ -508,6 +549,32 @@ export function createInstanceStandaloneAction(
       }
 
       dispatch(addErrorNotification(error))
+    }
+
+    try {
+      handleSuccess(
+        await instancesService.createInstance(withSshHostKeyPrompt(payload)),
+      )
+    } catch (error) {
+      const isHandled = await handleSshHostKeyRejection(
+        dispatch,
+        error,
+        () => dispatch(defaultInstanceChangingFailure('')),
+        async (fingerprint) => {
+          onSshHostKeyTrusted?.(fingerprint)
+          try {
+            handleSuccess(
+              await instancesService.createInstance(
+                withSshHostKeyFingerprint(payload, fingerprint),
+              ),
+            )
+          } catch (retryError) {
+            handleFailure(retryError)
+          }
+        },
+      )
+
+      if (!isHandled) handleFailure(error)
     }
   }
 }
@@ -616,9 +683,7 @@ export function updateInstanceAction(
   return async (dispatch: AppDispatch) => {
     dispatch(defaultInstanceChanging())
 
-    try {
-      const result = await instancesService.updateInstance(id!, payload)
-
+    const handleSuccess = (result: boolean) => {
       if (result) {
         dispatch(defaultInstanceChangingSuccess())
         dispatch<any>(fetchInstancesAction())
@@ -627,11 +692,42 @@ export function updateInstanceAction(
         }
         onSuccess?.()
       }
-    } catch (_err) {
+    }
+
+    const handleFailure = (_err: unknown) => {
       const error = _err as AxiosError
       const errorMessage = getApiErrorMessage(error)
       dispatch(defaultInstanceChangingFailure(errorMessage))
       dispatch(addErrorNotification(error))
+    }
+
+    try {
+      handleSuccess(
+        await instancesService.updateInstance(
+          id!,
+          withSshHostKeyPrompt(payload),
+        ),
+      )
+    } catch (error) {
+      const isHandled = await handleSshHostKeyRejection(
+        dispatch,
+        error,
+        () => dispatch(defaultInstanceChangingFailure('')),
+        async (fingerprint) => {
+          try {
+            handleSuccess(
+              await instancesService.updateInstance(
+                id!,
+                withSshHostKeyFingerprint(payload, fingerprint),
+              ),
+            )
+          } catch (retryError) {
+            handleFailure(retryError)
+          }
+        },
+      )
+
+      if (!isHandled) handleFailure(error)
     }
   }
 }
@@ -644,9 +740,9 @@ export function cloneInstanceAction(
   return async (dispatch: AppDispatch) => {
     dispatch(defaultInstanceChanging())
 
-    try {
-      const data = await instancesService.cloneInstance(id!, payload)
-
+    const handleSuccess = (
+      data: Awaited<ReturnType<typeof instancesService.cloneInstance>>,
+    ) => {
       if (data !== null) {
         dispatch(defaultInstanceChangingSuccess())
         dispatch<any>(fetchInstancesAction())
@@ -658,11 +754,37 @@ export function cloneInstanceAction(
         )
         onSuccess?.(id)
       }
-    } catch (_err) {
+    }
+
+    const handleFailure = (_err: unknown) => {
       const error = _err as AxiosError
       const errorMessage = getApiErrorMessage(error)
       dispatch(defaultInstanceChangingFailure(errorMessage))
       dispatch(addErrorNotification(error))
+    }
+
+    try {
+      handleSuccess(await instancesService.cloneInstance(id!, payload))
+    } catch (error) {
+      const isHandled = await handleSshHostKeyRejection(
+        dispatch,
+        error,
+        () => dispatch(defaultInstanceChangingFailure('')),
+        async (fingerprint) => {
+          try {
+            handleSuccess(
+              await instancesService.cloneInstance(
+                id!,
+                withSshHostKeyFingerprint(payload, fingerprint),
+              ),
+            )
+          } catch (retryError) {
+            handleFailure(retryError)
+          }
+        },
+      )
+
+      if (!isHandled) handleFailure(error)
     }
   }
 }
@@ -835,19 +957,45 @@ export function checkConnectToInstanceAction(
   return async (dispatch: AppDispatch) => {
     dispatch(setDefaultInstance())
     resetInstance && dispatch(resetConnectedInstance())
-    try {
-      const result = await instancesService.connectInstance(id)
 
+    const handleSuccess = (result: boolean) => {
       if (result) {
         dispatch(setDefaultInstanceSuccess())
         onSuccessAction?.(id)
       }
-    } catch (_err) {
+    }
+
+    const handleFailure = (_err: unknown) => {
       const error = _err as AxiosError
       const errorMessage = getApiErrorMessage(error)
       dispatch(setDefaultInstanceFailure(errorMessage))
       dispatch(addErrorNotification({ ...error, instanceId: id }))
       onFailAction?.()
+    }
+
+    try {
+      handleSuccess(await instancesService.connectInstance(id))
+    } catch (error) {
+      const isHandled = await handleSshHostKeyRejection(
+        dispatch,
+        error,
+        () => {
+          dispatch(setDefaultInstanceFailure(''))
+          onFailAction?.()
+        },
+        async (hostKeyFingerprint) => {
+          try {
+            await instancesService.updateInstance(id, {
+              sshOptions: { hostKeyFingerprint },
+            } as Partial<Instance>)
+            handleSuccess(await instancesService.connectInstance(id))
+          } catch (retryError) {
+            handleFailure(retryError)
+          }
+        },
+      )
+
+      if (!isHandled) handleFailure(error)
     }
   }
 }
@@ -999,17 +1147,20 @@ export function uploadInstancesFile(
 export function testInstanceStandaloneAction(
   { id, ...payload }: Partial<Instance>,
   onRedirectToSentinel?: () => void,
+  onSshHostKeyTrusted?: (fingerprint: string) => void,
 ) {
   return async (dispatch: AppDispatch) => {
     dispatch(testConnection())
-    try {
-      const result = await instancesService.testInstanceConnection(id, payload)
+
+    const handleSuccess = (result: boolean) => {
       if (result) {
         dispatch(testConnectionSuccess())
 
         dispatch(addMessageNotification(successMessages.TEST_CONNECTION()))
       }
-    } catch (_err) {
+    }
+
+    const handleFailure = (_err: unknown) => {
       const error = _err as AxiosError
       const errorMessage = getApiErrorMessage(error)
 
@@ -1025,6 +1176,36 @@ export function testInstanceStandaloneAction(
       }
 
       dispatch(addErrorNotification(error))
+    }
+
+    try {
+      handleSuccess(
+        await instancesService.testInstanceConnection(
+          id,
+          withSshHostKeyPrompt(payload),
+        ),
+      )
+    } catch (error) {
+      const isHandled = await handleSshHostKeyRejection(
+        dispatch,
+        error,
+        () => dispatch(testConnectionFailure('')),
+        async (fingerprint) => {
+          onSshHostKeyTrusted?.(fingerprint)
+          try {
+            handleSuccess(
+              await instancesService.testInstanceConnection(
+                id,
+                withSshHostKeyFingerprint(payload, fingerprint),
+              ),
+            )
+          } catch (retryError) {
+            handleFailure(retryError)
+          }
+        },
+      )
+
+      if (!isHandled) handleFailure(error)
     }
   }
 }
