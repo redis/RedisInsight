@@ -185,6 +185,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         sentinelMasterUsername: 'user',
       }),
+      expect.any(Function),
     )
 
     await act(async () => {
@@ -194,6 +195,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         sentinelMasterUsername: 'user',
       }),
+      expect.any(Function),
     )
   })
 
@@ -227,6 +229,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         port: 123,
       }),
+      expect.any(Function),
     )
   })
 
@@ -265,6 +268,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         tls: true,
       }),
+      expect.any(Function),
     )
 
     await act(async () => {
@@ -275,6 +279,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         tls: true,
       }),
+      expect.any(Function),
     )
   })
 
@@ -307,6 +312,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         showDb: true,
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -316,6 +322,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         showDb: true,
       }),
+      expect.any(Function),
     )
   })
 
@@ -356,6 +363,7 @@ describe('InstanceForm', () => {
         showDb: true,
         db: 12,
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -366,6 +374,7 @@ describe('InstanceForm', () => {
         showDb: true,
         db: 12,
       }),
+      expect.any(Function),
     )
   })
 
@@ -403,6 +412,7 @@ describe('InstanceForm', () => {
         sni: true,
         servername: formFields.host,
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -413,6 +423,7 @@ describe('InstanceForm', () => {
         sni: true,
         servername: formFields.host,
       }),
+      expect.any(Function),
     )
   })
 
@@ -456,6 +467,7 @@ describe('InstanceForm', () => {
         sni: true,
         servername: '12',
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -466,6 +478,7 @@ describe('InstanceForm', () => {
         sni: true,
         servername: '12',
       }),
+      expect.any(Function),
     )
   })
 
@@ -502,6 +515,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         verifyServerTlsCert: true,
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -511,6 +525,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         verifyServerTlsCert: true,
       }),
+      expect.any(Function),
     )
   })
 
@@ -563,6 +578,7 @@ describe('InstanceForm', () => {
         newCaCertName: '321',
         newCaCert: '123',
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -574,6 +590,7 @@ describe('InstanceForm', () => {
         newCaCertName: '321',
         newCaCert: '123',
       }),
+      expect.any(Function),
     )
   })
 
@@ -622,6 +639,7 @@ describe('InstanceForm', () => {
         newCaCert: '123',
         newCaCertName: '321',
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -632,6 +650,7 @@ describe('InstanceForm', () => {
         newCaCert: '123',
         newCaCertName: '321',
       }),
+      expect.any(Function),
     )
   })
 
@@ -668,6 +687,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         tlsClientAuthRequired: true,
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -677,6 +697,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         tlsClientAuthRequired: true,
       }),
+      expect.any(Function),
     )
   })
 
@@ -746,6 +767,7 @@ describe('InstanceForm', () => {
         newTlsCertPairName: '123',
         newTlsClientKey: '231',
       }),
+      expect.any(Function),
     )
   })
 
@@ -1121,6 +1143,7 @@ describe('InstanceForm', () => {
         sshUsername: 'username',
         sshPassword: '123',
       }),
+      expect.any(Function),
     )
   })
 
@@ -1181,6 +1204,7 @@ describe('InstanceForm', () => {
         sshPrivateKey: '123444',
         sshPassphrase: '123444',
       }),
+      expect.any(Function),
     )
   })
 
@@ -1435,6 +1459,55 @@ describe('InstanceForm', () => {
       })
     })
     expect(handleSubmit).toHaveBeenCalled()
+  })
+
+  describe('SSH host key trust', () => {
+    it('should fill the fingerprint field when trusted during test connection and submit it', async () => {
+      const fingerprint = 'SHA256:abc123'
+      const handleSubmit = jest.fn()
+      const handleTestConnection = jest.fn(
+        (_values, onSshHostKeyTrusted?: (fp: string) => void) =>
+          onSshHostKeyTrusted?.(fingerprint),
+      )
+
+      render(
+        <div id="footerDatabaseForm">
+          <ManualConnectionForm
+            {...instance(mockedProps)}
+            formFields={{
+              ...formFields,
+              ssh: true,
+              sshPassType: SshPassType.Password,
+              sshHost: 'ssh.local',
+              sshPort: '22',
+              sshUsername: 'user',
+              sshHostKeyFingerprint: '',
+            }}
+            onSubmit={handleSubmit}
+            onTestConnection={handleTestConnection}
+          />
+        </div>,
+      )
+
+      fireEvent.mouseDown(screen.getByText('Security'))
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(BTN_TEST_CONNECTION))
+      })
+
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        fingerprint,
+      )
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(BTN_SUBMIT))
+      })
+
+      expect(handleSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ sshHostKeyFingerprint: fingerprint }),
+        expect.any(Function),
+      )
+    })
   })
 
   describe('Database mode select', () => {

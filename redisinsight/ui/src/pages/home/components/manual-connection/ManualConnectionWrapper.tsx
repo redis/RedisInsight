@@ -120,7 +120,10 @@ const ManualConnectionWrapper = (props: Props) => {
     )
   }
 
-  const handleAddDatabase = (payload: any) => {
+  const handleAddDatabase = (
+    payload: any,
+    onSshHostKeyTrusted?: (fingerprint: string) => void,
+  ) => {
     sendEventTelemetry({
       event: TelemetryEvent.CONFIG_DATABASES_MANUALLY_SUBMITTED,
     })
@@ -146,12 +149,20 @@ const ManualConnectionWrapper = (props: Props) => {
           db,
           undefined,
           handleSuccessConnectWithRedirect,
+          onSshHostKeyTrusted,
         ),
       )
       return
     }
 
-    dispatch(createInstanceStandaloneAction(payload, onMastersSentinelFetched))
+    dispatch(
+      createInstanceStandaloneAction(
+        payload,
+        onMastersSentinelFetched,
+        undefined,
+        onSshHostKeyTrusted,
+      ),
+    )
   }
   const handleEditDatabase = (payload: any) => {
     dispatch(updateInstanceAction(payload, onDbEdited))
@@ -161,16 +172,24 @@ const ManualConnectionWrapper = (props: Props) => {
     dispatch(cloneInstanceAction(payload))
   }
 
-  const handleTestConnectionDatabase = (values: DbConnectionInfo) => {
+  const handleTestConnectionDatabase = (
+    values: DbConnectionInfo,
+    onSshHostKeyTrusted?: (fingerprint: string) => void,
+  ) => {
     sendEventTelemetry({
       event: TelemetryEvent.CONFIG_DATABASES_TEST_CONNECTION_CLICKED,
     })
     const payload = preparePayload(values)
 
-    dispatch(testInstanceStandaloneAction(payload))
+    dispatch(
+      testInstanceStandaloneAction(payload, undefined, onSshHostKeyTrusted),
+    )
   }
 
-  const handleConnectionFormSubmit = (values: DbConnectionInfo) => {
+  const handleConnectionFormSubmit = (
+    values: DbConnectionInfo,
+    onSshHostKeyTrusted?: (fingerprint: string) => void,
+  ) => {
     if (isCloneMode) {
       const diffKeys = getDiffKeysOfObjectValues(formFields, values)
       sendEventTelemetry({
@@ -191,7 +210,7 @@ const ManualConnectionWrapper = (props: Props) => {
       return
     }
 
-    handleAddDatabase(payload)
+    handleAddDatabase(payload, onSshHostKeyTrusted)
   }
 
   const preparePayload = (values: any) => {
@@ -237,7 +256,7 @@ const ManualConnectionWrapper = (props: Props) => {
 
     // add tls & ssh for database (modifies database object)
     applyTlSDatabase(database, tlsSettings)
-    applySSHDatabase(database, values)
+    applySSHDatabase(database, values, editMode)
 
     if (connectionType === ConnectionType.Sentinel) {
       database.sentinelMaster = {

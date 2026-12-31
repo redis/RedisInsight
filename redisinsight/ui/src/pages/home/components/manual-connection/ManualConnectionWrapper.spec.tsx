@@ -8,7 +8,10 @@ import ManualConnectionFrom, {
   Props as ManualConnectionFromProps,
 } from 'uiSrc/pages/home/components/manual-connection/manual-connection-form/ManualConnectionForm'
 import { sendEventTelemetry, TelemetryEvent } from 'uiSrc/telemetry'
-import { createInstanceStandaloneAction } from 'uiSrc/slices/instances/instances'
+import {
+  createInstanceStandaloneAction,
+  testInstanceStandaloneAction,
+} from 'uiSrc/slices/instances/instances'
 import ManualConnectionWrapper, { Props } from './ManualConnectionWrapper'
 import { DbConnectionInfo } from '../../interfaces'
 
@@ -28,7 +31,10 @@ jest.mock('uiSrc/telemetry', () => ({
 jest.mock('uiSrc/slices/instances/instances', () => ({
   ...jest.requireActual('uiSrc/slices/instances/instances'),
   createInstanceStandaloneAction: jest.fn(() => ({ type: 'noop' })),
+  testInstanceStandaloneAction: jest.fn(() => ({ type: 'noop' })),
 }))
+
+const mockOnTrusted = jest.fn()
 
 const mockManualConnectionFrom = (props: ManualConnectionFromProps) => (
   <div>
@@ -66,6 +72,22 @@ const mockManualConnectionFrom = (props: ManualConnectionFromProps) => (
       }
     >
       submit with environment
+    </button>
+    <button
+      type="button"
+      data-testid="btn-submit-trusted"
+      onClick={() => props.onSubmit({} as DbConnectionInfo, mockOnTrusted)}
+    >
+      submit with trust callback
+    </button>
+    <button
+      type="button"
+      data-testid="btn-test-trusted"
+      onClick={() =>
+        props.onTestConnection({} as DbConnectionInfo, mockOnTrusted)
+      }
+    >
+      test with trust callback
     </button>
     <button
       type="button"
@@ -154,6 +176,30 @@ describe('ManualConnectionWrapper', () => {
     expect(createInstanceStandaloneAction).toHaveBeenCalledWith(
       expect.objectContaining({ environment: 'production' }),
       expect.anything(),
+      undefined,
+      undefined,
+    )
+  })
+
+  it('should pass the host key trust callback to the create and test actions', () => {
+    ;(createInstanceStandaloneAction as jest.Mock).mockClear()
+    ;(testInstanceStandaloneAction as jest.Mock).mockClear()
+    render(<ManualConnectionWrapper {...instance(mockedProps)} />)
+    act(() => {
+      fireEvent.click(screen.getByTestId('btn-submit-trusted'))
+      fireEvent.click(screen.getByTestId('btn-test-trusted'))
+    })
+
+    expect(createInstanceStandaloneAction).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      undefined,
+      mockOnTrusted,
+    )
+    expect(testInstanceStandaloneAction).toHaveBeenCalledWith(
+      expect.anything(),
+      undefined,
+      mockOnTrusted,
     )
   })
 

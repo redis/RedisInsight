@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import { FormikProps } from 'formik'
 
 import { MAX_PORT_NUMBER, selectOnFocus, validateField } from 'uiSrc/utils'
@@ -29,6 +29,27 @@ const SSHDetails = (props: Props) => {
   const { t } = useTranslation()
   const { formik } = props
   const id = useGenerateId('', ' ssh')
+
+  const { sshHost, sshPort } = formik.values
+  const { initialValues } = formik
+  const isFirstRender = useRef(true)
+
+  // The saved fingerprint belongs to the saved host and port only.
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      return
+    }
+
+    const isSavedEndpoint =
+      sshHost === initialValues.sshHost &&
+      String(sshPort) === String(initialValues.sshPort)
+
+    formik.setFieldValue(
+      'sshHostKeyFingerprint',
+      isSavedEndpoint ? (initialValues.sshHostKeyFingerprint ?? '') : '',
+    )
+  }, [sshHost, sshPort])
 
   const sshPassTypeOptions = [
     {
@@ -214,6 +235,26 @@ const SSHDetails = (props: Props) => {
               </Row>
             </Col>
           )}
+          <Row responsive>
+            <FlexItem grow>
+              <FormField label={t('home.form.ssh.field.hostKeyFingerprint')}>
+                <TextInput
+                  name="sshHostKeyFingerprint"
+                  id="sshHostKeyFingerprint"
+                  data-testid="sshHostKeyFingerprint"
+                  color="secondary"
+                  maxLength={200}
+                  placeholder={t(
+                    'home.form.ssh.placeholder.hostKeyFingerprint',
+                  )}
+                  value={formik.values.sshHostKeyFingerprint ?? ''}
+                  onChange={(value) =>
+                    formik.setFieldValue('sshHostKeyFingerprint', value.trim())
+                  }
+                />
+              </FormField>
+            </FlexItem>
+          </Row>
         </Col>
       )}
     </Col>

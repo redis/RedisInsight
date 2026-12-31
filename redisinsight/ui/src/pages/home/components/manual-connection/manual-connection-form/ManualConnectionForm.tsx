@@ -50,8 +50,14 @@ export interface Props {
   isFromAzure?: boolean
   isManaged?: boolean
   setIsCloneMode: (value: boolean) => void
-  onSubmit: (values: DbConnectionInfo) => void
-  onTestConnection: (values: DbConnectionInfo) => void
+  onSubmit: (
+    values: DbConnectionInfo,
+    onSshHostKeyTrusted?: (fingerprint: string) => void,
+  ) => void
+  onTestConnection: (
+    values: DbConnectionInfo,
+    onSshHostKeyTrusted?: (fingerprint: string) => void,
+  ) => void
   onHostNamePaste: (content: string) => boolean
   onClose?: () => void
 }
@@ -143,9 +149,13 @@ const ManualConnectionForm = (props: Props) => {
     enableReinitialize: true,
     validateOnMount: true,
     onSubmit: (values: any) => {
-      onSubmit(values)
+      onSubmit(values, handleSshHostKeyTrusted)
     },
   })
+
+  function handleSshHostKeyTrusted(fingerprint: string) {
+    formik.setFieldValue('sshHostKeyFingerprint', fingerprint)
+  }
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLFormElement>) => {
     if (event.key === keys.ENTER && !submitIsDisable()) {
@@ -204,7 +214,7 @@ const ManualConnectionForm = (props: Props) => {
   }, [isCloneMode])
 
   const handleTestConnectionDatabase = () => {
-    onTestConnection(formik.values)
+    onTestConnection(formik.values, handleSshHostKeyTrusted)
   }
 
   const handleClickBackClone = () => {
