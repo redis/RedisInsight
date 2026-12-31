@@ -58,6 +58,7 @@ test.describe('Connection Security', () => {
 
     await addDatabaseDialog.generalTab.click();
     await addDatabaseDialog.submit();
+    await addDatabaseDialog.sshHostKeyDialog.trust();
     await addDatabaseDialog.waitForHidden();
     await databaseList.expectDatabaseVisible(config.name, { searchFirst: true });
   });

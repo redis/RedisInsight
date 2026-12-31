@@ -127,6 +127,28 @@ export class ApiHelper {
   }
 
   /**
+   * Import databases from an in-memory JSON file. Imported databases are stored
+   * without opening a connection.
+   */
+  async importDatabases(databases: Record<string, unknown>[]): Promise<void> {
+    const ctx = await this.getContext();
+    const response = await ctx.post('/api/databases/import', {
+      multipart: {
+        file: {
+          name: 'databases.json',
+          mimeType: 'application/json',
+          buffer: Buffer.from(JSON.stringify(databases)),
+        },
+      },
+    });
+
+    if (!response.ok()) {
+      const body = await response.text();
+      throw new Error(`Failed to import databases: ${response.status()} - ${body}`);
+    }
+  }
+
+  /**
    * Get all databases
    */
   async getDatabases(): Promise<DatabaseInstance[]> {

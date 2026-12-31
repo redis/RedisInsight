@@ -1,5 +1,6 @@
 import React from 'react'
 import { instance, mock } from 'ts-mockito'
+import { faker } from '@faker-js/faker'
 import {
   act,
   fireEvent,
@@ -48,6 +49,17 @@ jest.mock('uiSrc/slices/app/features', () => ({
   ...jest.requireActual('uiSrc/slices/app/features'),
   appFeatureFlagsFeaturesSelector: jest.fn().mockReturnValue({}),
 }))
+
+const renderComponent = (props: Partial<Props> = {}) =>
+  render(
+    <div id="footerDatabaseForm">
+      <ManualConnectionForm
+        {...instance(mockedProps)}
+        formFields={formFields}
+        {...props}
+      />
+    </div>,
+  )
 
 describe('InstanceForm', () => {
   it('should render', () => {
@@ -185,6 +197,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         sentinelMasterUsername: 'user',
       }),
+      expect.any(Function),
     )
 
     await act(async () => {
@@ -194,6 +207,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         sentinelMasterUsername: 'user',
       }),
+      expect.any(Function),
     )
   })
 
@@ -227,6 +241,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         port: 123,
       }),
+      expect.any(Function),
     )
   })
 
@@ -265,6 +280,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         tls: true,
       }),
+      expect.any(Function),
     )
 
     await act(async () => {
@@ -275,6 +291,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         tls: true,
       }),
+      expect.any(Function),
     )
   })
 
@@ -307,6 +324,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         showDb: true,
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -316,6 +334,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         showDb: true,
       }),
+      expect.any(Function),
     )
   })
 
@@ -356,6 +375,7 @@ describe('InstanceForm', () => {
         showDb: true,
         db: 12,
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -366,6 +386,7 @@ describe('InstanceForm', () => {
         showDb: true,
         db: 12,
       }),
+      expect.any(Function),
     )
   })
 
@@ -403,6 +424,7 @@ describe('InstanceForm', () => {
         sni: true,
         servername: formFields.host,
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -413,6 +435,7 @@ describe('InstanceForm', () => {
         sni: true,
         servername: formFields.host,
       }),
+      expect.any(Function),
     )
   })
 
@@ -456,6 +479,7 @@ describe('InstanceForm', () => {
         sni: true,
         servername: '12',
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -466,6 +490,7 @@ describe('InstanceForm', () => {
         sni: true,
         servername: '12',
       }),
+      expect.any(Function),
     )
   })
 
@@ -502,6 +527,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         verifyServerTlsCert: true,
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -511,6 +537,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         verifyServerTlsCert: true,
       }),
+      expect.any(Function),
     )
   })
 
@@ -563,6 +590,7 @@ describe('InstanceForm', () => {
         newCaCertName: '321',
         newCaCert: '123',
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -574,6 +602,7 @@ describe('InstanceForm', () => {
         newCaCertName: '321',
         newCaCert: '123',
       }),
+      expect.any(Function),
     )
   })
 
@@ -622,6 +651,7 @@ describe('InstanceForm', () => {
         newCaCert: '123',
         newCaCertName: '321',
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -632,6 +662,7 @@ describe('InstanceForm', () => {
         newCaCert: '123',
         newCaCertName: '321',
       }),
+      expect.any(Function),
     )
   })
 
@@ -668,6 +699,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         tlsClientAuthRequired: true,
       }),
+      expect.any(Function),
     )
     await act(async () => {
       fireEvent.click(submitBtn)
@@ -677,6 +709,7 @@ describe('InstanceForm', () => {
       expect.objectContaining({
         tlsClientAuthRequired: true,
       }),
+      expect.any(Function),
     )
   })
 
@@ -746,6 +779,7 @@ describe('InstanceForm', () => {
         newTlsCertPairName: '123',
         newTlsClientKey: '231',
       }),
+      expect.any(Function),
     )
   })
 
@@ -1121,6 +1155,7 @@ describe('InstanceForm', () => {
         sshUsername: 'username',
         sshPassword: '123',
       }),
+      expect.any(Function),
     )
   })
 
@@ -1181,6 +1216,7 @@ describe('InstanceForm', () => {
         sshPrivateKey: '123444',
         sshPassphrase: '123444',
       }),
+      expect.any(Function),
     )
   })
 
@@ -1435,6 +1471,128 @@ describe('InstanceForm', () => {
       })
     })
     expect(handleSubmit).toHaveBeenCalled()
+  })
+
+  describe('SSH host key trust', () => {
+    const buildFingerprint = () => `SHA256:${faker.string.alphanumeric(43)}`
+
+    const renderSshForm = (
+      sshValues: Partial<DbConnectionInfo>,
+      props: Partial<Props> = {},
+    ) =>
+      renderComponent({
+        formFields: {
+          ...formFields,
+          ssh: true,
+          sshPassType: SshPassType.Password,
+          sshPort: '22',
+          sshUsername: faker.internet.userName(),
+          sshHostKeyFingerprint: '',
+          ...sshValues,
+        },
+        ...props,
+      })
+
+    const changeSshHost = async (value: string) => {
+      await act(async () => {
+        fireEvent.change(screen.getByTestId('sshHost'), { target: { value } })
+      })
+    }
+
+    const testConnection = async () => {
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(BTN_TEST_CONNECTION))
+      })
+    }
+
+    it('should fill the fingerprint field when trusted during test connection and submit it', async () => {
+      const fingerprint = buildFingerprint()
+      const handleSubmit = jest.fn()
+      const handleTestConnection = jest.fn(
+        (_values, onSshHostKeyTrusted?: (fp: string) => void) =>
+          onSshHostKeyTrusted?.(fingerprint),
+      )
+
+      renderSshForm(
+        { sshHost: faker.internet.domainName() },
+        { onSubmit: handleSubmit, onTestConnection: handleTestConnection },
+      )
+
+      fireEvent.mouseDown(screen.getByText('Security'))
+      await testConnection()
+
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        fingerprint,
+      )
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(BTN_SUBMIT))
+      })
+
+      expect(handleSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ sshHostKeyFingerprint: fingerprint }),
+        expect.any(Function),
+      )
+    })
+
+    it('should clear a trusted fingerprint when the endpoint changes and restore it when changed back', async () => {
+      const fingerprint = buildFingerprint()
+      const trustedHost = faker.internet.domainName()
+      const handleTestConnection = jest.fn(
+        (_values, onSshHostKeyTrusted?: (fp: string) => void) =>
+          onSshHostKeyTrusted?.(fingerprint),
+      )
+
+      renderSshForm({ sshHost: '' }, { onTestConnection: handleTestConnection })
+
+      fireEvent.mouseDown(screen.getByText('Security'))
+      await changeSshHost(trustedHost)
+      await testConnection()
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        fingerprint,
+      )
+
+      await changeSshHost(faker.internet.domainName())
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue('')
+
+      await changeSshHost(trustedHost)
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        fingerprint,
+      )
+    })
+
+    it('should restore the saved fingerprint after a trust on another host when changed back', async () => {
+      const savedFingerprint = buildFingerprint()
+      const trustedFingerprint = buildFingerprint()
+      const savedHost = faker.internet.domainName()
+      const trustedHost = faker.internet.domainName()
+      const handleTestConnection = jest.fn(
+        (_values, onSshHostKeyTrusted?: (fp: string) => void) =>
+          onSshHostKeyTrusted?.(trustedFingerprint),
+      )
+
+      renderSshForm(
+        { sshHost: savedHost, sshHostKeyFingerprint: savedFingerprint },
+        { isEditMode: true, onTestConnection: handleTestConnection },
+      )
+
+      fireEvent.mouseDown(screen.getByText('Security'))
+      await changeSshHost(trustedHost)
+      await testConnection()
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        trustedFingerprint,
+      )
+
+      await changeSshHost(savedHost)
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        savedFingerprint,
+      )
+
+      await changeSshHost(trustedHost)
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        trustedFingerprint,
+      )
+    })
   })
 
   describe('Database mode select', () => {

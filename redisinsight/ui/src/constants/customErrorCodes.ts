@@ -82,4 +82,8 @@ export enum CustomErrorCodes {
   RdiResetPipelineFailure = 11_407,
   RdiStartPipelineFailure = 11_408,
   RdiStopPipelineFailure = 11_409,
+
+  // SSH tunnel errors [11600, 11699]
+  SshHostKeyUnknown = 11_604,
+  SshHostKeyChanged = 11_605,
 }

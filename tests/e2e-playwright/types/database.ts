@@ -109,4 +109,10 @@ export interface DatabaseInstance {
   db?: number;
   tls?: boolean;
   ssh?: boolean;
+  sshOptions?: {
+    host?: string;
+    port?: number;
+    username?: string;
+    hostKeyFingerprint?: string;
+  };
 }

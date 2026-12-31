@@ -14,7 +14,10 @@ import { UrlHandlingActions } from 'uiSrc/slices/interfaces/urlHandling'
 import { ParseKeys } from 'i18next'
 import { fieldDisplayNames, SubmitBtnText } from 'uiSrc/pages/home/constants'
 import { getFormErrors } from 'uiSrc/pages/home/utils'
-import { DbConnectionInfo } from 'uiSrc/pages/home/interfaces'
+import {
+  DbConnectionInfo,
+  SshHostKeyBaseline,
+} from 'uiSrc/pages/home/interfaces'
 import { DbInfo } from 'uiSrc/pages/home/components/form'
 import { DbInfoSentinel } from 'uiSrc/pages/home/components/form/sentinel'
 import { caCertsSelector } from 'uiSrc/slices/instances/caCerts'
@@ -50,8 +53,14 @@ export interface Props {
   isFromAzure?: boolean
   isManaged?: boolean
   setIsCloneMode: (value: boolean) => void
-  onSubmit: (values: DbConnectionInfo) => void
-  onTestConnection: (values: DbConnectionInfo) => void
+  onSubmit: (
+    values: DbConnectionInfo,
+    onSshHostKeyTrusted?: (fingerprint: string) => void,
+  ) => void
+  onTestConnection: (
+    values: DbConnectionInfo,
+    onSshHostKeyTrusted?: (fingerprint: string) => void,
+  ) => void
   onHostNamePaste: (content: string) => boolean
   onClose?: () => void
 }
@@ -143,9 +152,19 @@ const ManualConnectionForm = (props: Props) => {
     enableReinitialize: true,
     validateOnMount: true,
     onSubmit: (values: any) => {
-      onSubmit(values)
+      onSubmit(values, handleSshHostKeyTrusted)
     },
   })
+
+  function handleSshHostKeyTrusted(fingerprint: string) {
+    const baseline: SshHostKeyBaseline = {
+      host: formik.values.sshHost ?? '',
+      port: String(formik.values.sshPort),
+      fingerprint,
+    }
+    formik.setStatus({ sshHostKeyBaseline: baseline })
+    formik.setFieldValue('sshHostKeyFingerprint', fingerprint)
+  }
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLFormElement>) => {
     if (event.key === keys.ENTER && !submitIsDisable()) {
@@ -204,7 +223,7 @@ const ManualConnectionForm = (props: Props) => {
   }, [isCloneMode])
 
   const handleTestConnectionDatabase = () => {
-    onTestConnection(formik.values)
+    onTestConnection(formik.values, handleSshHostKeyTrusted)
   }
 
   const handleClickBackClone = () => {

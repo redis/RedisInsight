@@ -1,4 +1,5 @@
 import { AxiosError } from 'axios'
+import { faker } from '@faker-js/faker'
 import { cloneDeep, map, omit } from 'lodash'
 
 import {
@@ -10,6 +11,7 @@ import { CustomErrorCodes, apiErrors } from 'uiSrc/constants'
 import { apiService } from 'uiSrc/services'
 import successMessages from 'uiSrc/components/notifications/success-messages'
 import { checkRediStack } from 'uiSrc/utils'
+import * as sshHostKey from 'uiSrc/utils/ssh-host-key/sshHostKey'
 import { INFINITE_MESSAGES } from 'uiSrc/components/notifications/components'
 import { setAppContextInitialState } from 'uiSrc/slices/app/context'
 import { resetKeys } from 'uiSrc/slices/browser/keys'
@@ -72,6 +74,7 @@ import reducer, {
   fetchConnectedInstanceDangerousCommandsAction,
   connectedInstanceDangerousCommandsSelector,
   isArraySupportedSelector,
+  withSshHostKeyPrompt,
 } from '../../instances/instances'
 import { Environment } from 'apiClient'
 import {
@@ -2206,6 +2209,464 @@ describe('instances slice', () => {
         expect(isArraySupportedSelector(buildRootState('8.8.0'))).toBe(true)
         expect(isArraySupportedSelector(buildRootState('8.8.5'))).toBe(true)
         expect(isArraySupportedSelector(buildRootState('9.0.0'))).toBe(true)
+      })
+    })
+  })
+  describe('SSH host key', () => {
+    let askToTrust: jest.SpyInstance
+
+    const buildResource = () => ({
+      host: faker.internet.ip(),
+      port: faker.internet.port(),
+      keyType: faker.helpers.arrayElement(['ssh-ed25519', 'ssh-rsa']),
+      fingerprint: `SHA256:${faker.string.alphanumeric(43)}`,
+      expectedFingerprint: `SHA256:${faker.string.alphanumeric(43)}`,
+    })
+
+    const buildRejection = (
+      errorCode: CustomErrorCodes,
+      resource = buildResource(),
+    ) => ({
+      response: { status: 400, data: { errorCode, resource } },
+    })
+
+    const sshOptions = {
+      host: faker.internet.domainName(),
+      port: faker.internet.port(),
+      username: faker.internet.userName(),
+    }
+
+    const buildSshInstance = (): Instance =>
+      ({
+        name: faker.word.noun(),
+        host: faker.internet.domainName(),
+        port: faker.internet.port(),
+        ssh: true,
+        sshOptions: { ...sshOptions },
+      }) as Instance
+
+    const fingerprintOf = (resource: { fingerprint: string }) => ({
+      ...sshOptions,
+      hostKeyFingerprint: resource.fingerprint,
+    })
+
+    const hasNotification = () =>
+      store
+        .getActions()
+        .some((action) => action.type === addErrorNotification.type)
+
+    beforeEach(() => {
+      askToTrust = jest.spyOn(sshHostKey, 'askToTrustSshHostKey')
+    })
+
+    afterEach(() => {
+      askToTrust.mockRestore()
+    })
+
+    describe('withSshHostKeyPrompt', () => {
+      it('sets hostKeyPrompt on a copy', () => {
+        const payload = buildSshInstance()
+        const result = withSshHostKeyPrompt(payload)
+
+        expect(result.sshOptions?.hostKeyPrompt).toBe(true)
+        expect(payload.sshOptions?.hostKeyPrompt).toBeUndefined()
+        expect(result).not.toBe(payload)
+      })
+
+      it('leaves a payload without sshOptions unchanged', () => {
+        const payload = { name: faker.word.noun(), sshOptions: undefined }
+
+        expect(withSshHostKeyPrompt(payload)).toEqual(payload)
+      })
+    })
+
+    describe.each([
+      [CustomErrorCodes.SshHostKeyUnknown],
+      [CustomErrorCodes.SshHostKeyChanged],
+    ])('createInstanceStandaloneAction with code %s', (code) => {
+      it('sends hostKeyPrompt, retries with the fingerprint on Trust', async () => {
+        const resource = buildResource()
+        const onSuccess = jest.fn()
+        const onTrusted = jest.fn()
+        askToTrust.mockResolvedValue(true)
+        apiService.get = jest.fn().mockResolvedValue({ status: 200, data: [] })
+        apiService.post = jest
+          .fn()
+          .mockRejectedValueOnce(buildRejection(code, resource))
+          .mockResolvedValueOnce({ status: 201, data: { id: 'new' } })
+
+        await store.dispatch<any>(
+          createInstanceStandaloneAction(
+            buildSshInstance(),
+            undefined,
+            onSuccess,
+            onTrusted,
+          ),
+        )
+
+        const calls = (apiService.post as jest.Mock).mock.calls
+        expect(calls[0][1].sshOptions.hostKeyPrompt).toBe(true)
+        expect(calls[1][1].sshOptions.hostKeyFingerprint).toBe(
+          resource.fingerprint,
+        )
+        expect(onTrusted).toHaveBeenCalledWith(resource.fingerprint)
+        expect(onSuccess).toHaveBeenCalledWith('new')
+        expect(hasNotification()).toBe(false)
+      })
+
+      it('fails without a notification or retry on Cancel', async () => {
+        askToTrust.mockResolvedValue(false)
+        apiService.post = jest.fn().mockRejectedValue(buildRejection(code))
+
+        await store.dispatch<any>(
+          createInstanceStandaloneAction(buildSshInstance()),
+        )
+
+        expect(apiService.post).toHaveBeenCalledTimes(1)
+        expect(store.getActions()).toContainEqual(
+          defaultInstanceChangingFailure(''),
+        )
+        expect(hasNotification()).toBe(false)
+      })
+
+      it('does not prompt twice when the retry is rejected', async () => {
+        askToTrust.mockResolvedValue(true)
+        apiService.post = jest.fn().mockRejectedValue(buildRejection(code))
+
+        await store.dispatch<any>(
+          createInstanceStandaloneAction(buildSshInstance()),
+        )
+
+        expect(apiService.post).toHaveBeenCalledTimes(2)
+        expect(askToTrust).toHaveBeenCalledTimes(1)
+        expect(hasNotification()).toBe(true)
+      })
+
+      it('connects to the existing database when the retry hits DatabaseAlreadyExists', async () => {
+        const databaseId = faker.string.uuid()
+        askToTrust.mockResolvedValue(true)
+        apiService.get = jest.fn().mockResolvedValue({ status: 200, data: [] })
+        apiService.post = jest
+          .fn()
+          .mockRejectedValueOnce(buildRejection(code))
+          .mockRejectedValueOnce({
+            response: {
+              status: 409,
+              data: {
+                errorCode: CustomErrorCodes.DatabaseAlreadyExists,
+                resource: { databaseId },
+              },
+            },
+          })
+
+        await store.dispatch<any>(
+          createInstanceStandaloneAction(buildSshInstance()),
+        )
+
+        expect(store.getActions()).toContainEqual(
+          setConnectedInstanceId(databaseId),
+        )
+        expect(hasNotification()).toBe(false)
+      })
+
+      it('redirects to the Sentinel flow when the retry needs Sentinel params', async () => {
+        const onRedirectToSentinel = jest.fn()
+        askToTrust.mockResolvedValue(true)
+        apiService.post = jest
+          .fn()
+          .mockRejectedValueOnce(buildRejection(code))
+          .mockRejectedValueOnce({
+            response: {
+              status: 400,
+              data: { error: apiErrors.SentinelParamsRequired },
+            },
+          })
+          .mockResolvedValueOnce({ status: 200, data: [] })
+
+        await store.dispatch<any>(
+          createInstanceStandaloneAction(
+            buildSshInstance(),
+            onRedirectToSentinel,
+          ),
+        )
+
+        expect(store.getActions()).toContainEqual(loadMastersSentinel())
+        expect(onRedirectToSentinel).toHaveBeenCalled()
+        expect(hasNotification()).toBe(false)
+      })
+    })
+
+    describe.each([
+      ['new', undefined, 'databases/test'],
+      ['existing', 'abc', 'databases/test/abc'],
+    ])('testInstanceStandaloneAction %s', (_label, id, url) => {
+      it('sends hostKeyPrompt and retries with the fingerprint on Trust', async () => {
+        const resource = buildResource()
+        const onTrusted = jest.fn()
+        askToTrust.mockResolvedValue(true)
+        apiService.post = jest
+          .fn()
+          .mockRejectedValueOnce(
+            buildRejection(CustomErrorCodes.SshHostKeyChanged, resource),
+          )
+          .mockResolvedValueOnce({ status: 200 })
+
+        await store.dispatch<any>(
+          testInstanceStandaloneAction(
+            { ...buildSshInstance(), id },
+            undefined,
+            onTrusted,
+          ),
+        )
+
+        const calls = (apiService.post as jest.Mock).mock.calls
+        expect(calls[0][0]).toBe(url)
+        expect(calls[0][1].sshOptions.hostKeyPrompt).toBe(true)
+        expect(calls[1][1].sshOptions).toMatchObject(fingerprintOf(resource))
+        expect(onTrusted).toHaveBeenCalledWith(resource.fingerprint)
+        expect(store.getActions()).toContainEqual(testConnectionSuccess())
+      })
+
+      it('fails without a notification or retry on Cancel', async () => {
+        askToTrust.mockResolvedValue(false)
+        apiService.post = jest
+          .fn()
+          .mockRejectedValue(buildRejection(CustomErrorCodes.SshHostKeyUnknown))
+
+        await store.dispatch<any>(
+          testInstanceStandaloneAction({ ...buildSshInstance(), id }),
+        )
+
+        expect(apiService.post).toHaveBeenCalledTimes(1)
+        expect(store.getActions()).toContainEqual(testConnectionFailure(''))
+        expect(hasNotification()).toBe(false)
+      })
+
+      it('does not prompt twice when the retry is rejected', async () => {
+        askToTrust.mockResolvedValue(true)
+        apiService.post = jest
+          .fn()
+          .mockRejectedValue(buildRejection(CustomErrorCodes.SshHostKeyUnknown))
+
+        await store.dispatch<any>(
+          testInstanceStandaloneAction({ ...buildSshInstance(), id }),
+        )
+
+        expect(askToTrust).toHaveBeenCalledTimes(1)
+        expect(hasNotification()).toBe(true)
+      })
+    })
+
+    describe('updateInstanceAction', () => {
+      it('sends hostKeyPrompt and retries with the fingerprint on Trust', async () => {
+        const resource = buildResource()
+        const onSuccess = jest.fn()
+        askToTrust.mockResolvedValue(true)
+        apiService.patch = jest
+          .fn()
+          .mockRejectedValueOnce(
+            buildRejection(CustomErrorCodes.SshHostKeyUnknown, resource),
+          )
+          .mockResolvedValueOnce({ status: 200 })
+
+        await store.dispatch<any>(
+          updateInstanceAction({ ...buildSshInstance(), id: '1' }, onSuccess),
+        )
+
+        const calls = (apiService.patch as jest.Mock).mock.calls
+        expect(calls[0][1].sshOptions.hostKeyPrompt).toBe(true)
+        expect(calls[1][1].sshOptions.hostKeyFingerprint).toBe(
+          resource.fingerprint,
+        )
+        expect(onSuccess).toHaveBeenCalled()
+      })
+
+      it('fails without a notification on Cancel and does not loop', async () => {
+        askToTrust.mockResolvedValue(false)
+        apiService.patch = jest
+          .fn()
+          .mockRejectedValue(buildRejection(CustomErrorCodes.SshHostKeyUnknown))
+
+        await store.dispatch<any>(
+          updateInstanceAction({ ...buildSshInstance(), id: '1' }),
+        )
+
+        expect(apiService.patch).toHaveBeenCalledTimes(1)
+        expect(store.getActions()).toContainEqual(
+          defaultInstanceChangingFailure(''),
+        )
+        expect(hasNotification()).toBe(false)
+      })
+
+      it('shows the error when the retry is rejected', async () => {
+        askToTrust.mockResolvedValue(true)
+        apiService.patch = jest
+          .fn()
+          .mockRejectedValue(buildRejection(CustomErrorCodes.SshHostKeyChanged))
+
+        await store.dispatch<any>(
+          updateInstanceAction({ ...buildSshInstance(), id: '1' }),
+        )
+
+        expect(askToTrust).toHaveBeenCalledTimes(1)
+        expect(hasNotification()).toBe(true)
+      })
+    })
+
+    describe('cloneInstanceAction', () => {
+      it('sends hostKeyPrompt and retries with the fingerprint on Trust', async () => {
+        const resource = buildResource()
+        askToTrust.mockResolvedValue(true)
+        apiService.post = jest
+          .fn()
+          .mockRejectedValueOnce(
+            buildRejection(CustomErrorCodes.SshHostKeyChanged, resource),
+          )
+          .mockResolvedValueOnce({
+            status: 201,
+            data: { name: faker.word.noun() },
+          })
+
+        await store.dispatch<any>(
+          cloneInstanceAction({ ...buildSshInstance(), id: '1' }),
+        )
+
+        const calls = (apiService.post as jest.Mock).mock.calls
+        expect(calls[0][1].sshOptions.hostKeyPrompt).toBe(true)
+        expect(calls[1][1].sshOptions.hostKeyFingerprint).toBe(
+          resource.fingerprint,
+        )
+      })
+
+      it('fails without a notification on Cancel', async () => {
+        askToTrust.mockResolvedValue(false)
+        apiService.post = jest
+          .fn()
+          .mockRejectedValue(buildRejection(CustomErrorCodes.SshHostKeyChanged))
+
+        await store.dispatch<any>(
+          cloneInstanceAction({ ...buildSshInstance(), id: '1' }),
+        )
+
+        expect(apiService.post).toHaveBeenCalledTimes(1)
+        expect(hasNotification()).toBe(false)
+      })
+
+      it('shows the error when the retry is rejected', async () => {
+        askToTrust.mockResolvedValue(true)
+        apiService.post = jest
+          .fn()
+          .mockRejectedValue(buildRejection(CustomErrorCodes.SshHostKeyChanged))
+
+        await store.dispatch<any>(
+          cloneInstanceAction({ ...buildSshInstance(), id: '1' }),
+        )
+
+        expect(askToTrust).toHaveBeenCalledTimes(1)
+        expect(hasNotification()).toBe(true)
+      })
+    })
+
+    describe('checkConnectToInstanceAction', () => {
+      it.each([
+        [CustomErrorCodes.SshHostKeyChanged],
+        [CustomErrorCodes.SshHostKeyUnknown],
+      ])(
+        'pins the fingerprint with a PATCH and reconnects on Trust (code %s)',
+        async (code) => {
+          const resource = buildResource()
+          const onSuccess = jest.fn()
+          askToTrust.mockResolvedValue(true)
+          apiService.get = jest
+            .fn()
+            .mockRejectedValueOnce(buildRejection(code, resource))
+            .mockResolvedValueOnce({ status: 200 })
+          apiService.patch = jest.fn().mockResolvedValue({ status: 200 })
+
+          await store.dispatch<any>(
+            checkConnectToInstanceAction('1', onSuccess),
+          )
+
+          expect(apiService.patch).toHaveBeenCalledWith('databases/1', {
+            sshOptions: { hostKeyFingerprint: resource.fingerprint },
+          })
+          expect(apiService.get).toHaveBeenCalledTimes(2)
+          expect(
+            JSON.stringify((apiService.get as jest.Mock).mock.calls),
+          ).not.toContain('hostKeyPrompt')
+          expect(onSuccess).toHaveBeenCalledWith('1')
+          expect(hasNotification()).toBe(false)
+        },
+      )
+
+      it('dispatches setDefaultInstanceSuccess after the reconnect on Trust', async () => {
+        askToTrust.mockResolvedValue(true)
+        apiService.get = jest
+          .fn()
+          .mockRejectedValueOnce(
+            buildRejection(CustomErrorCodes.SshHostKeyUnknown),
+          )
+          .mockResolvedValueOnce({ status: 200 })
+        apiService.patch = jest.fn().mockResolvedValue({ status: 200 })
+
+        await store.dispatch<any>(checkConnectToInstanceAction('1', jest.fn()))
+
+        expect(store.getActions()).toContainEqual(setDefaultInstanceSuccess())
+      })
+
+      it('calls onFailAction without a notification or loading on Cancel', async () => {
+        const onFail = jest.fn()
+        askToTrust.mockResolvedValue(false)
+        apiService.get = jest
+          .fn()
+          .mockRejectedValue(buildRejection(CustomErrorCodes.SshHostKeyChanged))
+        apiService.patch = jest.fn()
+
+        await store.dispatch<any>(
+          checkConnectToInstanceAction('1', jest.fn(), onFail),
+        )
+
+        expect(onFail).toHaveBeenCalled()
+        expect(apiService.patch).not.toHaveBeenCalled()
+        expect(apiService.get).toHaveBeenCalledTimes(1)
+        expect(store.getActions()).toContainEqual(setDefaultInstanceFailure(''))
+        expect(hasNotification()).toBe(false)
+      })
+
+      it('runs the failure path when the PATCH fails', async () => {
+        const onFail = jest.fn()
+        askToTrust.mockResolvedValue(true)
+        apiService.get = jest
+          .fn()
+          .mockRejectedValue(buildRejection(CustomErrorCodes.SshHostKeyChanged))
+        apiService.patch = jest
+          .fn()
+          .mockRejectedValue({ response: { status: 500, data: {} } })
+
+        await store.dispatch<any>(
+          checkConnectToInstanceAction('1', jest.fn(), onFail),
+        )
+
+        expect(apiService.get).toHaveBeenCalledTimes(1)
+        expect(onFail).toHaveBeenCalled()
+        expect(hasNotification()).toBe(true)
+      })
+
+      it('does not prompt twice when the reconnect is rejected', async () => {
+        const onFail = jest.fn()
+        askToTrust.mockResolvedValue(true)
+        apiService.get = jest
+          .fn()
+          .mockRejectedValue(buildRejection(CustomErrorCodes.SshHostKeyChanged))
+        apiService.patch = jest.fn().mockResolvedValue({ status: 200 })
+
+        await store.dispatch<any>(
+          checkConnectToInstanceAction('1', jest.fn(), onFail),
+        )
+
+        expect(askToTrust).toHaveBeenCalledTimes(1)
+        expect(onFail).toHaveBeenCalledTimes(1)
+        expect(hasNotification()).toBe(true)
       })
     })
   })

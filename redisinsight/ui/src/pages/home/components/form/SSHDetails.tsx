@@ -1,11 +1,19 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import { FormikProps } from 'formik'
 
-import { MAX_PORT_NUMBER, selectOnFocus, validateField } from 'uiSrc/utils'
+import {
+  Nullable,
+  MAX_PORT_NUMBER,
+  selectOnFocus,
+  validateField,
+} from 'uiSrc/utils'
 import { SECURITY_FIELD } from 'uiSrc/constants'
 
 import { SshPassType } from 'uiSrc/pages/home/constants'
-import { DbConnectionInfo } from 'uiSrc/pages/home/interfaces'
+import {
+  DbConnectionInfo,
+  SshHostKeyBaseline,
+} from 'uiSrc/pages/home/interfaces'
 
 import { Col, FlexItem, Row } from 'uiSrc/components/base/layout/flex'
 import { FormField } from 'uiSrc/components/base/forms/FormField'
@@ -25,10 +33,53 @@ export interface Props {
   formik: FormikProps<DbConnectionInfo>
 }
 
+const SSH_FINGERPRINT_MAX_LENGTH = 200
+
 const SSHDetails = (props: Props) => {
   const { t } = useTranslation()
   const { formik } = props
   const id = useGenerateId('', ' ssh')
+
+  const { sshHost, sshPort } = formik.values
+  const { initialValues, status } = formik
+  const isFirstRender = useRef(true)
+
+  // The fingerprint belongs to an endpoint: the saved one and/or the one a
+  // trusted key was filled for. Without either the field is never cleared.
+  const savedBaseline: Nullable<SshHostKeyBaseline> = initialValues.sshHost
+    ? {
+        host: initialValues.sshHost,
+        port: String(initialValues.sshPort),
+        fingerprint: initialValues.sshHostKeyFingerprint ?? '',
+      }
+    : null
+  const trustedBaseline: Nullable<SshHostKeyBaseline> =
+    status?.sshHostKeyBaseline ?? null
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      return
+    }
+    if (!savedBaseline && !trustedBaseline) return
+
+    const isEndpointOf = (baseline: Nullable<SshHostKeyBaseline>) =>
+      !!baseline &&
+      sshHost === baseline.host &&
+      String(sshPort) === baseline.port
+
+    let fingerprint = ''
+    if (isEndpointOf(savedBaseline)) {
+      fingerprint = savedBaseline!.fingerprint
+    } else if (isEndpointOf(trustedBaseline)) {
+      fingerprint = trustedBaseline!.fingerprint
+    }
+
+    formik.setFieldValue('sshHostKeyFingerprint', fingerprint)
+    // Only an endpoint change re-evaluates the fingerprint; the baselines are
+    // read at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sshHost, sshPort])
 
   const sshPassTypeOptions = [
     {
@@ -214,6 +265,26 @@ const SSHDetails = (props: Props) => {
               </Row>
             </Col>
           )}
+          <Row responsive>
+            <FlexItem grow>
+              <FormField label={t('home.form.ssh.field.hostKeyFingerprint')}>
+                <TextInput
+                  name="sshHostKeyFingerprint"
+                  id="sshHostKeyFingerprint"
+                  data-testid="sshHostKeyFingerprint"
+                  color="secondary"
+                  maxLength={SSH_FINGERPRINT_MAX_LENGTH}
+                  placeholder={t(
+                    'home.form.ssh.placeholder.hostKeyFingerprint',
+                  )}
+                  value={formik.values.sshHostKeyFingerprint ?? ''}
+                  onChange={(value) =>
+                    formik.setFieldValue('sshHostKeyFingerprint', value.trim())
+                  }
+                />
+              </FormField>
+            </FlexItem>
+          </Row>
         </Col>
       )}
     </Col>

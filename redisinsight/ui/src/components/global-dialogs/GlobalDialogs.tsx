@@ -7,6 +7,7 @@ import {
 } from 'uiSrc/components'
 import { FeatureFlags } from 'uiSrc/constants'
 import WhatsNewModal from 'uiSrc/components/whats-new'
+import { SshHostKeyDialog } from 'uiSrc/components/ssh-host-key-dialog'
 
 const GlobalDialogs = () => (
   <>
@@ -16,6 +17,7 @@ const GlobalDialogs = () => (
       <OAuthSsoDialog />
     </FeatureFlagComponent>
     <WhatsNewModal />
+    <SshHostKeyDialog />
   </>
 )
 

@@ -38,10 +38,17 @@ export interface DbConnectionInfo extends Instance {
   sshPassword?: string | true
   sshPrivateKey?: string | true
   sshPassphrase?: string | true
+  sshHostKeyFingerprint?: string
 }
 
 export interface ISubmitButton {
   onClick: () => void
   text?: string
   submitIsDisabled?: boolean
+}
+
+export interface SshHostKeyBaseline {
+  host: string
+  port: string
+  fingerprint: string
 }

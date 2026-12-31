@@ -97,7 +97,11 @@ export const applyTlSDatabase = (database: any, tlsSettings: any) => {
   }
 }
 
-export const applySSHDatabase = (database: any, values: DbConnectionInfo) => {
+export const applySSHDatabase = (
+  database: any,
+  values: DbConnectionInfo,
+  isEditMode = false,
+) => {
   const {
     ssh,
     sshPassType,
@@ -107,6 +111,7 @@ export const applySSHDatabase = (database: any, values: DbConnectionInfo) => {
     sshUsername,
     sshPassphrase,
     sshPrivateKey,
+    sshHostKeyFingerprint,
   } = values
 
   if (ssh) {
@@ -115,6 +120,13 @@ export const applySSHDatabase = (database: any, values: DbConnectionInfo) => {
       host: sshHost,
       port: sshPort ? +sshPort : undefined,
       username: sshUsername,
+    }
+
+    const fingerprint = sshHostKeyFingerprint?.trim()
+    if (fingerprint) {
+      database.sshOptions.hostKeyFingerprint = fingerprint
+    } else if (isEditMode) {
+      database.sshOptions.hostKeyFingerprint = null
     }
 
     if (sshPassType === SshPassType.Password) {
@@ -329,4 +341,5 @@ export const getFormValues = (instance?: Nullable<Record<string, any>>) => ({
   sshPassword: instance?.sshOptions?.password ?? '',
   sshPrivateKey: instance?.sshOptions?.privateKey ?? '',
   sshPassphrase: instance?.sshOptions?.passphrase ?? '',
+  sshHostKeyFingerprint: instance?.sshOptions?.hostKeyFingerprint ?? '',
 })

@@ -58,6 +58,7 @@ import rdiDryRunJobReducer from './rdi/dryRun'
 import rdiTestConnectionsReducer from './rdi/testConnections'
 import rdiStatisticsReducer from './rdi/statistics'
 import aiAssistantReducer from './panels/aiAssistant'
+import appSshHostKeyReducer from './app/ssh-host-key'
 import appDbSettingsReducer from './app/db-settings'
 import tagsReducer from './instances/tags'
 
@@ -78,6 +79,7 @@ export const rootReducer = combineReducers({
     init: appInitReducer,
     connectivity: appConnectivityReducer,
     dbSettings: appDbSettingsReducer,
+    sshHostKey: appSshHostKeyReducer,
   }),
   connections: combineReducers({
     instances: instancesReducer,
