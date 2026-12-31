@@ -1,6 +1,8 @@
+import { faker } from '@faker-js/faker';
 import { test, expect } from 'e2eSrc/fixtures/base';
 import { StandaloneConfigFactory, TEST_DB_PREFIX } from 'e2eSrc/test-data/databases';
 import { redisConfig } from 'e2eSrc/config/databases';
+import { ApiHelper } from 'e2eSrc/helpers';
 import { DatabaseInstance } from 'e2eSrc/types';
 
 const FINGERPRINT_PATTERN = /^SHA256:[A-Za-z0-9+/]{43}$/;
@@ -34,10 +36,8 @@ test.describe('SSH host key verification', () => {
     createdDatabaseNames.length = 0;
   });
 
-  const findDatabase = async (
-    apiHelper: { getDatabases: () => Promise<DatabaseInstance[]> },
-    name: string,
-  ): Promise<DatabaseInstance | undefined> => (await apiHelper.getDatabases()).find((db) => db.name === name);
+  const findDatabase = async (apiHelper: ApiHelper, name: string): Promise<DatabaseInstance | undefined> =>
+    (await apiHelper.getDatabases()).find((db) => db.name === name);
 
   test('prompts to trust an unknown SSH host on test connection and saves the trusted key', async ({
     databasesPage,
@@ -79,7 +79,7 @@ test.describe('SSH host key verification', () => {
       .toBe(fingerprint);
   });
 
-  test('cancelling the trust prompt saves nothing', async ({ databasesPage, apiHelper }) => {
+  test('cancelling the trust prompt saves nothing', async ({ page, databasesPage, apiHelper }) => {
     const { addDatabaseDialog } = databasesPage;
     const { sshHostKeyDialog } = addDatabaseDialog;
     const config = StandaloneConfigFactory.build({ host: sshRedis.host!, port: sshRedis.port! });
@@ -95,13 +95,18 @@ test.describe('SSH host key verification', () => {
       password: sshTunnel.password,
     });
 
+    const addResponse = page.waitForResponse(
+      (response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/databases',
+    );
     await addDatabaseDialog.submit();
+    await addResponse;
 
     await expect(sshHostKeyDialog.dialog).toBeVisible();
     await sshHostKeyDialog.cancel();
 
     await expect(sshHostKeyDialog.dialog).toBeHidden();
     await expect(addDatabaseDialog.dialog).toBeVisible();
+    await expect(addDatabaseDialog.addRedisDatabaseButton).toBeEnabled();
     await expect(databasesPage.toastError).toBeHidden();
     expect(await findDatabase(apiHelper, config.name)).toBeUndefined();
   });
@@ -111,7 +116,7 @@ test.describe('SSH host key verification', () => {
     let databaseId: string;
 
     test.beforeEach(async ({ databasesPage, apiHelper }) => {
-      name = `${TEST_DB_PREFIX}ssh-hostkey-${Date.now()}`;
+      name = `${TEST_DB_PREFIX}ssh-hostkey-${faker.string.alphanumeric(8)}`;
       createdDatabaseNames.push(name);
 
       await apiHelper.importDatabases([
@@ -159,16 +164,21 @@ test.describe('SSH host key verification', () => {
         .toBe(fingerprint);
     });
 
-    test('keeps a database with a changed key blocked on cancel', async ({ databasesPage, apiHelper }) => {
+    test('keeps a database with a changed key blocked on cancel', async ({ page, databasesPage, apiHelper }) => {
       const { sshHostKeyDialog } = databasesPage.addDatabaseDialog;
 
+      const connectResponse = page.waitForResponse(
+        (response) => new URL(response.url()).pathname === `/api/databases/${databaseId}/connect`,
+      );
       await databasesPage.databaseList.connect(name);
+      await connectResponse;
 
       await expect(sshHostKeyDialog.dialog).toBeVisible();
       await sshHostKeyDialog.cancel();
 
       await expect(sshHostKeyDialog.dialog).toBeHidden();
       await expect(databasesPage.databaseList.list).toBeVisible();
+      await expect(page).not.toHaveURL(new RegExp(`/${databaseId}/`));
       await expect(databasesPage.toastError).toBeHidden();
       expect((await apiHelper.getDatabase(databaseId))?.sshOptions?.hostKeyFingerprint).toBe(STALE_FINGERPRINT);
     });
