@@ -1,11 +1,19 @@
 import React, { useEffect, useRef } from 'react'
 import { FormikProps } from 'formik'
 
-import { MAX_PORT_NUMBER, selectOnFocus, validateField } from 'uiSrc/utils'
+import {
+  Nullable,
+  MAX_PORT_NUMBER,
+  selectOnFocus,
+  validateField,
+} from 'uiSrc/utils'
 import { SECURITY_FIELD } from 'uiSrc/constants'
 
 import { SshPassType } from 'uiSrc/pages/home/constants'
-import { DbConnectionInfo } from 'uiSrc/pages/home/interfaces'
+import {
+  DbConnectionInfo,
+  SshHostKeyBaseline,
+} from 'uiSrc/pages/home/interfaces'
 
 import { Col, FlexItem, Row } from 'uiSrc/components/base/layout/flex'
 import { FormField } from 'uiSrc/components/base/forms/FormField'
@@ -31,24 +39,36 @@ const SSHDetails = (props: Props) => {
   const id = useGenerateId('', ' ssh')
 
   const { sshHost, sshPort } = formik.values
-  const { initialValues } = formik
+  const { initialValues, status } = formik
   const isFirstRender = useRef(true)
 
-  // The saved fingerprint belongs to the saved host and port only.
+  // The fingerprint belongs to a baseline endpoint: the saved one, or the one
+  // a trusted key was filled for. Without a baseline the field is never cleared.
+  const baseline: Nullable<SshHostKeyBaseline> =
+    status?.sshHostKeyBaseline ??
+    (initialValues.sshHost
+      ? {
+          host: initialValues.sshHost,
+          port: String(initialValues.sshPort),
+          fingerprint: initialValues.sshHostKeyFingerprint ?? '',
+        }
+      : null)
+
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false
       return
     }
+    if (!baseline) return
 
-    const isSavedEndpoint =
-      sshHost === initialValues.sshHost &&
-      String(sshPort) === String(initialValues.sshPort)
+    const isBaselineEndpoint =
+      sshHost === baseline.host && String(sshPort) === baseline.port
 
     formik.setFieldValue(
       'sshHostKeyFingerprint',
-      isSavedEndpoint ? (initialValues.sshHostKeyFingerprint ?? '') : '',
+      isBaselineEndpoint ? baseline.fingerprint : '',
     )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sshHost, sshPort])
 
   const sshPassTypeOptions = [

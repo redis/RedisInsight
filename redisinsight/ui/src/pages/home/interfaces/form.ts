@@ -46,3 +46,9 @@ export interface ISubmitButton {
   text?: string
   submitIsDisabled?: boolean
 }
+
+export interface SshHostKeyBaseline {
+  host: string
+  port: string
+  fingerprint: string
+}

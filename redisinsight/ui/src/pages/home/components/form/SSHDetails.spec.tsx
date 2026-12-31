@@ -87,4 +87,23 @@ describe('SSHDetails host key fingerprint', () => {
 
     expect(getFingerprint().value).toBe(storedFingerprint)
   })
+
+  describe('create mode without a baseline', () => {
+    const createValues = {
+      ...initialValues,
+      sshHost: '',
+      sshPort: '22',
+      sshHostKeyFingerprint: '',
+    } as DbConnectionInfo
+
+    it('should keep a typed fingerprint when the host and port change', async () => {
+      render(<Harness values={createValues} />)
+
+      await type(FINGERPRINT_TEST_ID, storedFingerprint)
+      await type('sshHost', faker.internet.domainName())
+      await type('sshPort', '2222')
+
+      expect(getFingerprint().value).toBe(storedFingerprint)
+    })
+  })
 })

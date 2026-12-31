@@ -1508,6 +1508,60 @@ describe('InstanceForm', () => {
         expect.any(Function),
       )
     })
+    it('should clear a trusted fingerprint when the endpoint changes and restore it when changed back', async () => {
+      const fingerprint = 'SHA256:abc123'
+      const handleTestConnection = jest.fn(
+        (_values, onSshHostKeyTrusted?: (fp: string) => void) =>
+          onSshHostKeyTrusted?.(fingerprint),
+      )
+
+      render(
+        <div id="footerDatabaseForm">
+          <ManualConnectionForm
+            {...instance(mockedProps)}
+            formFields={{
+              ...formFields,
+              ssh: true,
+              sshPassType: SshPassType.Password,
+              sshHost: '',
+              sshPort: '22',
+              sshUsername: 'user',
+              sshHostKeyFingerprint: '',
+            }}
+            onTestConnection={handleTestConnection}
+          />
+        </div>,
+      )
+
+      fireEvent.mouseDown(screen.getByText('Security'))
+      await act(async () => {
+        fireEvent.change(screen.getByTestId('sshHost'), {
+          target: { value: 'ssh.local' },
+        })
+      })
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(BTN_TEST_CONNECTION))
+      })
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        fingerprint,
+      )
+
+      await act(async () => {
+        fireEvent.change(screen.getByTestId('sshHost'), {
+          target: { value: 'other.local' },
+        })
+      })
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue('')
+
+      await act(async () => {
+        fireEvent.change(screen.getByTestId('sshHost'), {
+          target: { value: 'ssh.local' },
+        })
+      })
+      expect(screen.getByTestId('sshHostKeyFingerprint')).toHaveValue(
+        fingerprint,
+      )
+    })
   })
 
   describe('Database mode select', () => {

@@ -14,7 +14,10 @@ import { UrlHandlingActions } from 'uiSrc/slices/interfaces/urlHandling'
 import { ParseKeys } from 'i18next'
 import { fieldDisplayNames, SubmitBtnText } from 'uiSrc/pages/home/constants'
 import { getFormErrors } from 'uiSrc/pages/home/utils'
-import { DbConnectionInfo } from 'uiSrc/pages/home/interfaces'
+import {
+  DbConnectionInfo,
+  SshHostKeyBaseline,
+} from 'uiSrc/pages/home/interfaces'
 import { DbInfo } from 'uiSrc/pages/home/components/form'
 import { DbInfoSentinel } from 'uiSrc/pages/home/components/form/sentinel'
 import { caCertsSelector } from 'uiSrc/slices/instances/caCerts'
@@ -154,6 +157,12 @@ const ManualConnectionForm = (props: Props) => {
   })
 
   function handleSshHostKeyTrusted(fingerprint: string) {
+    const baseline: SshHostKeyBaseline = {
+      host: formik.values.sshHost ?? '',
+      port: String(formik.values.sshPort),
+      fingerprint,
+    }
+    formik.setStatus({ sshHostKeyBaseline: baseline })
     formik.setFieldValue('sshHostKeyFingerprint', fingerprint)
   }
 
